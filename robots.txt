@@ -1,3 +1,3 @@
 User-agent: *
-Disallow: /storyme-ai/impressum.html
-Disallow: /storyme-ai/datenschutz.html
+Disallow: /impressum.html
+Disallow: /datenschutz.html
