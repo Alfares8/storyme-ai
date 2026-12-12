@@ -173,5 +173,30 @@
   "file": "img/ex3-4.jpg",
   "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy on the beach at sunset smiling, the turtle waving goodbye. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
   "seed": 36
+ },
+ {
+  "file": "img/mascot-newyear.jpg",
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, rich vibrant colors, highly detailed background, professional picture book quality. Lumi, a small round cute purple owl mascot with big golden eyes, soft lavender feathers, a tiny yellow star on its chest, wearing a colorful party hat and a cozy red scarf, cheering happily with confetti, sparkling fireworks in a night sky over a snowy village, festive warm lights, safe for children, no text, no letters",
+  "seed": 901
+ },
+ {
+  "file": "img/mascot-ramadan.jpg",
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, rich vibrant colors, highly detailed background, professional picture book quality. Lumi, a small round cute purple owl mascot with big golden eyes, soft lavender feathers, a tiny yellow star on its chest, holding a glowing golden Ramadan lantern, a big crescent moon and stars in a deep blue night sky, warm cozy lights, peaceful happy mood, safe for children, no text, no letters",
+  "seed": 902
+ },
+ {
+  "file": "img/mascot-eid.jpg",
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, rich vibrant colors, highly detailed background, professional picture book quality. Lumi, a small round cute purple owl mascot with big golden eyes, soft lavender feathers, a tiny yellow star on its chest, celebrating Eid happily with wrapped gifts, colorful balloons, sweets and golden decorations, a crescent moon garland, bright joyful mood, safe for children, no text, no letters",
+  "seed": 903
+ },
+ {
+  "file": "img/mascot.jpg",
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, rich vibrant colors, highly detailed background, professional picture book quality. Lumi, a small round cute purple owl mascot with big golden eyes, soft lavender feathers, a tiny yellow star on its chest, waving happily, sitting on a stack of colorful storybooks, sparkles around, safe for children, no text, no letters",
+  "seed": 904
+ },
+ {
+  "file": "img/cat-holidays.jpg",
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, rich vibrant colors, highly detailed background, professional picture book quality. a cozy festive scene with a snowy village, glowing lanterns, a crescent moon and fireworks in the sky, gifts and garlands, no people, safe for children, no text, no letters",
+  "seed": 905
  }
 ]
