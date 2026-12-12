@@ -21,6 +21,7 @@ jobs:
           n=$(jq length images.json)
           for i in $(seq 0 $((n-1))); do
             f=$(jq -r ".[$i].file" images.json)
+            [ -s "$f" ] && continue
             p=$(jq -r ".[$i].prompt" images.json | jq -sRr @uri)
             s=$(jq -r ".[$i].seed" images.json)
             for try in 1 2 3; do
