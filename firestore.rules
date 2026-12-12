@@ -1,0 +1,18 @@
+rules_version = '2';
+// StoryMe AI: every parent can only read and write their own data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{kind}/{docId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid
+                          && kind in ['kids', 'stories'];
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                          && kind in ['kids', 'stories']
+                          && request.resource.data.size() < 60
+                          && request.resource.data.id == docId;
+    }
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
