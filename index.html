@@ -405,6 +405,7 @@ function heroDesc(k){if(!k)return"a cheerful child";const g=k.gender==="girl"?"g
 const aiURL=(p,seed,w,h)=>`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux&referrer=alfares8.github.io`;
 function aimg(prompt,seed,fallback,w,h){return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(prompt+", safe for children, no text, no letters",seed,w||768,h||576))}"></span>`}
 const deco=(p,seed,fb)=>fb;
+const stat=(name,fb)=>`<span class="ai wait">${fb}<img alt="" src="img/${name}.jpg" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`;
 const GAP=46000;const Q=[];let active=0;
 function lastT(){try{return +localStorage.getItem("sm_last")||0}catch(e){return 0}}
 function setLast(){try{localStorage.setItem("sm_last",Date.now())}catch(e){}}
@@ -454,7 +455,7 @@ function applyLang(){
   $("#lang").value=L;
   $("#feats").innerHTML=t("feats").map(f=>`<div>${esc(f)}</div>`).join("");
   $("#faq").innerHTML=t("faq").map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-  $("#homeCats").innerHTML=["adventure","animals","fantasy","bedtime","space","friendship","educational","sea"].map((k,i)=>`<a class="btn cat" href="#create" data-cat="${k}">${deco(`${STYLEP.anime}. children's book scene about ${OPT.cat[k][0].toLowerCase()}, magical ${OPT.cat[k][3]} world, no people`,30+i,art({scene:OPT.cat[k][3],time:k==="bedtime"?"night":"day",seed:k,animal:"none"}),400,300)}<span>${esc(o("cat",k))}</span></a>`).join("");
+  $("#homeCats").innerHTML=["adventure","animals","fantasy","bedtime","space","friendship","educational","sea"].map((k,i)=>`<a class="btn cat" href="#create" data-cat="${k}">${stat(`cat-${k}`,art({scene:OPT.cat[k][3],time:k==="bedtime"?"night":"day",seed:k,animal:"none"}))}<span>${esc(o("cat",k))}</span></a>`).join("");
   const keep={gender:$("#kGender").value,skin:$("#kSkin").value,hairC:$("#kHairC").value,hair:$("#kHair").value,shirt:$("#kShirt").value,animal:$("#kAnimal").value,age:$("#kAge").value};
   $("#kAge").innerHTML=[3,4,5,6,7,8,9,10].map(a=>`<option>${a}</option>`).join("");
   fill("#kGender","gender",keep.gender||"boy");fill("#kSkin","skin",keep.skin||"s2");fill("#kHairC","hairC",keep.hairC||"brown");fill("#kHair","hair",keep.hair||"short");fill("#kShirt","shirt",keep.shirt||"purple");fill("#kAnimal","animal",keep.animal||"dragon");
@@ -472,8 +473,8 @@ function route(){
 }
 function render(){
   const v=(location.hash||"#home").slice(1);
-  if(v==="home"||!VIEWS.includes(v)){$("#heroArt").innerHTML=deco(`${STYLEP.anime}. ${heroDesc({age:7,gender:"boy",skin:"s3",hairC:"black",hair:"curly",shirt:"yellow"})} walking happily on a sunny forest path next to ${ANI.dragon}, magical golden light`,7,art({scene:"forest",time:"sunset",seed:"hero",kid:{skin:"s3",hairC:"black",hair:"curly",shirt:"yellow"},animal:"dragon",pose:"happy",kidX:150,aniX:262,aniS:1.25,style:"cartoon"}));const SP=["a girl with a pink hijab drawing in a flower garden with a white bunny","a boy riding a small blue dragon over a fairytale castle","a little girl with blond ponytail asleep in a cozy bed, a parent reading a picture book, an owl at the moonlit window"];
-document.querySelectorAll(".stepArt").forEach((e,i)=>e.innerHTML=deco(`${STYLEP.anime}. ${SP[i]}`,11+i,art({scene:e.dataset.s,time:i===2?"night":"day",seed:e.dataset.s,kid:[{skin:"s2",hairC:"brown",hair:"scarf",shirt:"coral"},{skin:"s4",hairC:"black",hair:"short",shirt:"mint"},{skin:"s1",hairC:"blond",hair:"pony",shirt:"purple"}][i],animal:["rabbit","dragon","owl"][i],pose:i===1?"happy":""}),768,512))}
+  if(v==="home"||!VIEWS.includes(v)){$("#heroArt").innerHTML=stat("hero",art({scene:"forest",time:"sunset",seed:"hero",kid:{skin:"s3",hairC:"black",hair:"curly",shirt:"yellow"},animal:"dragon",pose:"happy",kidX:150,aniX:262,aniS:1.25,style:"cartoon"}));const SP=["a girl with a pink hijab drawing in a flower garden with a white bunny","a boy riding a small blue dragon over a fairytale castle","a little girl with blond ponytail asleep in a cozy bed, a parent reading a picture book, an owl at the moonlit window"];
+document.querySelectorAll(".stepArt").forEach((e,i)=>e.innerHTML=stat(`step${i}`,art({scene:e.dataset.s,time:i===2?"night":"day",seed:e.dataset.s,kid:[{skin:"s2",hairC:"brown",hair:"scarf",shirt:"coral"},{skin:"s4",hairC:"black",hair:"short",shirt:"mint"},{skin:"s1",hairC:"blond",hair:"pony",shirt:"purple"}][i],animal:["rabbit","dragon","owl"][i],pose:i===1?"happy":""})))}
   if(v==="explore")renderExplore();
   if(v==="kids")renderKids();
   if(v==="create")renderWiz();
@@ -502,7 +503,7 @@ const EX=[
 {img:"the child on the beach at sunset smiling, the turtle waving goodbye",text:"Back on the sand, Yusuf smiled. Sharing makes everyone shine. The end.",scene:"sea",time:"sunset"}]}];
 function sSeed(s){return hash((s.seed||s.id))%99999}
 function picPrompt(s,txt){return `${STYLEP[s.style]||STYLEP.anime}. Wide shot, full body. Scene: ${txt}. The child is ${heroDesc(s.kid)}, a normal human child.${s.animal&&s.animal!=="none"?` Beside the child stands a separate animal friend: ${ANI[s.animal]||s.animal}${s.companion_look?" ("+s.companion_look+")":""}.`:""}`}
-function cover(s,live){const fb=art({scene:s.pages[0].scene,time:s.pages[0].time,seed:s.id+"c",kid:s.kid,animal:s.animal,style:"cartoon",pose:"happy"});return live&&s.cover_img?aimg(picPrompt(s,s.cover_img),sSeed(s),fb):fb}
+function cover(s,live){const fb=art({scene:s.pages[0].scene,time:s.pages[0].time,seed:s.id+"c",kid:s.kid,animal:s.animal,style:"cartoon",pose:"happy"});return s.example?stat(`${s.id}-cover`,fb):live&&s.cover_img?aimg(picPrompt(s,s.cover_img),sSeed(s),fb):fb}
 function renderExplore(){
   $("#exGrid").innerHTML=EX.map(s=>`<div class="card book">${cover(s)}<div><span class="badge">${t("example")}</span><span class="badge">${esc(o("cat",s.cat))}</span><span class="badge">${s.lang.toUpperCase()}</span><span class="badge">${s.kid.age}+</span></div><h3 dir="auto">${esc(s.title)}</h3><p class="muted" dir="auto">${esc(s.subtitle)}</p><div class="acts"><button data-read="${s.id}">${t("read")}</button></div></div>`).join("");
 }
@@ -537,12 +538,12 @@ function renderWiz(){
   if(wiz.step===0){
     h=`<h3>${t("w1")}</h3>`+(cache.kids.length?`<div class="pick">${cache.kids.map(x=>`<button data-k="${x.id}" class="${x.id===wiz.kid?"on":""}">${art({scene:"garden",time:"day",seed:x.id,kid:x,animal:"none"})}<span>${esc(x.name)} · ${x.age}</span></button>`).join("")}</div>`:`<p class="muted">${t("noKids")}</p>`)+`<div class="row"><button class="alt" id="addKid">${t("newKid")}</button></div>`;
   }else if(wiz.step===1){
-    h=`<h3>${t("w2")}</h3><div class="pick">${Object.keys(OPT.cat).map(c=>`<button data-c="${c}" class="${c===wiz.cat?"on":""}">${art({scene:OPT.cat[c][3],time:c==="bedtime"?"night":"day",seed:c,animal:"none"})}<span>${esc(o("cat",c))}</span></button>`).join("")}</div>`;
+    h=`<h3>${t("w2")}</h3><div class="pick">${Object.keys(OPT.cat).map(c=>`<button data-c="${c}" class="${c===wiz.cat?"on":""}">${stat(`cat-${c}`,art({scene:OPT.cat[c][3],time:c==="bedtime"?"night":"day",seed:c,animal:"none"}))}<span>${esc(o("cat",c))}</span></button>`).join("")}</div>`;
   }else if(wiz.step===2){
     h=`<h3>${t("w3")}</h3><label for="wIdea">${t("idea")}</label><textarea id="wIdea" rows="3" maxlength="400" placeholder="${esc(t("ideaPh"))}">${esc(wiz.idea)}</textarea><label for="wExtra">${t("extra")}</label><input id="wExtra" maxlength="200" value="${esc(wiz.extra)}"><label>${t("moral")}</label><div class="chips">${Object.keys(OPT.moral).map(m=>`<button data-m="${m}" class="${m===wiz.moral?"on":""}">${esc(o("moral",m))}</button>`).join("")}</div><label>${t("companion")}</label><div class="chips">${Object.keys(OPT.animal).map(a=>`<button data-a="${a}" class="${a===(wiz.animal||k?.animal)?"on":""}">${esc(o("animal",a))}</button>`).join("")}</div>`;
   }else if(wiz.step===3){
     const lg=wiz.lang||k?.lang||L;
-    h=`<h3>${t("w4")}</h3><label>${t("lang")}</label><div class="chips">${[["ar","العربية"],["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-l="${c}" class="${c===lg?"on":""}">${n}</button>`).join("")}</div><label>${t("len")}</label><div class="chips">${LENS.map(n=>`<button data-n="${n}" class="${n===wiz.len?"on":""}">${n}</button>`).join("")}</div><label>${t("style")}</label><div class="pick">${Object.keys(OPT.style).map(s=>`<button data-s="${s}" class="${s===wiz.style?"on":""}">${deco(`${STYLEP[s]}. ${heroDesc(k)} smiling in a ${OPT.cat[wiz.cat][3]}`,5,art({scene:OPT.cat[wiz.cat][3],time:"day",seed:"st",kid:k,animal:wiz.animal||k?.animal,style:"cartoon"}),400,300)}<span>${esc(o("style",s))}</span></button>`).join("")}</div>`;
+    h=`<h3>${t("w4")}</h3><label>${t("lang")}</label><div class="chips">${[["ar","العربية"],["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-l="${c}" class="${c===lg?"on":""}">${n}</button>`).join("")}</div><label>${t("len")}</label><div class="chips">${LENS.map(n=>`<button data-n="${n}" class="${n===wiz.len?"on":""}">${n}</button>`).join("")}</div><label>${t("style")}</label><div class="pick">${Object.keys(OPT.style).map(s=>`<button data-s="${s}" class="${s===wiz.style?"on":""}">${stat(`style-${s}`,art({scene:OPT.cat[wiz.cat][3],time:"day",seed:"st",kid:k,animal:wiz.animal||k?.animal,style:"cartoon"}))}<span>${esc(o("style",s))}</span></button>`).join("")}</div>`;
   }else{
     const lg=wiz.lang||k?.lang||L,an=wiz.animal||k?.animal||"none";
     h=`<h3>${t("w5")}</h3><div class="two"><div>${art({scene:OPT.cat[wiz.cat][3],time:wiz.cat==="bedtime"?"night":"sunset",seed:"sum",kid:k,animal:an,style:wiz.style,pose:"happy"})}</div><dl class="sum card"><dt>${t("hero")}</dt><dd>${esc(k?k.name+" · "+k.age:"—")}</dd><dt>${t("cat")}</dt><dd>${esc(o("cat",wiz.cat))}</dd>${wiz.idea?`<dt>${t("idea")}</dt><dd dir="auto">${esc(wiz.idea)}</dd>`:""}<dt>${t("moral")}</dt><dd>${esc(o("moral",wiz.moral))}</dd><dt>${t("companion")}</dt><dd>${esc(o("animal",an))}</dd><dt>${t("lang")}</dt><dd>${lg.toUpperCase()}</dd><dt>${t("len")}</dt><dd>${wiz.len}</dd><dt>${t("style")}</dt><dd>${esc(o("style",wiz.style))}</dd>${wiz.prev?`<dt>${t("part")}</dt><dd>${(wiz.prev.part||1)+1}</dd>`:""}</dl></div><p class="note">${t("cost")}</p>`;
@@ -674,7 +675,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-cat]");if
 
 /* ============ Reader ============ */
 let RS=null,fs=21;
-function pageArt(s,p,i){const fb=art({scene:p.scene,time:p.time,seed:(s.seed||s.id)+i,kid:s.kid,animal:p.animal===false?"none":s.animal,style:"cartoon",pose:p.pose,label:p.text});return p.img?aimg(picPrompt(s,p.img),sSeed(s)+i+1,fb):fb}
+function pageArt(s,p,i){const fb=art({scene:p.scene,time:p.time,seed:(s.seed||s.id)+i,kid:s.kid,animal:p.animal===false?"none":s.animal,style:"cartoon",pose:p.pose,label:p.text});return s.example?stat(`${s.id}-${i}`,fb):p.img?aimg(picPrompt(s,p.img),sSeed(s)+i+1,fb):fb}
 function openReader(s){
   if(!s)return;RS=s;const rtl=s.lang==="ar";
   $("#rTitle").textContent=s.title;
