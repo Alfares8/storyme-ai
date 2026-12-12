@@ -5,32 +5,35 @@ on:
     paths: [images.json]
 permissions:
   contents: write
+concurrency:
+  group: pictures
+  cancel-in-progress: true
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Create missing pictures (free service, 1 per ~50 s)
+      - name: Create all pictures (fast Cloudflare worker)
+        env:
+          API: https://storyme-img.storyme-ai.workers.dev
         run: |
           n=$(jq length images.json)
           for i in $(seq 0 $((n-1))); do
             f=$(jq -r ".[$i].file" images.json)
-            [ -s "$f" ] && continue
             p=$(jq -r ".[$i].prompt" images.json | jq -sRr @uri)
-            url="https://image.pollinations.ai/prompt/${p}?width=$(jq -r ".[$i].w" images.json)&height=$(jq -r ".[$i].h" images.json)&seed=$(jq -r ".[$i].seed" images.json)&nologo=true&model=flux"
+            s=$(jq -r ".[$i].seed" images.json)
             for try in 1 2 3; do
-              code=$(curl -s -L -o "$f.tmp" -w "%{http_code}" --max-time 180 "$url" || echo 000)
-              type=$(file -b --mime-type "$f.tmp" 2>/dev/null)
-              if [ "$code" = "200" ] && [[ "$type" == image/* ]]; then mv "$f.tmp" "$f"; echo "OK $f"; break; fi
-              echo "retry $f ($code $type)"; rm -f "$f.tmp"; sleep 60
+              code=$(curl -s -o "$f.tmp" -w "%{http_code}" --max-time 90 -H "Referer: https://alfares8.github.io/storyme-ai/" "$API/?s=$s&p=$p" || echo 000)
+              if [ "$code" = "200" ] && [[ "$(file -b --mime-type "$f.tmp")" == image/* ]]; then mv "$f.tmp" "$f"; echo "OK $f"; break; fi
+              echo "retry $f ($code)"; rm -f "$f.tmp"; sleep 5
             done
-            sleep 50
           done
       - name: Save pictures
         run: |
           git config user.name "storyme-bot"
           git config user.email "actions@users.noreply.github.com"
           git add img
-          git commit -m "Add AI pictures" || echo "nothing new"
+          git commit -m "AI pictures (3D cartoon style)" || echo "nothing new"
+          git pull --rebase
           git push

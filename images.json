@@ -1,261 +1,177 @@
 [
  {
   "file": "img/hero.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot. A cheerful 7-year-old boy with short curly black hair and light brown skin, yellow t-shirt, walking happily on a sunny magical forest path next to a separate small friendly baby blue dragon with little wings, golden light rays, safe for children, no text, no letters",
-  "w": 1024,
-  "h": 768,
-  "seed": 7
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a 6-year-old boy with light brown skin, short black hair, wearing a teal t-shirt, blue denim shorts, brown boots and a small brown backpack and a big straw hat, standing on a sunny path in an enchanted forest with red spotted mushrooms and a sparkling stream. Exactly one cute orange fox peeking from behind a tree, separate from the boy, safe for children, no text, no letters",
+  "seed": 2
  },
  {
   "file": "img/step0.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a little girl in a pink hijab drawing with crayons in a flower garden, a white bunny beside her, safe for children, no text, no letters",
-  "w": 768,
-  "h": 512,
-  "seed": 11
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a 5-year-old girl with light skin, wearing a pink hijab headscarf, a long pink dress and white sneakers drawing with crayons in a flower garden. Exactly one cute white bunny beside her, safe for children, no text, no letters",
+  "seed": 3
  },
  {
   "file": "img/step1.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a boy riding a small friendly blue dragon flying over a fairytale castle, safe for children, no text, no letters",
-  "w": 768,
-  "h": 512,
-  "seed": 12
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack riding on the back of a friendly small blue dragon flying over a fairytale castle, safe for children, no text, no letters",
+  "seed": 4
  },
  {
   "file": "img/step2.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a little girl with a blond ponytail asleep in a cozy bed, a parent reading a picture book, an owl at the moonlit window, safe for children, no text, no letters",
-  "w": 768,
-  "h": 512,
-  "seed": 13
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a 5-year-old girl with fair skin, long blond ponytail hair with a small pink butterfly clip, wearing a purple t-shirt, denim overalls and white sneakers asleep in a cozy bed at night, a big open picture book on the blanket, one cute brown owl at the moonlit window, safe for children, no text, no letters",
+  "seed": 5
  },
  {
   "file": "img/cat-adventure.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a magical forest path with a treasure map and lanterns, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 30
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. an enchanted forest path with a treasure map, lanterns and mushrooms, safe for children, no text, no letters",
+  "seed": 6
  },
  {
   "file": "img/cat-animals.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. friendly animals playing together in a sunny meadow, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 31
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. friendly cute animals playing together in a sunny meadow, safe for children, no text, no letters",
+  "seed": 7
  },
  {
   "file": "img/cat-fantasy.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a fairytale castle on a hill with a rainbow, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 32
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a fairytale castle on a hill with a rainbow and a small friendly dragon, safe for children, no text, no letters",
+  "seed": 8
  },
  {
   "file": "img/cat-bedtime.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a cozy child's bedroom at night with a glowing moon at the window, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 33
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a cozy child's bedroom at night with a glowing moon at the window and soft toys, safe for children, no text, no letters",
+  "seed": 9
  },
  {
   "file": "img/cat-space.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. colorful planets and a small friendly rocket in starry space, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 34
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. colorful planets and a small friendly rocket in starry space, safe for children, no text, no letters",
+  "seed": 10
  },
  {
   "file": "img/cat-friendship.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. two children holding hands under a big tree with balloons, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 35
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. two cartoon children holding hands under a big tree with balloons, safe for children, no text, no letters",
+  "seed": 11
  },
  {
   "file": "img/cat-educational.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. floating books, numbers and letters in a bright library, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 36
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. floating books, colorful numbers and letters in a bright magical library, safe for children, no text, no letters",
+  "seed": 12
  },
  {
   "file": "img/cat-sea.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a colorful coral reef with smiling fish and a sea turtle, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 37
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a colorful coral reef with smiling fish and a cute sea turtle, safe for children, no text, no letters",
+  "seed": 13
  },
  {
   "file": "img/cat-confidence.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a mountain top at sunrise with a little flag, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 38
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a mountain top at sunrise with a little flag, safe for children, no text, no letters",
+  "seed": 14
  },
  {
   "file": "img/cat-winter.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. a snowy village with glowing lights, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 39
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a snowy village with glowing lights and a snowman, safe for children, no text, no letters",
+  "seed": 15
  },
  {
   "file": "img/cat-numbers.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. giant colorful numbers in a garden, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 40
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. giant colorful wooden numbers in a garden playground, safe for children, no text, no letters",
+  "seed": 16
  },
  {
   "file": "img/cat-letters.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. giant colorful letters forming a playground, no people unless mentioned, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 41
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. giant colorful letters forming a playground, safe for children, no text, no letters",
+  "seed": 17
  },
  {
   "file": "img/style-anime.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. A smiling 6-year-old girl with long black hair in a pink dress in a sunny garden with a small orange fox, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 5
- },
- {
-  "file": "img/style-water.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. A smiling 6-year-old girl with long black hair in a pink dress in a sunny garden with a small orange fox, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 5
- },
- {
-  "file": "img/style-cartoon.jpg",
-  "prompt": "bright 3D cartoon animation style children's illustration, cute rounded characters, cinematic lighting, high detail. A smiling 6-year-old girl with long black hair in a pink dress in a sunny garden with a small orange fox, safe for children, no text, no letters",
-  "w": 512,
-  "h": 384,
-  "seed": 5
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. a 6-year-old girl with light skin, long straight black hair with a small pink butterfly clip, wearing a coral pink t-shirt, denim overalls and white sneakers in a sunny garden. Exactly one cute orange fox beside her, safe for children, no text, no letters",
+  "seed": 18
  },
  {
   "file": "img/ex1-cover.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the girl in her cozy bedroom at night looking at a small sad crescent moon through the window, with a friendly owl. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the girl in her cozy bedroom at night looking at a small sad crescent moon through the window, the owl on the sill. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 19
  },
  {
   "file": "img/ex1-0.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the girl at her bedroom window at night, looking at a small sad crescent moon. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the girl at her bedroom window at night, looking at a small sad crescent moon. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 20
  },
  {
   "file": "img/ex1-1.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: a friendly brown owl landing on the windowsill and talking to the girl, moonlight. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the owl landing on the windowsill and talking to the girl, moonlight. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 21
  },
  {
   "file": "img/ex1-2.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the girl and the owl walking through a magical night forest collecting glowing stars. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the girl and the owl walking through a magical night forest collecting glowing stars in a basket. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 22
  },
  {
   "file": "img/ex1-3.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the girl on a hilltop lifting glowing stars into the night sky, the moon smiling. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the girl on a hilltop lifting glowing stars into the night sky, the moon smiling. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 23
  },
  {
   "file": "img/ex1-4.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the girl tucked into bed smiling, the bright moon outside the window. The child is a 5-year-old girl with light skin wearing a coral pink hijab headscarf and a long modest dress, a normal human child. The animal friend is a cute brown owl., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 110
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the girl tucked into bed smiling, the bright full moon outside the window. The child is a 5-year-old girl with light skin, wearing a coral pink hijab headscarf, a long coral pink dress and white sneakers, a normal human child. Exactly one animal friend, separate from the child: one cute brown owl., safe for children, no text, no letters",
+  "seed": 24
  },
  {
   "file": "img/ex2-cover.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: the boy and a small blue dragon flying over mountains at sunset. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy and the little blue dragon flying over mountains at sunset. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 25
  },
  {
   "file": "img/ex2-0.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: the boy in a sunny garden discovering a sparkling glittering trail leading into a magical forest. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy in a sunny garden discovering a sparkling glittering trail leading into a magical forest. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 26
  },
  {
   "file": "img/ex2-1.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: a small blue dragon sitting sadly between tall trees in a magical forest, the boy approaching kindly. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the little blue dragon sitting sadly between tall trees in a magical forest, the boy approaching kindly. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 27
  },
  {
   "file": "img/ex2-2.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: the boy holding the little dragon's paw on a mountain meadow, encouraging it. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy holding the little dragon's paw on a mountain meadow, encouraging it. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 28
  },
  {
   "file": "img/ex2-3.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: the little blue dragon flying happily over the mountains at sunset, the boy cheering. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the little blue dragon flying happily over the mountains at sunset, the boy cheering below. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 29
  },
  {
   "file": "img/ex2-4.jpg",
-  "prompt": "soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light. Wide shot, full body. Scene: the boy and the dragon sitting together in front of a fairytale castle at sunset. The child is a 6-year-old boy with fair skin and short blond hair wearing a blue t-shirt, a normal human child. The animal friend is a small friendly baby blue dragon with little wings., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 120
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy and the dragon sitting together in front of a fairytale castle at sunset. The child is a 6-year-old boy with fair skin, short blond hair, wearing a blue t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one small friendly baby blue dragon with little wings., safe for children, no text, no letters",
+  "seed": 30
  },
  {
   "file": "img/ex3-cover.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the boy swimming underwater with a small sea turtle among colorful fish. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy swimming underwater with the sea turtle among colorful fish. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 31
  },
  {
   "file": "img/ex3-0.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the boy on a sunny beach meeting a tiny sea turtle. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy on a sunny beach meeting the tiny sea turtle. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 32
  },
  {
   "file": "img/ex3-1.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the boy and the turtle diving into the clear blue sea. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy and the turtle diving into the clear blue sea. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 33
  },
  {
   "file": "img/ex3-2.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: sad colorful fish around a giant closed sea shell hiding shiny pearls. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: sad colorful fish around a giant closed sea shell hiding shiny pearls, the boy watching. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 34
  },
  {
   "file": "img/ex3-3.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the giant shell opening and sharing shiny pearls with happy fish, the boy smiling. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the giant shell opening and sharing shiny pearls with happy fish, the boy smiling. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 35
  },
  {
   "file": "img/ex3-4.jpg",
-  "prompt": "2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo. Wide shot, full body. Scene: the boy on the beach at sunset smiling, the turtle waving goodbye. The child is a 7-year-old boy with tan brown skin and short curly black hair wearing a yellow t-shirt, a normal human child. The animal friend is a cute green sea turtle., safe for children, no text, no letters",
-  "w": 768,
-  "h": 576,
-  "seed": 130
+  "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Wide shot. Scene: the boy on the beach at sunset smiling, the turtle waving goodbye. The child is a 7-year-old boy with tan brown skin, short curly black hair, wearing a yellow t-shirt, blue denim shorts, brown boots and a small brown backpack, a normal human child. Exactly one animal friend, separate from the child: one cute green sea turtle., safe for children, no text, no letters",
+  "seed": 36
  }
 ]

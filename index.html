@@ -302,7 +302,7 @@ dl:"تحميل",fav:"مفضلة",cont:"جزء جديد",redraw:"ارسم من ج
 const OPT={
 cat:{adventure:["Adventure","Abenteuer","مغامرة","forest"],animals:["Animals","Tiere","حيوانات","garden"],fantasy:["Fantasy","Fantasie","خيال","castle"],bedtime:["Bedtime","Gute Nacht","قبل النوم","bedroom"],space:["Space","Weltraum","الفضاء","space"],friendship:["Friendship","Freundschaft","صداقة","city"],confidence:["Confidence","Selbstvertrauen","الثقة بالنفس","mountains"],educational:["Educational","Lernen","تعليمية","desert"],sea:["Under the sea","Unter dem Meer","تحت البحر","underwater"],winter:["Winter magic","Wintermagie","سحر الشتاء","snow"],numbers:["Learning numbers","Zahlen lernen","تعلم الأرقام","garden"],letters:["Learning letters","Buchstaben lernen","تعلم الحروف","city"]},
 moral:{none:["None","Keine","بدون"],friendship:["Friendship","Freundschaft","الصداقة"],courage:["Courage","Mut","الشجاعة"],kindness:["Kindness","Freundlichkeit","اللطف"],cooperation:["Teamwork","Zusammenarbeit","التعاون"],respect:["Respect","Respekt","الاحترام"],confidence:["Confidence","Selbstvertrauen","الثقة"],curiosity:["Curiosity","Neugier","الفضول"],helping:["Helping others","Anderen helfen","مساعدة الآخرين"],sharing:["Sharing","Teilen","المشاركة"]},
-style:{anime:["Storybook painting","Bilderbuch-Malerei","رسم كتب القصص"],water:["Watercolour","Aquarell","ألوان مائية"],cartoon:["3D cartoon","3D-Cartoon","كرتون ثلاثي الأبعاد"]},
+style:{anime:["3D cartoon","3D-Cartoon","كرتون ثلاثي الأبعاد"]},
 gender:{boy:["Boy","Junge","ولد"],girl:["Girl","Mädchen","بنت"]},
 animal:{dragon:["Dragon","Drache","تنين"],cat:["Cat","Katze","قطة"],dog:["Dog","Hund","كلب"],rabbit:["Rabbit","Hase","أرنب"],owl:["Owl","Eule","بومة"],fox:["Fox","Fuchs","ثعلب"],bear:["Bear","Bär","دب"],turtle:["Turtle","Schildkröte","سلحفاة"],camel:["Camel","Kamel","جمل"],none:["No animal","Kein Tier","بدون حيوان"]},
 skin:{s1:["Light","Hell","فاتحة","#ffe0c7"],s2:["Fair","Mittelhell","حنطية فاتحة","#f5c9a0"],s3:["Medium","Mittel","حنطية","#d9a074"],s4:["Tan","Gebräunt","سمراء","#a96f47"],s5:["Deep","Dunkel","داكنة","#6d4229"]},
@@ -398,12 +398,18 @@ function art(o2){
 }
 
 /* ============ AI pictures (free, Pollinations) ============ */
-const STYLEP={anime:"2D hand-painted children's picture book illustration, anime storybook art style, clean line art, vibrant warm colors, soft golden light, lush detailed background, not a photo",water:"soft watercolor children's picture book illustration, gentle pastel colors, paper texture, dreamy light",cartoon:"bright 3D cartoon animation style children's illustration, cute rounded characters, cinematic lighting, high detail"};
+const S3D="Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality";
+const STYLEP={anime:S3D,water:S3D,cartoon:S3D};
+const IMG_API="https://storyme-img.storyme-ai.workers.dev";let FAST=true;
 const SKIN={s1:"fair",s2:"light",s3:"light brown",s4:"tan brown",s5:"dark brown"},HAIR={short:"short",curly:"short curly",long:"long",pony:"long ponytail",scarf:""},ANI={dragon:"a small friendly baby blue dragon with little wings",cat:"a cute fluffy orange cat",dog:"a cute brown puppy",rabbit:"a cute white bunny",owl:"a cute brown owl",fox:"a cute orange fox",bear:"a cute brown bear cub",turtle:"a cute green sea turtle",camel:"a cute baby camel",none:""};
-function heroDesc(k){if(!k)return"a cheerful child";const g=k.gender==="girl"?"girl":"boy",sh=OPT.shirt[k.shirt]?OPT.shirt[k.shirt][0].toLowerCase():"purple",hc=OPT.hairC[k.hairC]?OPT.hairC[k.hairC][0].toLowerCase():"brown";
-  return `a ${k.age||6}-year-old ${g} with ${SKIN[k.skin]||"light"} skin, `+(k.hair==="scarf"?`wearing a ${sh} hijab headscarf and a long modest dress`:`${HAIR[k.hair]||"short"} ${hc} hair, wearing a ${sh} t-shirt`)}
-const aiURL=(p,seed,w,h)=>`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux&referrer=alfares8.github.io`;
-function aimg(prompt,seed,fallback,w,h){return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(prompt+", safe for children, no text, no letters",seed,w||768,h||576))}"></span>`}
+function heroDesc(k){if(!k)return"a cheerful child";const girl=k.gender==="girl",sh=OPT.shirt[k.shirt]?OPT.shirt[k.shirt][0].toLowerCase():"purple",hc=OPT.hairC[k.hairC]?OPT.hairC[k.hairC][0].toLowerCase():"brown";
+  const base=`a ${k.age||6}-year-old ${girl?"girl":"boy"} with ${SKIN[k.skin]||"light"} skin`;
+  if(k.hair==="scarf")return `${base}, wearing a ${sh} hijab headscarf, a long ${sh} dress and white sneakers`;
+  const hair=`${HAIR[k.hair]||"short"} ${hc} hair`;
+  return girl?`${base}, ${hair} with a small pink butterfly clip, wearing a ${sh} t-shirt, denim overalls and white sneakers`:`${base}, ${hair}, wearing a ${sh} t-shirt, blue denim shorts, brown boots and a small brown backpack`}
+const aiURL=(p,seed,w,h)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`;
+const slowURL=(p,seed,w,h)=>`https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=${w}&height=${h}&seed=${seed}&nologo=true&model=flux&referrer=alfares8.github.io`;
+function aimg(prompt,seed,fallback,w,h){const p=prompt+", safe for children, no text, no letters";return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(p,seed))}" data-slow="${esc(slowURL(p,seed,w||768,h||576))}"></span>`}
 const deco=(p,seed,fb)=>fb;
 const stat=(name,fb)=>`<span class="ai wait">${fb}<img alt="" src="img/${name}.jpg" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`;
 const GAP=46000;const Q=[];let active=0;
@@ -413,15 +419,17 @@ function prio(img){if(!img||img.classList.contains("ok")||img.dataset.st)return;
 function pump(){
   document.querySelectorAll("img[data-src]:not([data-q])").forEach(i=>{i.dataset.q=1;Q.push(i)});
   for(let k=Q.length-1;k>=0;k--)if(!Q[k].isConnected)Q.splice(k,1);
-  if(active||!Q.length)return;
-  const wait=Math.max(0,lastT()+GAP-Date.now());
-  if(wait>0){clearTimeout(pump.w);pump.w=setTimeout(pump,wait+200);note(wait);return}
-  const i=Q.shift();active=1;i.dataset.st=1;setLast();note(0);
-  const done=ok=>{active=0;i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");pump()};
-  let tries=0;i.onload=()=>done(1);i.onerror=()=>{if(++tries<2)setTimeout(()=>{setLast();i.src=i.dataset.src+"&r="+tries},GAP);else done(0)};
-  i.src=i.dataset.src;
+  const lim=FAST?3:1;if(active>=lim||!Q.length){note(0);return}
+  if(!FAST){const wait=Math.max(0,lastT()+GAP-Date.now());if(wait>0){clearTimeout(pump.w);pump.w=setTimeout(pump,wait+200);note(wait);return}}
+  const i=Q.shift();active++;i.dataset.st=1;note(0);
+  const done=ok=>{active--;i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");pump()};
+  let tries=0;i.onload=()=>done(1);
+  i.onerror=()=>{if(FAST&&i.src.startsWith(IMG_API)){FAST=false;setLast();i.src=i.dataset.slow;return}
+    if(++tries<2)setTimeout(()=>{setLast();i.src=i.dataset.slow+"&r="+tries},GAP);else done(0)};
+  if(!FAST){setLast();i.src=i.dataset.slow}else i.src=i.dataset.src;
+  pump();
 }
-function note(ms){const n=$("#picNote");if(!n)return;const left=Q.length+(active?1:0);n.textContent=left?t("picNote").replace("{n}",left).replace("{s}",Math.ceil(ms/1000)):"";}
+function note(ms){const n=$("#picNote");if(!n)return;const left=FAST?0:Q.length+(active?1:0);n.textContent=left?t("picNote").replace("{n}",left).replace("{s}",Math.ceil(ms/1000)):"";}
 new MutationObserver(()=>{clearTimeout(pump.t);pump.t=setTimeout(pump,50)}).observe(document.body,{childList:true,subtree:true});
 
 /* ============ Storage ============ */
@@ -502,7 +510,7 @@ const EX=[
 {img:"the giant shell opening and sharing shiny pearls with happy fish, the child smiling",text:"Yusuf asked kindly, and the shell shared its pearls with everyone.",scene:"underwater",time:"day",pose:"happy"},
 {img:"the child on the beach at sunset smiling, the turtle waving goodbye",text:"Back on the sand, Yusuf smiled. Sharing makes everyone shine. The end.",scene:"sea",time:"sunset"}]}];
 function sSeed(s){return hash((s.seed||s.id))%99999}
-function picPrompt(s,txt){return `${STYLEP[s.style]||STYLEP.anime}. Wide shot, full body. Scene: ${txt}. The child is ${heroDesc(s.kid)}, a normal human child.${s.animal&&s.animal!=="none"?` Beside the child stands a separate animal friend: ${ANI[s.animal]||s.animal}${s.companion_look?" ("+s.companion_look+")":""}.`:""}`}
+function picPrompt(s,txt){return `${S3D}. Wide shot, full body. Scene: ${txt}. The child is ${heroDesc(s.kid)}, a normal human child.${s.animal&&s.animal!=="none"?` Exactly one animal friend, separate from the child: ${ANI[s.animal]||s.animal}${s.companion_look?" ("+s.companion_look+")":""}.`:""}`}
 function cover(s,live){const fb=art({scene:s.pages[0].scene,time:s.pages[0].time,seed:s.id+"c",kid:s.kid,animal:s.animal,style:"cartoon",pose:"happy"});return s.example?stat(`${s.id}-cover`,fb):live&&s.cover_img?aimg(picPrompt(s,s.cover_img),sSeed(s),fb):fb}
 function renderExplore(){
   $("#exGrid").innerHTML=EX.map(s=>`<div class="card book">${cover(s)}<div><span class="badge">${t("example")}</span><span class="badge">${esc(o("cat",s.cat))}</span><span class="badge">${s.lang.toUpperCase()}</span><span class="badge">${s.kid.age}+</span></div><h3 dir="auto">${esc(s.title)}</h3><p class="muted" dir="auto">${esc(s.subtitle)}</p><div class="acts"><button data-read="${s.id}">${t("read")}</button></div></div>`).join("");
