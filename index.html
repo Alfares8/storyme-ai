@@ -836,7 +836,7 @@ $("#authForm").addEventListener("submit",async e=>{
     await AUTH.signInWithEmailAndPassword(em,pw);$("#auth").hidden=true;toast(t("welcome"));
   }catch(err){authMsg(errMsg(err),"bad")}finally{$("#authGo").disabled=false;$("#aPw").value=""}
 });
-$("#authGoogle").onclick=async()=>{if(!AUTH)return;try{AUTH.languageCode=L;await AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider());$("#auth").hidden=true;toast(t("welcome"))}catch(err){if(err&&err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")authMsg(errMsg(err),"bad")}};
+$("#authGoogle").onclick=async()=>{if(!AUTH)return;try{AUTH.languageCode=L;await AUTH.signInWithPopup(new firebase.auth.GoogleAuthProvider());$("#auth").hidden=true;toast(t("welcome"))}catch(err){if(err&&["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(err.code)){try{await AUTH.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}catch(e2){err=e2}}if(err&&err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")authMsg(errMsg(err)+" ("+(err.code||"")+")","bad")}};
 $("#accBtn").onclick=()=>{if(USER)location.hash="#account";else openAuth("in")};
 $("#accOut").onclick=async()=>{await AUTH.signOut();toast(t("signedOut"));location.hash="#home"};
 $("#accPw").onclick=async()=>{try{AUTH.languageCode=L;await AUTH.sendPasswordResetEmail(USER.email);toast(t("resetSent"))}catch(err){toast(errMsg(err))}};
@@ -860,6 +860,7 @@ async function initFirebase(){
   const v="10.12.2",b=`https://www.gstatic.com/firebasejs/${v}/`;
   try{await loadScript(b+"firebase-app-compat.js");await Promise.all([loadScript(b+"firebase-auth-compat.js"),loadScript(b+"firebase-firestore-compat.js")])}catch(e){return}
   firebase.initializeApp(FB_CONFIG);AUTH=firebase.auth();FS=firebase.firestore();
+  AUTH.getRedirectResult().catch(err=>{try{$("#auth").hidden=false;authMsg(errMsg(err)+" ("+(err.code||"")+")","bad")}catch(_){}});
   AUTH.onAuthStateChanged(async u=>{USER=u;accBtnUI();if(u){await mergeGuestData()}await load("kids");await load("stories");render()});
 }
 
