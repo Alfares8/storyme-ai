@@ -1,0 +1,90 @@
+/* ============ Generation ============ */
+let NAME="";
+const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
+function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
+function validate(js,n){
+  if(!js||typeof js!=="object")throw new Error("not an object");
+  const str=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
+  if(!str(js.title,120))throw new Error("title");
+  if(!Array.isArray(js.pages)||js.pages.length<n)throw new Error("pages "+(js.pages?.length||0)+"/"+n);
+  const pages=js.pages.slice(0,n).map((p,i)=>{
+    if(!p||!str(p.text,1200))throw new Error("page "+(i+1));
+    const img=typeof p.image==="string"?p.image.replace(/HERO/g,"the child").slice(0,400):"";
+    return{text:p.text.trim().replace(/HERO/g,NAME),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false}});
+  if(js.unsafe===true)throw {code:"unsafe"};
+  const fix=v=>v.replace(/HERO/g,NAME);
+  return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?js.cover_image.replace(/HERO/g,"the child").slice(0,400):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",pages};
+}
+function prompt(k,lg,an){
+  const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
+  const ageG=k.age<=4?"ages 3-4: very simple short sentences, gentle words, some repetition, 1-2 sentences per page":k.age<=7?"ages 5-7: simple short paragraphs, clear structure, a little fun dialogue, basic problem solving, 2-4 sentences per page":"ages 8-10: richer vocabulary, a more detailed plot, character growth, 3-5 sentences per page";
+  return `You write safe, gentle, warm illustrated children's stories. Write ONE story and answer ONLY with JSON.
+
+Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}
+Category: ${OPT.cat[wiz.cat][0]}.
+${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
+${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
+Lesson: ${wiz.moral==="none"?"no explicit lesson":OPT.moral[wiz.moral][0]}.
+Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
+Language of ALL story text: ${lname}.
+Writing level: ${ageG}.
+If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
+Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people.
+${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
+
+For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE English sentence describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture.
+
+JSON shape:
+{"title":"","subtitle":"","description":"one sentence","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
+}
+async function aiJSON(p){
+  let r;
+  try{r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:"You are a children's book author. Reply with one JSON object only."},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})})}catch(e){throw {code:"busy"}}
+  if(r.status===429||r.status>=500)throw {code:"busy"};
+  const j=await r.json();let c=j?.choices?.[0]?.message?.content||"";
+  c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
+  return JSON.parse(c);
+}
+function genUI(stage,err){
+  const st=t("st");
+  return `<ul class="stages">${st.map((s,i)=>`<li class="${i<stage?"ok":i===stage?(err?"bad":"run"):""}">${esc(s)}</li>`).join("")}</ul>${err?`<p class="err">${esc(err)}</p><div class="row"><button id="gRetry">${t("retry")}</button><button class="alt" id="gBack">${t("back")}</button></div>`:""}`;
+}
+function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead");if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
+function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
+async function generate(){
+  if(wiz.running)return;
+  const k=cache.kids.find(x=>x.id===wiz.kid);if(!k)return;
+  const lg=wiz.lang||k.lang||L,an=wiz.animal||k.animal||"none";
+  if(PAY_ON&&!USER){toast(t("needLogin"));openAuth("up");return}
+  if(PAY_ON&&ME&&!(ME.credits>0)){if(ME.bonusPending){toast(t("verifyBonus"));location.hash="#account";return}toast(t("noCredits"));location.hash="#pricing";return}
+  wiz.running=true;let stage=0;setGen(genUI(0));
+  try{
+    const bad=/\b(kill|blood|gun|weapon|knife|sex|naked|nude|drug|töten|blut|waffe|messer|nackt|drogen)\b|قتل|دماء|سلاح|سكين|عاري|جنس|مخدر/i;
+    if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||""].join(" ")))throw {code:"unsafe"};
+    NAME=wiz.storyName||nameFor(k,lg)||k.name;
+    if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
+    let js=null,lastErr;
+    for(let a=0;a<2&&!js;a++){
+      try{
+        const raw=await aiJSON(prompt(k,lg,an));
+        stage=1;setGen(genUI(1));
+        js=validate(raw,wiz.len);
+      }catch(e){if(e&&e.code)throw e;lastErr=e;stage=0;setGen(genUI(0))}
+    }
+    if(!js)throw new Error(t("fail")+" ("+(lastErr?.message||"")+")");
+    stage=2;setGen(genUI(2));
+    const part=wiz.prev?(wiz.prev.part||1)+1:1;
+    let tk=null;
+    if(PAY_ON){const r=await api("/start",{});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
+    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moral:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
+    await new Promise(r=>setTimeout(r,300));
+    stage=3;setGen(genUI(3));
+    await put("stories",story);
+    wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px">${cover(story)}<h3 dir="auto" style="margin-top:12px">${esc(story.title)}</h3><p class="muted">${t("done")}</p><button id="gRead" data-id="${story.id}">${t("read")}</button></div>`;
+    if(location.hash==="#create")renderWiz();
+  }catch(e){
+    const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));
+    setGen(genUI(stage,msg));
+  }finally{wiz.running=false}
+}

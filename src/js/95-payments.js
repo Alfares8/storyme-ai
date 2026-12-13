@@ -1,0 +1,44 @@
+/* ============ Payments, credits, admin ============ */
+async function api(path,body){
+  const h={"Content-Type":"application/json"};if(USER)h.Authorization="Bearer "+await USER.getIdToken();
+  const r=await fetch(IMG_API+path,{method:body?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}d.status=r.status;return d}
+async function refreshMe(){
+  try{
+    const d=await api("/me");
+    PAY_ON=d.status===200||d.status===401;try{localStorage.setItem("sm_pay",PAY_ON?"1":"0")}catch(e){}
+    if(d.status===200){ME=d;TK=d.ticket}else{ME=null;TK=null}
+  }catch(e){}
+  ME_READY=!!USER||AUTH_READY;
+  render();
+}
+function renderPay(){
+  const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
+  document.querySelectorAll(".buy").forEach(b=>b.hidden=!on);
+  const P=ME?.plans||{starter:{credits:5},family:{credits:12},single:{credits:1}};
+  $("[data-i=pStartX]").textContent=t("pStartX").replace("{n}",P.starter.credits);
+  $("[data-i=pFamX]").textContent=t("pFamX").replace("{n}",P.family.credits);
+  $("[data-i=pOneX]").textContent=t("pOneX");
+  $("[data-i=pFreeX]").textContent=t(on?"pFreeX":"pFreeD");
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-buy]");if(!b)return;
+  if(!USER){toast(t("needLogin"));openAuth("up");return}
+  if(!ME||!ME.pay){toast(t("paySoon"));return}
+  if(!$("#payConsent").checked){toast(t("payNeedConsent"));$("#payConsent").focus();return}
+  b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
+$("#accPortal").onclick=async()=>{const r=await api("/portal",{});if(r.url)location.href=r.url;else toast(t("e_gen"))};
+async function renderAdmin(){
+  if(!ME||!ME.admin){if(ME_READY&&AUTH_READY)location.hash="#home";return}
+  $("#admBack").textContent=(document.dir==="rtl"?"→ ":"← ")+t("acctT");
+  $("#admUsers").innerHTML="<tr><td>…</td></tr>";
+  let docs=[];try{docs=(await FS.collection("users").orderBy("created","desc").limit(300).get()).docs}catch(e){$("#admUsers").innerHTML=`<tr><td>${esc(e.code||e.message)}</td></tr>`;return}
+  const us=docs.map(d=>{const o={uid:d.id,...d.data()};o.credits=(+o.credits||0)+((o.bonusUntil||0)>Date.now()?(+o.bonus||0):0);return o}),sum=(f)=>us.reduce((a,u)=>a+(+u[f]||0),0),paid=us.filter(u=>u.plan&&u.plan!=="free").length,day=Date.now()-864e5;
+  const A=L==="ar"?["المستخدمون","جدد (24 ساعة)","المشتركون","القصص المصنوعة","قصص غير مستعملة","الإيميل","الباقة","الرصيد","القصص","منذ"]:L==="de"?["Nutzer","Neu (24 h)","Abonnenten","Erstellte Geschichten","Offene Guthaben","E-Mail","Tarif","Guthaben","Geschichten","Seit"]:["Users","New (24h)","Subscribers","Stories made","Credits open","Email","Plan","Credits","Stories","Since"];
+  $("#admStats").innerHTML=[[A[0],us.length],[A[1],us.filter(u=>u.created>day).length],[A[2],paid],[A[3],sum("stories")],[A[4],sum("credits")]].map(([a,b])=>`<div><b>${a}</b><span style="display:block;font:900 30px Nunito,sans-serif">${b}</span></div>`).join("");
+  $("#admUsers").innerHTML=`<tr><th>${A[5]}</th><th>${A[6]}</th><th>${A[7]}</th><th>${A[8]}</th><th>${A[9]}</th><th></th></tr>`+us.map(u=>`<tr><td dir="ltr">${esc(u.email||u.uid)}</td><td>${esc(t("plans")[u.plan]||u.plan||"free")}</td><td>${+u.credits||0}</td><td>${+u.stories||0}</td><td>${new Date(u.created||0).toLocaleDateString(L)}</td><td><button class="alt" data-grant="${esc(u.uid)}" data-n="1">+1</button> <button class="alt" data-grant="${esc(u.uid)}" data-n="5">+5</button> <button class="ghost" data-grant="${esc(u.uid)}" data-n="-1">−1</button></td></tr>`).join("");
+  const P=ME.plans||{};$("#admPlans").textContent="Plans: "+Object.entries(P).map(([k,p])=>`${k} ${(p.amount/100).toFixed(2)} € = ${p.credits} ${p.sub?"/ month":""}`).join(" · ");
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-grant]");if(!b)return;b.disabled=true;const r=await api("/admin/grant",{uid:b.dataset.grant,credits:+b.dataset.n});toast(r.ok?"OK":"Error");renderAdmin()});
+
+window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});
+accBtnUI();initFirebase();refreshMe();

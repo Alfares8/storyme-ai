@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryMe AI – Personalisierte Kindergeschichten mit KI, dein Kind ist der Held</title>
+<meta name="description" content="Erstelle illustrierte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch oder Englisch. Schöne 3D-Bilder, Vorlesefunktion. Kostenlos registrieren, 5 Geschichten gratis.">
+<link rel="canonical" href="https://storyme.alfares-apps.de/de/">
+<link rel="alternate" hreflang="ar" href="https://storyme.alfares-apps.de/ar/">
+<link rel="alternate" hreflang="de" href="https://storyme.alfares-apps.de/de/">
+<link rel="alternate" hreflang="en" href="https://storyme.alfares-apps.de/en/">
+<link rel="alternate" hreflang="x-default" href="https://storyme.alfares-apps.de/">
+<meta name="theme-color" content="#2b2640">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StoryMe AI">
+<meta property="og:title" content="StoryMe AI – Personalisierte Kindergeschichten mit KI, dein Kind ist der Held">
+<meta property="og:description" content="Dein Kind ist der Held. Bebilderte Geschichten auf Deutsch, Arabisch und Englisch.">
+<meta property="og:url" content="https://storyme.alfares-apps.de/de/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://storyme.alfares-apps.de/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
+<link rel="stylesheet" href="/assets/app.css?v=d7d79e49">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/de/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Erstelle illustrierte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch oder Englisch. Schöne 3D-Bilder, Vorlesefunktion. Kostenlos registrieren, 5 Geschichten gratis.", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "2.99", "priceCurrency": "EUR"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Ist es sicher für Kinder?", "acceptedAnswer": {"@type": "Answer", "text": "Die Geschichten sind sanft und altersgerecht geschrieben und werden vor dem Speichern geprüft. Eltern sollten jede Geschichte trotzdem zuerst lesen."}}, {"@type": "Question", "name": "Was wisst ihr über mein Kind?", "acceptedAnswer": {"@type": "Answer", "text": "Nur Vorname oder Spitzname, Alter und Lieblingsdinge. Keine Fotos, keine Nachnamen. Der Name wird nie an die KI geschickt. Du kannst jederzeit alles selbst löschen."}}, {"@type": "Question", "name": "Können Website und Geschichte verschiedene Sprachen haben?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Nutze die Seite auf Arabisch und erstelle die Geschichte auf Deutsch, oder beliebig gemischt."}}, {"@type": "Question", "name": "Kann ich es drucken?", "acceptedAnswer": {"@type": "Answer", "text": "Buch herunterladen, Datei öffnen, Drucken wählen und als PDF speichern."}}, {"@type": "Question", "name": "Wie bezahle und kündige ich?", "acceptedAnswer": {"@type": "Answer", "text": "Du bezahlst sicher über Stripe (Karte, Apple Pay, Google Pay und mehr). Ein Monatsabo kannst du jederzeit unter Mein Konto → Abo verwalten kündigen. Es endet zum Monatsende."}}, {"@type": "Question", "name": "Was passiert mit meinen Geschichten?", "acceptedAnswer": {"@type": "Answer", "text": "Deine Geschichten bleiben in deiner Bibliothek. Nicht genutzte Geschichten aus einem Tarif bleiben in deinem Konto."}}]}</script>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10q8-4 16 0v24q-8-4-16 0z" fill="#8B78E6"/><path d="M36 10q-8-4-16 0v24q8-4 16 0z" fill="#FFCF70"/><path d="M28 4l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z" fill="#FF9EAD"/></svg><span>Story<b>Me</b> AI</span></a>
+  <nav class="tabs" aria-label="Menu">
+    <a href="#home"><i aria-hidden="true">🏠</i><span data-i="nHome">Start</span></a>
+    <a href="#create"><i aria-hidden="true">✨</i><span data-i="nCreate">Erstellen</span></a>
+    <a href="#library"><i aria-hidden="true">📚</i><span data-i="nLib">Meine Bibliothek</span></a>
+    <a href="#kids"><i aria-hidden="true">🧒</i><span data-i="nKids">Kinder</span></a>
+    <a href="#explore"><i aria-hidden="true">🔭</i><span data-i="nExplore">Entdecken</span></a>
+  </nav>
+  <div class="tools">
+    <button id="accBtn" class="alt" data-i="signIn">Anmelden</button>
+    <select id="lang" aria-label="Language" data-ia="aLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select>
+  </div>
+</div></header>
+
+<main>
+<!-- HOME -->
+<section data-view="home">
+  <div class="band hero"><div class="wrap">
+    <div>
+      <h1 data-i="heroH">Mach dein Kind zum Helden seiner eigenen Geschichte.</h1>
+      <p data-i="heroP">Erstelle magische, persönliche Bilderbücher mit deinem Kind in der Hauptrolle, geschrieben von KI und voller Bilder.</p>
+      <div class="row"><a class="btn" href="#create" data-i="cta1">Erste Geschichte erstellen</a><a class="btn alt" href="#explore" data-i="cta2">Geschichten entdecken</a></div>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Kostenlos registrieren: 5 Geschichten gratis im ersten Monat</p>
+    </div>
+    <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
+  </div></div>
+
+  <div class="band fest" id="fest" hidden><div class="wrap">
+    <div id="festArt"></div>
+    <div><h2 id="festT"></h2><p id="festP"></p><a class="btn" href="#create" id="festBtn"></a></div>
+  </div></div>
+<script>(function(){const SEASONS=[["newyear","12-10","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];
+function season(){const d=new Date(),y=d.getFullYear(),pad=n=>String(n).padStart(2,"0"),md=pad(d.getMonth()+1)+"-"+pad(d.getDate()),ymd=y+"-"+md;
+  for(const [k,a,b] of SEASONS){if(a.length===5){if(md>=a||md<=b)return k}else if(ymd>=a&&ymd<=b)return k}return null}
+var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi feiert mit! Erstelle eine zauberhafte Neujahrsgeschichte mit deinem Kind als Held.", "Neujahrsgeschichte erstellen", "Ein zauberhafter Silvesterabend mit Feuerwerk, einem verschneiten Dorf und einem Wunsch fürs neue Jahr"], "ramadan": ["Ramadan Kareem!", "Lumi zündet die Laterne an. Erstelle eine sanfte Ramadan-Geschichte über Teilen und Freundlichkeit.", "Ramadan-Geschichte erstellen", "Ein gemütlicher Ramadan-Abend mit Laternen, Iftar mit den Nachbarn und Hilfe für andere"], "eid": ["Eid Mubarak!", "Lumi bringt Geschenke und Luftballons. Erstelle eine fröhliche Eid-Geschichte für dein Kind.", "Eid-Geschichte erstellen", "Ein fröhlicher Eid-Morgen mit neuen Kleidern, Familienbesuch, Geschenken und Süßigkeiten zum Teilen"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
+  <div class="band"><div class="wrap">
+    <h2 data-i="howT">So funktioniert's</h2>
+    <div class="steps">
+      <div class="card"><div class="stepArt" data-s="garden"></div><h3 data-i="s1">1 · Kind gestalten</h3><p class="muted" data-i="s1d">Name, Alter, Aussehen und Lieblingsdinge.</p></div>
+      <div class="card"><div class="stepArt" data-s="castle"></div><h3 data-i="s2">2 · Geschichte erstellen</h3><p class="muted" data-i="s2d">Welt, Idee und Botschaft wählen. Die KI schreibt.</p></div>
+      <div class="card"><div class="stepArt" data-s="bedroom"></div><h3 data-i="s3">3 · Lesen, hören, genießen</h3><p class="muted" data-i="s3d">Seiten umblättern, vorlesen lassen, für immer behalten.</p></div>
+    </div>
+  </div></div>
+
+  <div class="band" style="background:var(--card)"><div class="wrap">
+    <h2 data-i="catT">Geschichtenwelten</h2>
+    <div class="cats" id="homeCats"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <h2 data-i="featT">Was du bekommst</h2>
+    <div class="feat" id="feats"></div>
+  </div></div>
+
+  <div class="band" id="pricing" style="background:var(--lav)"><div class="wrap">
+    <h2 data-i="priceT">Tarife</h2>
+    <div class="beta" id="betaN" data-i="betaN">Kostenlose Beta: Alle Funktionen sind jetzt gratis. Bezahlte Tarife folgen später.</div>
+    <div class="price">
+      <div class="card"><b data-i="pFree">Kostenlos</b><div class="big">€0</div><span class="muted" data-i="pFreeX">Kostenlos registrieren: 5 Geschichten gratis im ersten Monat.</span></div>
+      <div class="card"><b data-i="pStart">Starter</b><div class="big">€4.99<small data-i="perMonth"> / Monat</small></div><span class="muted" data-i="pStartX">{n} Geschichten jeden Monat, Bibliothek, Downloads. Jederzeit kündbar.</span><button class="buy" data-buy="starter" data-i="buy" hidden>Auswählen</button></div>
+      <div class="card hot"><b data-i="pFam">Familie</b><div class="big">€9.99<small data-i="perMonth"> / Monat</small></div><span class="muted" data-i="pFamX">{n} Geschichten jeden Monat, mehrere Kinder, Vorlesen, Serien. Jederzeit kündbar.</span><button class="buy alt" data-buy="family" data-i="buy" hidden>Auswählen</button></div>
+      <div class="card"><b data-i="pOne">Einzelne Geschichte</b><div class="big">€2.99</div><span class="muted" data-i="pOneX">1 Geschichte, kein Abo.</span><button class="buy" data-buy="single" data-i="buy" hidden>Auswählen</button></div>
+    </div>
+    <label id="payConsentL" class="note" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px" hidden><input type="checkbox" id="payConsent" style="width:22px;height:22px;flex:none;margin-top:2px"><span><span data-i="payConsent">Ich stimme den AGB zu und verlange, dass StoryMe sofort beginnt. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald die Geschichten bereitgestellt sind.</span> <a href="/agb.html" rel="nofollow" data-i="agbL">AGB</a></span></label>
+    <p class="note" data-i="payNote" id="payNote" hidden></p>
+  </div></div>
+
+  <div class="band"><div class="wrap" style="max-width:820px">
+    <h2 data-i="faqT">Fragen</h2>
+    <div id="faq"></div>
+  </div></div>
+</section>
+
+<!-- EXPLORE -->
+<section data-view="explore" class="band" hidden><div class="wrap">
+  <h2 data-i="expT">Geschichten entdecken</h2>
+  <p class="note" data-i="expN">Beispielgeschichten zum Lesen.</p>
+  <div class="grid" id="exGrid"></div>
+</div></section>
+
+<!-- KIDS -->
+<section data-view="kids" class="band" hidden><div class="wrap">
+  <h2 data-i="kidsT">Kinderprofile</h2>
+  <p class="note" data-i="privN">Wir fragen nur nach Vorname oder Spitzname. Keine Fotos, keine Nachnamen.</p>
+  <div class="two">
+    <form class="card" id="kidForm">
+      <h3 id="kidFormT" data-i="kidNew">Neues Profil</h3>
+      <div class="f2">
+        <div><label for="kName" data-i="fName">Vorname oder Spitzname</label><input id="kName" maxlength="24" required></div>
+        <div><label for="kAge" data-i="fAge">Alter</label><select id="kAge"></select></div>
+        <div><label for="kGender" data-i="fGender">Junge oder Mädchen</label><select id="kGender"></select></div>
+        <div><label for="kNameLat" data-i="fNameLat">Name in lateinischen Buchstaben (optional)</label><input id="kNameLat" maxlength="24" dir="ltr" data-ip="fNameLatPh"></div>
+        <div><label for="kSkin" data-i="fSkin">Hautton</label><select id="kSkin"></select></div>
+        <div><label for="kHairC" data-i="fHairC">Haarfarbe</label><select id="kHairC"></select></div>
+        <div><label for="kHair" data-i="fHair">Frisur</label><select id="kHair"></select></div>
+        <div><label for="kShirt" data-i="fShirt">Kleidungsfarbe</label><select id="kShirt"></select></div>
+        <div><label for="kAnimal" data-i="fAnimal">Lieblingstier</label><select id="kAnimal"></select></div>
+        <div><label for="kLang" data-i="fSLang">Sprache der Geschichte</label><select id="kLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
+      </div>
+      <label for="kLikes" data-i="fLikes">Hobbys und Lieblingsdinge</label><input id="kLikes" maxlength="120">
+      <div class="row"><button type="submit" data-i="save">Speichern</button><button type="button" class="alt" id="kidCancel" data-i="cancel" hidden>Abbrechen</button></div>
+    </form>
+    <div>
+      <div class="card" style="text-align:center"><div id="kidPreview"></div><p class="note" data-i="prevN">So sieht dein Held auf jeder Seite aus.</p></div>
+      <div id="kidList" style="display:grid;gap:12px;margin-top:18px"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CREATE -->
+<section data-view="create" class="band" hidden><div class="wrap" style="max-width:980px">
+  <h2 id="crT" data-i="crT">Geschichte erstellen</h2>
+  <div class="prog" id="prog"></div>
+  <div id="wiz"></div>
+</div></section>
+
+<!-- LIBRARY -->
+<section data-view="library" class="band" hidden><div class="wrap">
+  <h2 data-i="libT">Meine Bibliothek</h2>
+  <div class="tools"><input id="q" type="search" data-ip="search" placeholder="Suchen"><select id="fl" aria-label="Filter" data-ia="aFilter"><option value="" data-i="allL">Alle Sprachen</option><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select><select id="so" aria-label="Sort" data-ia="aSort"><option value="new" data-i="newest">Neueste</option><option value="az" data-i="az">A–Z</option><option value="fav" data-i="favs">Favoriten zuerst</option></select></div>
+  <div class="grid" id="libGrid"></div>
+  <div class="empty" id="libEmpty" hidden><div id="emptyArt"></div><h3 data-i="emptyT">Noch keine Geschichten</h3><p class="muted" data-i="emptyP">Dein erstes Abenteuer ist zwei Minuten entfernt.</p><a class="btn" href="#create" data-i="cta1">Erste Geschichte erstellen</a></div>
+  <p class="note" id="storeNote"></p>
+</div></section>
+</main>
+
+<!-- ACCOUNT -->
+<section data-view="account" class="band" hidden><div class="wrap" style="max-width:640px">
+  <h2 data-i="acctT">Mein Konto</h2>
+  <div class="card" style="display:grid;gap:14px">
+    <div><b data-i="email">E-Mail</b><div id="accEmail" dir="ltr" style="text-align:start"></div></div>
+    <p id="accVerify" class="note" hidden><span data-i="notVerified">Deine E-Mail ist noch nicht bestätigt.</span> <button class="ghost" id="accResend" data-i="resend">Erneut senden</button></p>
+    <p class="note" data-i="savedCloud">Deine Kinder und Geschichten sind sicher in deinem Konto gespeichert und auf all deinen Geräten verfügbar.</p>
+    <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">Tarif</b>: <span id="accPlanN"></span> · <b data-i="credits">Verbleibende Geschichten</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">Geschichten kaufen</a><button class="alt" id="accPortal" data-i="manage" hidden>Abo verwalten</button><a class="btn alt" href="#admin" id="accAdmin" hidden>Admin</a></div></div>
+    <div class="row"><button class="alt" id="accPw" data-i="changePw">Passwort ändern</button><button id="accOut" data-i="signOut">Abmelden</button></div>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <div><b data-i="dangerT">Konto löschen</b><p class="note" data-i="delAccP">Damit werden dein Konto, alle Kinderprofile und alle Geschichten dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</p><button class="alt" id="accDel" style="color:#c0334d" data-i="delAcc">Konto und alle Daten löschen</button></div>
+  </div>
+</div></section>
+
+<section data-view="admin" class="band" hidden><div class="wrap">
+  <a class="btn alt backTop" href="#account" id="admBack">←</a>
+  <h2>Admin</h2>
+  <div class="feat" id="admStats"></div>
+  <div class="card" style="margin-top:18px;overflow-x:auto"><table id="admUsers" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
+  <div class="card" style="margin-top:18px;display:grid;gap:8px"><b>Links</b><div class="row"><a class="btn alt" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe</a><a class="btn alt" href="https://console.firebase.google.com/project/storyme-ai-2746a/authentication/users" target="_blank" rel="noopener">Firebase</a><a class="btn alt" href="https://dash.cloudflare.com/8646a34d071032e5003eafcfc92a171e/ai/workers-ai" target="_blank" rel="noopener">Cloudflare AI</a></div><p class="note" id="admPlans"></p></div>
+</div></section>
+
+<!-- AUTH MODAL -->
+<div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="authT"><form class="card" id="authForm" novalidate>
+  <button type="button" class="ghost x" id="authClose" data-ia="close" aria-label="Close">✕</button>
+  <h3 id="authT"></h3>
+  <div class="tabs" id="authTabs"><button type="button" data-m="in" data-i="signIn">Anmelden</button><button type="button" data-m="up" data-i="signUp">Konto erstellen</button></div>
+  <button type="button" class="gbtn" id="authGoogle" data-i="google">Weiter mit Google</button>
+  <div class="or" data-i="or">oder</div>
+  <label for="aEmail" data-i="email">E-Mail</label><input id="aEmail" type="email" autocomplete="email" dir="ltr" required>
+  <div id="pwWrap"><label for="aPw" data-i="password">Passwort</label><input id="aPw" type="password" autocomplete="current-password" dir="ltr" minlength="8"></div>
+  <p class="note" id="pwHint" data-i="pwHint" hidden>Mindestens 8 Zeichen, mit einem Buchstaben und einer Zahl.</p>
+  <p id="authMsg" role="status"></p>
+  <button type="submit" id="authGo" style="width:100%"></button>
+  <p style="text-align:center;margin:10px 0 0"><button type="button" class="ghost" id="authForgot" data-i="forgot">Passwort vergessen?</button></p>
+</form></div>
+
+<!-- READER -->
+<div id="reader" hidden role="dialog" aria-modal="true">
+  <div class="rbar">
+    <button class="ghost" id="rClose" data-i="close">Schließen</button>
+    <span class="t" id="rTitle"></span>
+    <button class="alt" id="rListen" data-i="listen" hidden>Vorlesen</button>
+    <button class="alt" id="rSmall" aria-label="Smaller text" data-ia="aSmall">A−</button>
+    <button class="alt" id="rBig" aria-label="Bigger text" data-ia="aBig">A+</button>
+    <button class="alt" id="rNight" data-i="night">Nacht</button>
+    <button class="alt" id="rMark" data-i="mark">Lesezeichen</button>
+  </div>
+  <div id="pages" tabindex="0"></div>
+  <div class="rfoot"><button id="rPrev" aria-label="Previous" data-ia="aPrev">‹</button><b id="rNum"></b><button id="rNext" aria-label="Next" data-ia="aNext">›</button><small id="picNote" class="muted" dir="auto"></small></div>
+</div>
+
+<!-- dialog -->
+<div id="dlg" hidden><div class="card"><p id="dlgT"></p><div class="row"><button id="dlgOk"></button><button class="alt" id="dlgNo" data-i="cancel">Abbrechen</button></div></div></div>
+<div id="toast" hidden role="status"></div>
+
+<footer class="band"><div class="wrap">
+  <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">Jede Kinderfantasie wird zu einer Geschichte zum Erinnern.</p></div>
+  <div><p data-i="foot1">Geschichten werden von KI geschrieben. Eltern sollten sie zuerst lesen.</p><p data-i="foot2">Datenschutz: Der Name des Kindes wird nie an die KI gesendet. Ohne Konto bleiben Geschichten in deinem Browser, mit Konto siehst nur du sie.</p><p><a href="/impressum.html" rel="nofollow">Impressum</a> · <a href="/agb.html" rel="nofollow">AGB</a> · <a href="/datenschutz.html" rel="nofollow">Datenschutz</a></p><p>© 2026 StoryMe AI</p></div>
+</div></footer>
+
+<script>window.SM_PAGE_LANG="de"</script>
+<script src="/assets/app.js?v=572caddc"></script>
+</body>
+</html>
