@@ -231,6 +231,9 @@ export default {
     if (url.pathname === "/health") return new Response("ok", { headers: cors(req) });
     if (url.pathname === "/" && req.method === "GET") return picture(req, env, ctx, url);
     if (!env.FB_SA) return json(req, { error: "off" }, 503);
+    // Check the service account text once (shows only its shape, never its content).
+    try { const sa = JSON.parse(env.FB_SA); if (!sa.private_key || !sa.client_email) throw new Error("fields"); }
+    catch (e) { const t = String(env.FB_SA); return json(req, { error: "FB_SA", len: t.length, first: t.trim().charCodeAt(0), last: t.trim().charCodeAt(t.trim().length - 1), hasKey: t.includes('"private_key"') }, 500); }
     try {
       if (url.pathname === "/webhook" && req.method === "POST") return await handleWebhook(req, env);
       const u = await auth(req).catch(() => null);
