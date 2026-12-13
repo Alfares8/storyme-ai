@@ -18,7 +18,10 @@ const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de"
 const SITE = "https://storyme.alfares-apps.de";
 const PROJECT = "storyme-ai-2746a";
 const ADMINS = ["mohammadkhairalfares@gmail.com"];
-const FREE_CREDITS = 1;
+// Welcome offer: free stories for new accounts, valid for the first 30 days.
+const FREE_CREDITS = 5;
+const FREE_DAYS = 30;
+const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0);
 // Prices in cents (EUR). credits = stories per month (subscriptions) or per purchase.
 const PLANS = {
   starter: { name: "StoryMe Starter", amount: 499, credits: 5, sub: true },
@@ -100,7 +103,7 @@ const fields = (o) => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v
 async function account(env, u) {
   const d = await fs(env, `/users/${u.uid}`);
   if (d && d.fields) return unval(d.fields);
-  const fresh = { credits: FREE_CREDITS, plan: "free", email: u.email, created: Date.now(), stories: 0 };
+  const fresh = { credits: 0, bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, plan: "free", email: u.email, created: Date.now(), stories: 0 };
   await fs(env, `/users/${u.uid}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields(fresh)) }).catch(() => {});
   return unval((await fs(env, `/users/${u.uid}`)).fields);
 }
@@ -122,11 +125,14 @@ async function useCredit(env, uid) {
     const tx = (await fs(env, base + ":beginTransaction", { method: "POST", body: "{}" })).transaction;
     const doc = await fs(env, `/users/${uid}?transaction=${encodeURIComponent(tx)}`);
     const a = unval(doc && doc.fields);
-    if (!(a.credits > 0)) { await fs(env, base + ":rollback", { method: "POST", body: JSON.stringify({ transaction: tx }) }); return -1; }
+    if (!(avail(a) > 0)) { await fs(env, base + ":rollback", { method: "POST", body: JSON.stringify({ transaction: tx }) }); return -1; }
     const name = `projects/${PROJECT}/databases/(default)/documents/users/${uid}`;
+    // The free welcome stories are used first, then paid ones.
+    const useBonus = (a.bonusUntil || 0) > Date.now() && (a.bonus || 0) > 0;
+    const next = useBonus ? { bonus: a.bonus - 1 } : { credits: a.credits - 1 };
     try {
-      await fs(env, base + ":commit", { method: "POST", body: JSON.stringify({ transaction: tx, writes: [{ update: { name, ...fields({ credits: a.credits - 1, stories: (a.stories || 0) + 1, last: Date.now() }) }, updateMask: { fieldPaths: ["credits", "stories", "last"] } }] }) });
-      return a.credits - 1;
+      await fs(env, base + ":commit", { method: "POST", body: JSON.stringify({ transaction: tx, writes: [{ update: { name, ...fields({ ...next, stories: (a.stories || 0) + 1, last: Date.now() }) }, updateMask: { fieldPaths: [...Object.keys(next), "stories", "last"] } }] }) });
+      return avail(a) - 1;
     } catch (e) { if (attempt === 2) throw e; }
   }
 }
@@ -243,7 +249,7 @@ export default {
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: a.credits || 0, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
       }
       if (url.pathname === "/start" && req.method === "POST") {
         await account(env, u);
