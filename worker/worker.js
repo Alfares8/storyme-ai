@@ -213,6 +213,17 @@ async function picture(req, env, ctx, url) {
   const cacheKey = new Request(`https://cache.storyme/${seed}/${encodeURIComponent(prompt)}`);
   const hit = await caches.default.match(cacheKey);
   if (hit) return hit;
+  const imgHeaders = { ...c, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" };
+  // Permanent store (Workers KV): every picture is painted only once, ever.
+  const kvKey = env.IMGS ? hex(await crypto.subtle.digest("SHA-256", enc.encode(seed + "|" + prompt))) : null;
+  if (kvKey) {
+    const stored = await env.IMGS.get(kvKey, "arrayBuffer");
+    if (stored) {
+      const res = new Response(stored, { headers: imgHeaders });
+      ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+      return res;
+    }
+  }
   // New pictures need a ticket from a signed-in account (once payments are switched on).
   if (env.FB_SA) {
     const tk = await readTicket(env, url.searchParams.get("t"));
@@ -222,8 +233,9 @@ async function picture(req, env, ctx, url) {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
     const b64 = typeof out === "string" ? out : out.image;
     const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-    const res = new Response(bytes, { headers: { ...c, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+    const res = new Response(bytes, { headers: imgHeaders });
     ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+    if (kvKey) ctx.waitUntil(env.IMGS.put(kvKey, bytes).catch(() => {}));
     return res;
   } catch (e) {
     return new Response("busy: " + (e && e.message), { status: 429, headers: c });
