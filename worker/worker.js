@@ -214,7 +214,8 @@ async function picture(req, env, ctx, url) {
   }
   try {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
-    const bytes = Uint8Array.from(atob(out.image), (ch) => ch.charCodeAt(0));
+    const b64 = typeof out === "string" ? out : out.image;
+    const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
     const res = new Response(bytes, { headers: { ...c, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
     ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
     return res;
