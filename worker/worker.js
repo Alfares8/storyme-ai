@@ -291,7 +291,8 @@ export default {
       }
       return json(req, { error: "not found" }, 404);
     } catch (e) {
-      return json(req, { error: "server" }, 500);
+      console.error("storyme error", url.pathname, e && e.message);
+      return json(req, { error: "server", where: String((e && e.message) || "").split(" ")[0] }, 500);
     }
   },
 };
