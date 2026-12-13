@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /impressum.html
 Disallow: /datenschutz.html
 Disallow: /agb.html
+Sitemap: https://storyme.alfares-apps.de/sitemap.xml

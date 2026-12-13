@@ -102,8 +102,17 @@ const fields = (o) => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v
 // Read the account doc, creating it with the free credit on first use.
 async function account(env, u) {
   const d = await fs(env, `/users/${u.uid}`);
-  if (d && d.fields) return unval(d.fields);
-  const fresh = { credits: 0, bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, plan: "free", email: u.email, created: Date.now(), stories: 0 };
+  if (d && d.fields) {
+    const a = unval(d.fields);
+    // Welcome stories are given once the email address is confirmed.
+    if (a.bonusPending && u.verified) {
+      const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
+      await update(env, u.uid, g);
+      Object.assign(a, g);
+    }
+    return a;
+  }
+  const fresh = { credits: 0, bonus: u.verified ? FREE_CREDITS : 0, bonusUntil: u.verified ? Date.now() + FREE_DAYS * 864e5 : 0, bonusPending: !u.verified, plan: "free", email: u.email, created: Date.now(), stories: 0 };
   await fs(env, `/users/${u.uid}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields(fresh)) }).catch(() => {});
   return unval((await fs(env, `/users/${u.uid}`)).fields);
 }
@@ -154,11 +163,11 @@ async function readTicket(env, t) {
 }
 
 // ---------- Stripe ----------
-async function stripe(env, path, params) {
+async function stripe(env, path, params, method) {
   const body = new URLSearchParams();
   const add = (k, v) => { if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) add(`${k}[${kk}]`, vv); else if (v !== undefined) body.append(k, String(v)); };
   for (const [k, v] of Object.entries(params || {})) add(k, v);
-  const r = await fetch("https://api.stripe.com/v1/" + path, { method: params ? "POST" : "GET", headers: { Authorization: "Bearer " + env.STRIPE_SECRET, "Content-Type": "application/x-www-form-urlencoded" }, body: params ? body : undefined });
+  const r = await fetch("https://api.stripe.com/v1/" + path, { method: method || (params ? "POST" : "GET"), headers: { Authorization: "Bearer " + env.STRIPE_SECRET, "Content-Type": "application/x-www-form-urlencoded" }, body: params ? body : undefined });
   const d = await r.json();
   if (!r.ok) throw new Error("stripe: " + (d.error && d.error.message));
   return d;
@@ -263,7 +272,7 @@ export default {
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
       }
       if (url.pathname === "/start" && req.method === "POST") {
         await account(env, u);
@@ -299,6 +308,9 @@ export default {
         return json(req, { url: s.url });
       }
       if (url.pathname === "/forget" && req.method === "POST") {
+        const old = await fs(env, `/users/${u.uid}`);
+        const subId = old && old.fields && unval(old.fields).sub;
+        if (subId && env.STRIPE_SECRET) await stripe(env, "subscriptions/" + subId, null, "DELETE").catch((e) => console.error("cancel sub", e.message));
         await fs(env, `/users/${u.uid}`, { method: "DELETE" });
         const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:delete`, { method: "POST", headers: { Authorization: "Bearer " + (await gToken(env)), "Content-Type": "application/json" }, body: JSON.stringify({ localId: u.uid }) });
         if (!r.ok) throw new Error("delete login " + r.status);
