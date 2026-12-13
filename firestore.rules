@@ -2,6 +2,16 @@ rules_version = '2';
 // StoryMe AI: every parent can only read and write their own data.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'mohammadkhairalfares@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // Account record (credits, plan). Only the server (worker) writes it.
+    match /users/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow write: if false;
+    }
     match /users/{uid}/{kind}/{docId} {
       allow read, delete: if request.auth != null && request.auth.uid == uid
                           && kind in ['kids', 'stories'];

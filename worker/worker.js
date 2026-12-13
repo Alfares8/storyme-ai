@@ -1,37 +1,295 @@
-// StoryMe AI picture worker (Cloudflare Workers AI, free daily allowance).
-// GET /?p=<prompt>&s=<seed>  ->  JPEG picture. Same prompt+seed is served from cache.
-const ALLOWED = ["https://alfares8.github.io", "https://claude.ai"];
+// StoryMe AI worker (Cloudflare).
+//  GET  /?p=<prompt>&s=<seed>[&t=<ticket>]  -> JPEG picture (Workers AI, cached)
+//  GET  /me             (Bearer Firebase ID token) -> { credits, plan, admin }
+//  POST /start          (Bearer)  -> uses 1 story credit, returns { ticket, credits }
+//  POST /checkout       (Bearer) {plan}  -> { url } Stripe Checkout
+//  POST /portal         (Bearer)  -> { url } Stripe customer portal
+//  POST /webhook        Stripe events (signed)
+//  POST /admin/grant    (Bearer, admin) {uid, credits}
+//  POST /forget         (Bearer) deletes the account record and the login (account deletion)
+//
+// Secrets (Cloudflare > Worker > Settings > Variables and Secrets), typed by the owner:
+//  FB_SA                 Firebase service account JSON (Project settings > Service accounts)
+//  STRIPE_SECRET         Stripe secret key (sk_live_...)
+//  STRIPE_WEBHOOK_SECRET Stripe webhook signing secret (whsec_...)
+// While FB_SA is missing the worker behaves like before (pictures for the website only).
+
+const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de", "https://claude.ai"];
+const SITE = "https://storyme.alfares-apps.de";
+const PROJECT = "storyme-ai-2746a";
+const ADMINS = ["mohammadkhairalfares@gmail.com"];
+const FREE_CREDITS = 1;
+// Prices in cents (EUR). credits = stories per month (subscriptions) or per purchase.
+const PLANS = {
+  starter: { name: "StoryMe Starter", amount: 499, credits: 5, sub: true },
+  family: { name: "StoryMe Family", amount: 999, credits: 12, sub: true },
+  single: { name: "StoryMe – 1 story", amount: 299, credits: 1, sub: false },
+};
+
+const enc = new TextEncoder();
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uStr = (s) => b64u(enc.encode(s));
+const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+function cors(req) {
+  const o = req.headers.get("Origin") || "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED.includes(o) ? o : SITE,
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    Vary: "Origin",
+  };
+}
+const json = (req, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
+
+// ---------- Firebase ID token check ----------
+let JWKS = null, JWKS_AT = 0;
+async function verifyIdToken(token) {
+  const [h, p, sig] = (token || "").split(".");
+  if (!sig) throw new Error("token");
+  const head = JSON.parse(new TextDecoder().decode(fromB64u(h)));
+  const body = JSON.parse(new TextDecoder().decode(fromB64u(p)));
+  const now = Date.now() / 1000;
+  if (body.aud !== PROJECT || body.iss !== "https://securetoken.google.com/" + PROJECT || body.exp < now || !body.sub) throw new Error("token");
+  if (!JWKS || Date.now() - JWKS_AT > 3600e3) {
+    JWKS = (await (await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json()).keys;
+    JWKS_AT = Date.now();
+  }
+  const jwk = JWKS.find((k) => k.kid === head.kid);
+  if (!jwk) throw new Error("token");
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, fromB64u(sig), enc.encode(h + "." + p)))) throw new Error("token");
+  return { uid: body.sub, email: (body.email || "").toLowerCase(), verified: !!body.email_verified };
+}
+async function auth(req) {
+  const m = (req.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
+  return verifyIdToken(m && m[1]);
+}
+
+// ---------- Firestore (service account) ----------
+let GTOKEN = null, GTOKEN_AT = 0;
+async function gToken(env) {
+  if (GTOKEN && Date.now() - GTOKEN_AT < 50 * 60e3) return GTOKEN;
+  const sa = JSON.parse(env.FB_SA);
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = b64uStr(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." +
+    b64uStr(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const jwt = unsigned + "." + b64u(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(unsigned)));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + jwt });
+  const d = await r.json();
+  if (!d.access_token) throw new Error("google token");
+  GTOKEN = d.access_token; GTOKEN_AT = Date.now();
+  return GTOKEN;
+}
+const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+async function fs(env, path, opt = {}) {
+  const r = await fetch(path.startsWith("http") ? path : FS + path, { ...opt, headers: { Authorization: "Bearer " + (await gToken(env)), "Content-Type": "application/json" } });
+  if (r.status === 404) return null;
+  const d = await r.json();
+  if (!r.ok) throw new Error("firestore " + r.status + " " + JSON.stringify(d).slice(0, 200));
+  return d;
+}
+const val = (v) => typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === "boolean" ? { booleanValue: v } : v === null ? { nullValue: null } : { stringValue: String(v) };
+const unval = (f) => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, "integerValue" in v ? +v.integerValue : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue : "nullValue" in v ? null : v.stringValue]));
+const fields = (o) => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, val(v)])) });
+
+// Read the account doc, creating it with the free credit on first use.
+async function account(env, u) {
+  const d = await fs(env, `/users/${u.uid}`);
+  if (d && d.fields) return unval(d.fields);
+  const fresh = { credits: FREE_CREDITS, plan: "free", email: u.email, created: Date.now(), stories: 0 };
+  await fs(env, `/users/${u.uid}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields(fresh)) }).catch(() => {});
+  return unval((await fs(env, `/users/${u.uid}`)).fields);
+}
+async function update(env, uid, data) {
+  const mask = Object.keys(data).map((k) => "updateMask.fieldPaths=" + k).join("&");
+  return fs(env, `/users/${uid}?${mask}`, { method: "PATCH", body: JSON.stringify(fields(data)) });
+}
+async function addCredits(env, uid, n, extra = {}) {
+  const name = `projects/${PROJECT}/databases/(default)/documents/users/${uid}`;
+  return fs(env, FS.replace(/\/documents$/, "/documents:commit"), {
+    method: "POST",
+    body: JSON.stringify({ writes: [{ update: { name, ...fields(extra) }, updateMask: { fieldPaths: Object.keys(extra) }, updateTransforms: [{ fieldPath: "credits", increment: val(n) }] }] }),
+  });
+}
+// Use one credit atomically (transaction). Returns credits left, or -1 when there are none.
+async function useCredit(env, uid) {
+  const base = FS.replace(/\/documents$/, "/documents");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const tx = (await fs(env, base + ":beginTransaction", { method: "POST", body: "{}" })).transaction;
+    const doc = await fs(env, `/users/${uid}?transaction=${encodeURIComponent(tx)}`);
+    const a = unval(doc && doc.fields);
+    if (!(a.credits > 0)) { await fs(env, base + ":rollback", { method: "POST", body: JSON.stringify({ transaction: tx }) }); return -1; }
+    const name = `projects/${PROJECT}/databases/(default)/documents/users/${uid}`;
+    try {
+      await fs(env, base + ":commit", { method: "POST", body: JSON.stringify({ transaction: tx, writes: [{ update: { name, ...fields({ credits: a.credits - 1, stories: (a.stories || 0) + 1, last: Date.now() }) }, updateMask: { fieldPaths: ["credits", "stories", "last"] } }] }) });
+      return a.credits - 1;
+    } catch (e) { if (attempt === 2) throw e; }
+  }
+}
+
+// ---------- picture tickets ----------
+async function ticketKey(env) {
+  const raw = await crypto.subtle.digest("SHA-256", enc.encode("storyme-ticket:" + JSON.parse(env.FB_SA).private_key));
+  return crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+}
+async function makeTicket(env, data) {
+  const body = b64uStr(JSON.stringify(data));
+  return body + "." + b64u(await crypto.subtle.sign("HMAC", await ticketKey(env), enc.encode(body)));
+}
+async function readTicket(env, t) {
+  const [body, sig] = (t || "").split(".");
+  if (!sig) return null;
+  if (!(await crypto.subtle.verify("HMAC", await ticketKey(env), fromB64u(sig), enc.encode(body)))) return null;
+  return JSON.parse(new TextDecoder().decode(fromB64u(body)));
+}
+
+// ---------- Stripe ----------
+async function stripe(env, path, params) {
+  const body = new URLSearchParams();
+  const add = (k, v) => { if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) add(`${k}[${kk}]`, vv); else if (v !== undefined) body.append(k, String(v)); };
+  for (const [k, v] of Object.entries(params || {})) add(k, v);
+  const r = await fetch("https://api.stripe.com/v1/" + path, { method: params ? "POST" : "GET", headers: { Authorization: "Bearer " + env.STRIPE_SECRET, "Content-Type": "application/x-www-form-urlencoded" }, body: params ? body : undefined });
+  const d = await r.json();
+  if (!r.ok) throw new Error("stripe: " + (d.error && d.error.message));
+  return d;
+}
+async function stripeSigOk(env, payload, header) {
+  const parts = Object.fromEntries((header || "").split(",").map((x) => x.split("=")));
+  const sigs = (header || "").split(",").filter((x) => x.startsWith("v1=")).map((x) => x.slice(3));
+  if (!parts.t || !sigs.length || Math.abs(Date.now() / 1000 - +parts.t) > 600) return false;
+  const key = await crypto.subtle.importKey("raw", enc.encode(env.STRIPE_WEBHOOK_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mine = hex(await crypto.subtle.sign("HMAC", key, enc.encode(parts.t + "." + payload)));
+  return sigs.includes(mine);
+}
+
+async function handleWebhook(req, env) {
+  const payload = await req.text();
+  if (!(await stripeSigOk(env, payload, req.headers.get("Stripe-Signature")))) return new Response("bad signature", { status: 400 });
+  const ev = JSON.parse(payload);
+  const o = ev.data.object;
+  // Each event is applied once.
+  const seen = await fs(env, `/events/${ev.id}`);
+  if (seen) return new Response("ok");
+  if (ev.type === "checkout.session.completed" && o.payment_status === "paid") {
+    const uid = o.client_reference_id, plan = PLANS[o.metadata && o.metadata.plan];
+    if (uid && plan) {
+      const extra = { customer: o.customer || "" };
+      if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "" });
+      await addCredits(env, uid, plan.credits, extra);
+    }
+  } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
+    // Monthly renewal: new credits for the month.
+    const sub = await stripe(env, "subscriptions/" + o.subscription);
+    const uid = sub.metadata && sub.metadata.uid, plan = PLANS[sub.metadata && sub.metadata.plan];
+    if (uid && plan) await addCredits(env, uid, plan.credits, { plan: sub.metadata.plan });
+  } else if (ev.type === "customer.subscription.deleted") {
+    const uid = o.metadata && o.metadata.uid;
+    if (uid) await update(env, uid, { plan: "free", sub: "" });
+  }
+  await fs(env, `/events/${ev.id}`, { method: "PATCH", body: JSON.stringify(fields({ type: ev.type, at: Date.now() })) });
+  return new Response("ok");
+}
+
+// ---------- pictures ----------
+async function picture(req, env, ctx, url) {
+  const c = { "Access-Control-Allow-Origin": "*" };
+  const ref = req.headers.get("Referer") || req.headers.get("Origin") || "";
+  if (!ALLOWED.some((a) => ref.startsWith(a))) return new Response("forbidden", { status: 403, headers: c });
+  const prompt = (url.searchParams.get("p") || "").slice(0, 1800).trim();
+  const seed = Math.abs(parseInt(url.searchParams.get("s") || "1", 10) || 1) % 2147483647;
+  if (prompt.length < 5) return new Response("missing prompt", { status: 400, headers: c });
+
+  const cacheKey = new Request(`https://cache.storyme/${seed}/${encodeURIComponent(prompt)}`);
+  const hit = await caches.default.match(cacheKey);
+  if (hit) return hit;
+  // New pictures need a ticket from a signed-in account (once payments are switched on).
+  if (env.FB_SA) {
+    const tk = await readTicket(env, url.searchParams.get("t"));
+    if (!tk) return new Response("ticket", { status: 402, headers: c });
+  }
+  try {
+    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    const bytes = Uint8Array.from(atob(out.image), (ch) => ch.charCodeAt(0));
+    const res = new Response(bytes, { headers: { ...c, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" } });
+    ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
+    return res;
+  } catch (e) {
+    return new Response("busy: " + (e && e.message), { status: 429, headers: c });
+  }
+}
 
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const cors = { "Access-Control-Allow-Origin": "*" };
-    if (url.pathname === "/health") return new Response("ok", { headers: cors });
-
-    // Only our website (or our own picture maker) may spend the free allowance.
-    const ref = request.headers.get("Referer") || request.headers.get("Origin") || "";
-    if (!ALLOWED.some((a) => ref.startsWith(a))) return new Response("forbidden", { status: 403, headers: cors });
-
-    const prompt = (url.searchParams.get("p") || "").slice(0, 1800).trim();
-    const seed = Math.abs(parseInt(url.searchParams.get("s") || "1", 10) || 1) % 2147483647;
-    if (prompt.length < 5) return new Response("missing prompt", { status: 400, headers: cors });
-
-    const cacheKey = new Request(`https://cache.storyme/${seed}/${encodeURIComponent(prompt)}`);
-    const cache = caches.default;
-    const hit = await cache.match(cacheKey);
-    if (hit) return hit;
-
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+    if (url.pathname === "/health") return new Response("ok", { headers: cors(req) });
+    if (url.pathname === "/" && req.method === "GET") return picture(req, env, ctx, url);
+    if (!env.FB_SA) return json(req, { error: "off" }, 503);
     try {
-      const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
-      const bytes = Uint8Array.from(atob(out.image), (c) => c.charCodeAt(0));
-      const res = new Response(bytes, {
-        headers: { ...cors, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" },
-      });
-      ctx.waitUntil(cache.put(cacheKey, res.clone()));
-      return res;
+      if (url.pathname === "/webhook" && req.method === "POST") return await handleWebhook(req, env);
+      const u = await auth(req).catch(() => null);
+      if (!u) return json(req, { error: "auth" }, 401);
+      const admin = u.verified && ADMINS.includes(u.email);
+
+      if (url.pathname === "/me") {
+        const a = await account(env, u);
+        // Everyone gets a ticket for avatars; story pictures use the story ticket.
+        return json(req, { credits: a.credits || 0, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+      }
+      if (url.pathname === "/start" && req.method === "POST") {
+        await account(env, u);
+        const left = await useCredit(env, u.uid);
+        if (left < 0) return json(req, { error: "credits", credits: 0 }, 402);
+        return json(req, { credits: left, ticket: await makeTicket(env, { u: u.uid, at: Date.now() }) });
+      }
+      if (url.pathname === "/checkout" && req.method === "POST") {
+        if (!env.STRIPE_SECRET) return json(req, { error: "pay off" }, 503);
+        const { plan: key, lang } = await req.json();
+        const plan = PLANS[key];
+        if (!plan) return json(req, { error: "plan" }, 400);
+        const a = await account(env, u);
+        const line = { price_data: { currency: "eur", unit_amount: plan.amount, product_data: { name: plan.name }, ...(plan.sub ? { recurring: { interval: "month" } } : {}) }, quantity: 1 };
+        const s = await stripe(env, "checkout/sessions", {
+          mode: plan.sub ? "subscription" : "payment",
+          client_reference_id: u.uid,
+          ...(a.customer ? { customer: a.customer } : { customer_email: u.email || undefined }),
+          ...(plan.sub ? {} : { customer_creation: "always" }),
+          "line_items[0]": line,
+          metadata: { uid: u.uid, plan: key },
+          ...(plan.sub ? { subscription_data: { metadata: { uid: u.uid, plan: key } } } : {}),
+          locale: ["de", "en"].includes(lang) ? lang : "auto",
+          success_url: SITE + "/#account?paid=1",
+          cancel_url: SITE + "/#pricing",
+        });
+        return json(req, { url: s.url });
+      }
+      if (url.pathname === "/portal" && req.method === "POST") {
+        const a = await account(env, u);
+        if (!a.customer) return json(req, { error: "no customer" }, 400);
+        const s = await stripe(env, "billing_portal/sessions", { customer: a.customer, return_url: SITE + "/#account" });
+        return json(req, { url: s.url });
+      }
+      if (url.pathname === "/forget" && req.method === "POST") {
+        await fs(env, `/users/${u.uid}`, { method: "DELETE" });
+        const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:delete`, { method: "POST", headers: { Authorization: "Bearer " + (await gToken(env)), "Content-Type": "application/json" }, body: JSON.stringify({ localId: u.uid }) });
+        if (!r.ok) throw new Error("delete login " + r.status);
+        return json(req, { ok: true });
+      }
+      if (url.pathname === "/admin/grant" && req.method === "POST") {
+        if (!admin) return json(req, { error: "forbidden" }, 403);
+        const { uid, credits } = await req.json();
+        const n = parseInt(credits, 10);
+        if (!/^[A-Za-z0-9]{10,40}$/.test(uid || "") || !(n >= -50 && n <= 50)) return json(req, { error: "input" }, 400);
+        await addCredits(env, uid, n, {});
+        return json(req, { ok: true });
+      }
+      return json(req, { error: "not found" }, 404);
     } catch (e) {
-      // Daily free allowance used up, or a model error: the website falls back to the other service.
-      return new Response("busy", { status: 429, headers: cors });
+      return json(req, { error: "server" }, 500);
     }
   },
 };
