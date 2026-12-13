@@ -183,7 +183,8 @@ async function handleWebhook(req, env) {
     }
   } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
     // Monthly renewal: new credits for the month.
-    const sub = await stripe(env, "subscriptions/" + o.subscription);
+    const subId = o.subscription || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription);
+    const sub = await stripe(env, "subscriptions/" + subId);
     const uid = sub.metadata && sub.metadata.uid, plan = PLANS[sub.metadata && sub.metadata.plan];
     if (uid && plan) await addCredits(env, uid, plan.credits, { plan: sub.metadata.plan });
   } else if (ev.type === "customer.subscription.deleted") {
