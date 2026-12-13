@@ -233,9 +233,11 @@ async function picture(req, env, ctx, url) {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
     const b64 = typeof out === "string" ? out : out.image;
     const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    // Keep a separate copy for the permanent store: a Response may take over its buffer.
+    const keep = kvKey ? bytes.slice().buffer : null;
     const res = new Response(bytes, { headers: imgHeaders });
     ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
-    if (kvKey) ctx.waitUntil(env.IMGS.put(kvKey, bytes).catch(() => {}));
+    if (kvKey) ctx.waitUntil(env.IMGS.put(kvKey, keep).catch((e) => console.error("kv put", e && e.message)));
     return res;
   } catch (e) {
     return new Response("busy: " + (e && e.message), { status: 429, headers: c });
