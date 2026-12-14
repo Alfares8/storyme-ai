@@ -7,11 +7,14 @@
 //  POST /webhook        Stripe events (signed)
 //  POST /admin/grant    (Bearer, admin) {uid, credits}
 //  POST /forget         (Bearer) deletes the account record and the login (account deletion)
+//  POST /claim          (Bearer) {token} Turnstile check, then the welcome stories are given
 //
 // Secrets (Cloudflare > Worker > Settings > Variables and Secrets), typed by the owner:
 //  FB_SA                 Firebase service account JSON (Project settings > Service accounts)
 //  STRIPE_SECRET         Stripe secret key (sk_live_...)
 //  STRIPE_WEBHOOK_SECRET Stripe webhook signing secret (whsec_...)
+//  TURNSTILE_SECRET      Cloudflare Turnstile secret key (optional; with it, the welcome stories need a human check)
+// Variable (plain text): TURNSTILE_SITEKEY  the public Turnstile site key shown to the browser
 // While FB_SA is missing the worker behaves like before (pictures for the website only).
 
 const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de", "https://claude.ai"];
@@ -21,6 +24,10 @@ const ADMINS = ["mohammadkhairalfares@gmail.com"];
 // Welcome offer: free stories for new accounts, valid for the first 30 days.
 const FREE_CREDITS = 5;
 const FREE_DAYS = 30;
+// Fair-use limits for new pictures (each one costs Workers AI time; already painted pictures are free).
+const PIC_DAY = 60;      // new pictures per account per day (about 4 stories)
+const STORY_PICS = 30;   // new pictures per story ticket (cover + pages + a few redraws)
+const STORY_HOURS = 48;  // a story ticket works this long
 const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0);
 // Prices in cents (EUR). credits = stories per month (subscriptions) or per purchase.
 const PLANS = {
@@ -105,14 +112,15 @@ async function account(env, u) {
   if (d && d.fields) {
     const a = unval(d.fields);
     // Welcome stories are given once the email address is confirmed.
-    if (a.bonusPending && u.verified) {
+    if (a.bonusPending && u.verified && !env.TURNSTILE_SECRET) {
       const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
       await update(env, u.uid, g);
       Object.assign(a, g);
     }
     return a;
   }
-  const fresh = { credits: 0, bonus: u.verified ? FREE_CREDITS : 0, bonusUntil: u.verified ? Date.now() + FREE_DAYS * 864e5 : 0, bonusPending: !u.verified, plan: "free", email: u.email, created: Date.now(), stories: 0 };
+  const now = u.verified && !env.TURNSTILE_SECRET;
+  const fresh = { credits: 0, bonus: now ? FREE_CREDITS : 0, bonusUntil: now ? Date.now() + FREE_DAYS * 864e5 : 0, bonusPending: !now, plan: "free", email: u.email, created: Date.now(), stories: 0 };
   await fs(env, `/users/${u.uid}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields(fresh)) }).catch(() => {});
   return unval((await fs(env, `/users/${u.uid}`)).fields);
 }
@@ -237,6 +245,15 @@ async function picture(req, env, ctx, url) {
   if (env.FB_SA) {
     const tk = await readTicket(env, url.searchParams.get("t"));
     if (!tk) return new Response("ticket", { status: 402, headers: c });
+    if (env.IMGS && tk.u) {
+      if (tk.at && Date.now() - tk.at > STORY_HOURS * 36e5) return new Response("ticket", { status: 402, headers: c });
+      const day = new Date().toISOString().slice(0, 10);
+      const dKey = `n:${tk.u}:${day}`, sKey = tk.at ? `s:${tk.u}:${tk.at}` : null;
+      const [dN, sN] = await Promise.all([env.IMGS.get(dKey), sKey ? env.IMGS.get(sKey) : null]);
+      if (+dN >= PIC_DAY || (sKey && +sN >= STORY_PICS)) return new Response("limit", { status: 429, headers: { ...c, "X-Limit": "1" } });
+      const opt = { expirationTtl: 3 * 86400 };
+      ctx.waitUntil(Promise.all([env.IMGS.put(dKey, String(+dN + 1), opt), sKey ? env.IMGS.put(sKey, String(+sN + 1), opt) : null]).catch(() => {}));
+    }
   }
   try {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
@@ -272,7 +289,22 @@ export default {
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+      }
+      if (url.pathname === "/claim" && req.method === "POST") {
+        const a = await account(env, u);
+        if (!a.bonusPending) return json(req, { ok: true, credits: avail(a) });
+        if (!u.verified) return json(req, { error: "verify" }, 403);
+        const { token } = await req.json().catch(() => ({}));
+        if (env.TURNSTILE_SECRET) {
+          const f = new FormData();
+          f.append("secret", env.TURNSTILE_SECRET); f.append("response", String(token || "")); f.append("remoteip", req.headers.get("CF-Connecting-IP") || "");
+          const r = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f })).json();
+          if (!r.success) return json(req, { error: "human" }, 403);
+        }
+        const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
+        await update(env, u.uid, g);
+        return json(req, { ok: true, credits: avail({ ...a, ...g }) });
       }
       if (url.pathname === "/start" && req.method === "POST") {
         await account(env, u);

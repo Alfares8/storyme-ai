@@ -10,7 +10,15 @@ async function refreshMe(){
     if(d.status===200){ME=d;TK=d.ticket}else{ME=null;TK=null}
   }catch(e){}
   ME_READY=!!USER||AUTH_READY;
-  render();
+  render();renderHuman();
+}
+// Welcome stories: a Cloudflare Turnstile check (only when the worker asks for it).
+let TS_LOADING=false;
+function renderHuman(){
+  const box=$("#humanBox");if(!box)return;const need=!!(ME&&ME.human&&ME.siteKey);box.hidden=!need;if(!need)return;
+  if(!window.turnstile){if(!TS_LOADING){TS_LOADING=true;const sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;sc.onload=renderHuman;document.head.appendChild(sc)}return}
+  const el=$("#tsBox");if(el.dataset.on)return;el.dataset.on="1";
+  turnstile.render(el,{sitekey:ME.siteKey,language:L,callback:async token=>{const d=await api("/claim",{token});if(d.ok){toast(t("humanOk"));el.dataset.on="";el.innerHTML="";refreshMe()}else{el.dataset.on="";el.innerHTML="";renderHuman()}}});
 }
 function renderPay(){
   const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
