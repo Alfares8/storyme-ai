@@ -5,7 +5,7 @@ function route(){
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
   render();if(anchor)setTimeout(()=>$("#pricing").scrollIntoView({behavior:"smooth"}),60);else window.scrollTo(0,0);
-  if(/paid=1/.test(location.hash)){toast(t("paidOk"));setTimeout(refreshMe,2500);setTimeout(refreshMe,8000)}
+  if(/paid=1/.test(location.hash)){toast(t("paidOk"));try{history.replaceState(null,"",location.pathname+"#account")}catch(e){}setTimeout(refreshMe,2500);setTimeout(refreshMe,8000)}
 }
 // Holiday seasons (Islamic dates are estimates and can shift by a day)
 const SEASONS=[["newyear","12-10","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];

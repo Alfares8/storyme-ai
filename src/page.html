@@ -19,7 +19,7 @@
 
 <header><div class="wrap">
   <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10q8-4 16 0v24q-8-4-16 0z" fill="#8B78E6"/><path d="M36 10q-8-4-16 0v24q8-4 16 0z" fill="#FFCF70"/><path d="M28 4l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z" fill="#FF9EAD"/></svg><span>Story<b>Me</b> AI</span></a>
-  <nav class="tabs" aria-label="Menu">
+  <nav class="tabs" aria-label="Menu" data-ia="aMenu">
     <a href="#home"><i aria-hidden="true">🏠</i><span data-i="nHome">Home</span></a>
     <a href="#create"><i aria-hidden="true">✨</i><span data-i="nCreate">Create</span></a>
     <a href="#library"><i aria-hidden="true">📚</i><span data-i="nLib">My library</span></a>
@@ -72,12 +72,12 @@
     <h2 data-i="priceT">Plans</h2>
     <div class="beta" id="betaN" data-i="betaN">Free beta: every feature is free right now. Paid plans come later.</div>
     <div class="price">
-      <div class="card"><b data-i="pFree">Free</b><div class="big">€0</div><span class="muted" data-i="pFreeX">1 free story with your account.</span></div>
-      <div class="card"><b data-i="pStart">Starter</b><div class="big">€4.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pStartX"></span><button class="buy" data-buy="starter" data-i="buy" hidden>Choose</button></div>
-      <div class="card hot"><b data-i="pFam">Family</b><div class="big">€9.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pFamX"></span><button class="buy alt" data-buy="family" data-i="buy" hidden>Choose</button></div>
-      <div class="card"><b data-i="pOne">Single story</b><div class="big">€2.99</div><span class="muted" data-i="pOneX"></span><button class="buy" data-buy="single" data-i="buy" hidden>Choose</button></div>
+      <div class="card"><b data-i="pFree">Free</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">1 free story with your account.</span></div>
+      <div class="card"><b data-i="pStart">Starter</b><div class="big" data-price="starter">€4.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pStartX"></span><button class="buy" data-buy="starter" data-i="buy" hidden>Choose</button></div>
+      <div class="card hot"><b data-i="pFam">Family</b><div class="big" data-price="family">€9.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pFamX"></span><button class="buy alt" data-buy="family" data-i="buy" hidden>Choose</button></div>
+      <div class="card"><b data-i="pOne">Single story</b><div class="big" data-price="single">€2.99</div><span class="muted" data-i="pOneX"></span><button class="buy" data-buy="single" data-i="buy" hidden>Choose</button></div>
     </div>
-    <label id="payConsentL" class="note" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px" hidden><input type="checkbox" id="payConsent" style="width:22px;height:22px;flex:none;margin-top:2px"><span><span data-i="payConsent"></span> <a href="/agb.html" rel="nofollow" data-i="agbL">Terms</a></span></label>
+    <label id="payConsentL" class="note" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px" hidden><input type="checkbox" id="payConsent" style="width:28px;height:28px;flex:none;margin-top:2px"><span><span data-i="payConsent"></span> <a href="/agb.html" rel="nofollow" data-i="lAgb">AGB</a></span></label>
     <p class="note" data-i="payNote" id="payNote" hidden></p>
   </div></div>
 
@@ -209,7 +209,7 @@
 </div>
 <footer class="band"><div class="wrap">
   <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">Turn every child's imagination into a story worth remembering.</p></div>
-  <div><p data-i="foot1">Stories are written by AI. A parent should read each one first.</p><p data-i="foot2"></p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow">Impressum</a> · <a href="/agb.html" rel="nofollow">AGB</a> · <a href="/datenschutz.html" rel="nofollow">Datenschutz</a></p><p>© 2026 StoryMe AI</p></div>
+  <div><p data-i="foot1">Stories are written by AI. A parent should read each one first.</p><p data-i="foot2"></p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Impressum</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">AGB</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Datenschutz</a></p><p>© 2026 StoryMe AI</p></div>
 </div></footer>
 
 </body>

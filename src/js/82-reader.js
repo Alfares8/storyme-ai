@@ -11,7 +11,7 @@ function openReader(s){
   $("#pages").innerHTML=`<div class="pg cover">${cover(s,1)}<div dir="${rtl?"rtl":"ltr"}"><h1>${esc(s.title)}</h1><p class="muted">${esc(s.subtitle||"")}</p><p>${esc(tl.by)} ${esc(s.kid?.name||"")}</p></div></div>`+s.pages.map((p,i)=>`<div class="pg">${pageArt(s,p,i)}<p class="tx" dir="${rtl?"rtl":"ltr"}">${esc(p.text)}</p></div>`).join("")+`<div class="pg cover"><div>${pageArt(s,s.pages.at(-1),s.pages.length-1)}</div><div dir="${rtl?"rtl":"ltr"}"><h1>${esc(tl.theEnd)}</h1>${s.moral?`<p>${esc(s.moral)}</p>`:""}</div></div>`;
   $("#pages").dir=rtl?"rtl":"ltr";$(".rfoot").style.direction=rtl?"rtl":"ltr";$("#rPrev").textContent=rtl?"›":"‹";$("#rNext").textContent=rtl?"‹":"›";
   $("#reader").hidden=false;document.body.style.overflow="hidden";
-  $("#rListen").hidden=!("speechSynthesis" in window);$("#rListen").textContent=t("listen");voiceUI();setTimeout(()=>pdfLibs().catch(()=>{}),2500);
+  $("#rListen").hidden=!("speechSynthesis" in window);$("#rListen").textContent=t("listen");$("#rMore").setAttribute("aria-label",{ar:"المزيد",de:"Mehr"}[L]||"More");voiceUI();setTimeout(()=>pdfLibs().catch(()=>{}),2500);
   const start=s.mark||0;requestAnimationFrame(()=>goPage(start,"instant"));
   $("#pages").focus();
 }

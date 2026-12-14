@@ -16,9 +16,9 @@ async function refreshMe(){
 function giftNote(){
   if(!ME||!ME.gift||!ME.giftUntil)return;let seen=null;try{seen=localStorage.getItem("sm_gift")}catch(e){}
   if(seen===String(ME.giftUntil))return;try{localStorage.setItem("sm_gift",String(ME.giftUntil))}catch(e){}
-  const G={en:["🎁 You received a gift!","Your plan is now: {p}. {n} stories were added to your account. Valid until {d}.","Create a story"],
-    de:["🎁 Du hast ein Geschenk bekommen!","Dein Tarif ist jetzt: {p}. {n} Geschichten wurden deinem Konto gutgeschrieben. Gültig bis {d}.","Geschichte erstellen"],
-    ar:["🎁 وصلتك هدية!","باقتك الآن: {p}. أُضيفت {n} قصة إلى حسابك. صالحة حتى {d}.","اصنع قصة"]}[L]||null;if(!G)return;
+  const G={en:["You received a gift!","Your plan is now: {p}. {n} stories were added to your account. Valid until {d}.","Create a story"],
+    de:["Du hast ein Geschenk bekommen!","Dein Tarif ist jetzt: {p}. {n} Geschichten wurden deinem Konto gutgeschrieben. Gültig bis {d}.","Geschichte erstellen"],
+    ar:["وصلتك هدية!","باقتك الآن: {p}. أُضيف إلى رصيدك {n} من القصص. صالحة حتى {d}.","اصنع قصة"]}[L]||null;if(!G)return;
   const n=(ME.plans&&ME.plans[ME.plan]&&ME.plans[ME.plan].credits)||"";
   const el=document.createElement("div");el.id="giftSheet";el.setAttribute("role","dialog");el.dir=L==="ar"?"rtl":"ltr";
   el.style.cssText="position:fixed;inset:0;z-index:72;background:rgba(20,16,32,.55);display:grid;place-items:center;padding:16px";
@@ -36,10 +36,12 @@ function renderHuman(){
     callback:async token=>{const d=await api("/claim",{token});if(d.ok){toast(t("humanOk"));el.dataset.on="";el.innerHTML="";refreshMe()}else{report("claim",d.status+" "+(d.error||"")+" "+(d.codes||""));if(++tries<2){turnstile.reset(el)}else toast(t("e_gen"))}},
     "error-callback":e=>{report("turnstile",String(e));return false}});
 }
+function money(c){try{return new Intl.NumberFormat(L==="ar"?"ar-u-nu-latn":L,{style:"currency",currency:"EUR",minimumFractionDigits:c%100?2:0}).format(c/100)}catch(e){return "€"+(c/100).toFixed(2)}}
 function renderPay(){
   const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
   document.querySelectorAll(".buy").forEach(b=>b.hidden=!on);
-  const P=ME?.plans||{starter:{credits:5},family:{credits:12},single:{credits:1}};
+  const P=ME?.plans||{starter:{credits:5,amount:499},family:{credits:12,amount:999},single:{credits:1,amount:299}};
+  document.querySelectorAll("[data-price]").forEach(e=>{const k=e.dataset.price;const a=k==="free"?0:(P[k]&&P[k].amount);if(a!=null)e.firstChild.nodeValue=money(a)});
   $("[data-i=pStartX]").textContent=t("pStartX").replace("{n}",P.starter.credits);
   $("[data-i=pFamX]").textContent=t("pFamX").replace("{n}",P.family.credits);
   $("[data-i=pOneX]").textContent=t("pOneX");
@@ -49,7 +51,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-buy]
   if(!USER){toast(t("needLogin"));openAuth("up");return}
   if(!ME||!ME.pay){toast(t("paySoon"));return}
   if(!$("#payConsent").checked){toast(t("payNeedConsent"));$("#payConsent").focus();return}
-  b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.already){toast({ar:"عندك اشتراك فعّال – غيّره أو ألغه من هنا",de:"Du hast schon ein Abo – hier kannst du es ändern oder kündigen",en:"You already have a subscription – change or cancel it here"}[L]||"");await new Promise(z=>setTimeout(z,1600))}if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
+  b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.already){toast({ar:"عندك اشتراك فعّال – يمكنك إلغاؤه من هنا",de:"Du hast schon ein Abo – hier kannst du es kündigen",en:"You already have a subscription – you can cancel it here"}[L]||"");await new Promise(z=>setTimeout(z,1600))}if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
 $("#accPortal").onclick=async()=>{const r=await api("/portal",{});if(r.url)location.href=r.url;else toast(r.error==="no customer"?({ar:"هذه الباقة هدية – لا يوجد اشتراك مدفوع لإدارته",de:"Dieser Tarif ist ein Geschenk – es gibt kein bezahltes Abo",en:"This plan is a gift – there is no paid subscription to manage"}[L]||t("e_gen")):t("e_gen"))};
 async function renderAdmin(){
   if(!ME||!ME.admin){if(ME_READY&&AUTH_READY)location.hash="#home";return}
@@ -59,7 +61,7 @@ async function renderAdmin(){
   const us=docs.map(d=>{const o={uid:d.id,...d.data()};o.credits=(+o.credits||0)+((o.bonusUntil||0)>Date.now()?(+o.bonus||0):0);return o}),sum=(f)=>us.reduce((a,u)=>a+(+u[f]||0),0),paid=us.filter(u=>u.plan&&u.plan!=="free").length,day=Date.now()-864e5;
   const A=L==="ar"?["المستخدمون","جدد (24 ساعة)","المشتركون","القصص المصنوعة","قصص غير مستعملة","الإيميل","الباقة","الرصيد","القصص","منذ"]:L==="de"?["Nutzer","Neu (24 h)","Abonnenten","Erstellte Geschichten","Offene Guthaben","E-Mail","Tarif","Guthaben","Geschichten","Seit"]:["Users","New (24h)","Subscribers","Stories made","Credits open","Email","Plan","Credits","Stories","Since"];
   $("#admStats").innerHTML=[[A[0],us.length],[A[1],us.filter(u=>u.created>day).length],[A[2],paid],[A[3],sum("stories")],[A[4],sum("credits")]].map(([a,b])=>`<div><b>${a}</b><span style="display:block;font:900 30px Nunito,sans-serif">${b}</span></div>`).join("");
-  const G=L==="ar"?["🎁 أهدِ باقة…","Starter لمدة شهر","العائلة لمدة شهر","إلغاء الهدية","هدية حتى","هذا المستخدم يدفع اشتراكًا – لا يمكن تغييره هنا"]:L==="de"?["🎁 Tarif schenken…","Starter 1 Monat","Familie 1 Monat","Geschenk beenden","Geschenk bis","Zahlendes Abo – hier nicht änderbar"]:["🎁 Gift a plan…","Starter for 1 month","Family for 1 month","End gift","Gift until","Paying subscriber – can't change here"];
+  const G=L==="ar"?["🎁 أهدِ باقة…","المبتدئة لمدة شهر","العائلة لمدة شهر","إلغاء الهدية","هدية حتى","هذا المستخدم يدفع اشتراكًا – لا يمكن تغييره هنا"]:L==="de"?["🎁 Tarif schenken…","Starter 1 Monat","Familie 1 Monat","Geschenk beenden","Geschenk bis","Zahlendes Abo – hier nicht änderbar"]:["🎁 Gift a plan…","Starter for 1 month","Family for 1 month","End gift","Gift until","Paying subscriber – can't change here"];
   const planCell=u=>esc(t("plans")[u.plan]||u.plan||"free")+(u.gift&&u.giftUntil>Date.now()?` <small class="muted">🎁 ${G[4]} ${new Date(u.giftUntil).toLocaleDateString(L)}</small>`:"");
   window.SM_G=G;
   $("#admUsers").innerHTML=`<tr><th>${A[5]}</th><th>${A[6]}</th><th>${A[7]}</th><th>${A[8]}</th><th>${A[9]}</th><th></th></tr>`+us.map(u=>`<tr><td dir="ltr">${esc(u.email||u.uid)}</td><td>${planCell(u)}</td><td>${+u.credits||0}</td><td>${+u.stories||0}</td><td>${new Date(u.created||0).toLocaleDateString(L)}</td><td><button class="alt" data-grant="${esc(u.uid)}" data-n="1">+1</button> <button class="alt" data-grant="${esc(u.uid)}" data-n="5">+5</button> <button class="ghost" data-grant="${esc(u.uid)}" data-n="-1">−1</button> <select data-gift="${esc(u.uid)}" aria-label="${G[0]}" style="max-width:150px"><option value="">${G[0]}</option><option value="starter">${G[1]}</option><option value="family">${G[2]}</option>${u.gift?`<option value="free">${G[3]}</option>`:""}</select></td></tr>`).join("");

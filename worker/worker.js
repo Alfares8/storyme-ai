@@ -113,7 +113,7 @@ async function account(env, u) {
   if (d && d.fields) {
     const a = unval(d.fields);
     // Welcome stories are given once the email address is confirmed.
-    if (a.gift && (a.giftUntil || 0) < Date.now()) {
+    if (a.gift && (a.giftUntil || 0) < Date.now() && !a.sub) {
       const g = { plan: "free", gift: false, giftUntil: 0 };
       await update(env, u.uid, g);
       Object.assign(a, g);
@@ -214,11 +214,16 @@ async function handleWebhook(req, env) {
   // Each event is applied once.
   const seen = await fs(env, `/events/${ev.id}`);
   if (seen) return new Response("ok");
-  if (ev.type === "checkout.session.completed" && o.payment_status === "paid") {
+  // Each event is applied once: claim it first (fails if it already exists).
+  try { await fs(env, `/events/${ev.id}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields({ type: ev.type, at: Date.now() })) }); }
+  catch (e) { return new Response("ok"); }
+  try {
+  // Paid now (card, wallets) or later (SEPA and other delayed methods).
+  if ((ev.type === "checkout.session.completed" && o.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded") {
     const uid = o.client_reference_id, plan = PLANS[o.metadata && o.metadata.plan];
     if (uid && plan) {
       const extra = { customer: o.customer || "" };
-      if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "" });
+      if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "", gift: false, giftUntil: 0 });
       await addCredits(env, uid, plan.credits, extra);
     }
   } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
@@ -231,7 +236,11 @@ async function handleWebhook(req, env) {
     const uid = o.metadata && o.metadata.uid;
     if (uid) await update(env, uid, { plan: "free", sub: "" });
   }
-  await fs(env, `/events/${ev.id}`, { method: "PATCH", body: JSON.stringify(fields({ type: ev.type, at: Date.now() })) });
+  } catch (e) {
+    // Release the claim so Stripe's retry can apply the event later.
+    await fs(env, `/events/${ev.id}`, { method: "DELETE" }).catch(() => {});
+    throw e;
+  }
   return new Response("ok");
 }
 
@@ -355,12 +364,14 @@ export default {
           const ps = await stripe(env, "billing_portal/sessions", { customer: a.customer, return_url: SITE + "/#account" });
           return json(req, { url: ps.url, already: a.plan });
         }
-        const line = { price_data: { currency: "eur", unit_amount: plan.amount, product_data: { name: plan.name }, ...(plan.sub ? { recurring: { interval: "month" } } : {}) }, quantity: 1 };
+        const NAMES = { de: { starter: "StoryMe Starter", family: "StoryMe Familie", single: "StoryMe – 1 Geschichte" }, ar: { starter: "StoryMe – الباقة المبتدئة", family: "StoryMe – باقة العائلة", single: "StoryMe – قصة واحدة" } };
+        const pname = (NAMES[lang] && NAMES[lang][key]) || plan.name;
+        const line = { price_data: { currency: "eur", unit_amount: plan.amount, product_data: { name: pname }, ...(plan.sub ? { recurring: { interval: "month" } } : {}) }, quantity: 1 };
         const s = await stripe(env, "checkout/sessions", {
           mode: plan.sub ? "subscription" : "payment",
           client_reference_id: u.uid,
           ...(a.customer ? { customer: a.customer } : { customer_email: u.email || undefined }),
-          ...(plan.sub ? {} : { customer_creation: "always" }),
+          ...(plan.sub || a.customer ? {} : { customer_creation: "always" }),
           "line_items[0]": line,
           metadata: { uid: u.uid, plan: key },
           ...(plan.sub ? { subscription_data: { metadata: { uid: u.uid, plan: key } } } : {}),

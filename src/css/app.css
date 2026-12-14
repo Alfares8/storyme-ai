@@ -167,3 +167,5 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
   nav.tabs a{font-size:10.5px;padding:6px 2px}
   nav.tabs a span{white-space:normal;line-height:1.15;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
+
+#pricing,#faq,[data-view]{scroll-margin-top:84px}
