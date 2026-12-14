@@ -30,6 +30,7 @@ Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly
 Language of ALL story text: ${lname}.
 Writing level: ${ageG}.
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
+Write like a warm, playful storyteller reading aloud to a child: short sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small repeated phrase the child can say along on several pages, gentle humour, and now and then a little question to the child ("Can you guess what happened next?"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).
 Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people.
 ${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
 

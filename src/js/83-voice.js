@@ -1,0 +1,85 @@
+/* ============ Storyteller voice (read aloud) ============
+   Free: uses the best voice already on the device (Siri, Google, Microsoft Natural).
+   Reads sentence by sentence like a storyteller: warm narrator, livelier voice for
+   what characters say, excited "!" lines, little pauses, the sentence being read lights up,
+   a soft music box in the background and a gentle "ding" between pages. */
+const VT={
+  en:{voice:"Voice",music:"Music",auto:"Best voice"},
+  de:{voice:"Stimme",music:"Musik",auto:"Beste Stimme"},
+  ar:{voice:"الصوت",music:"موسيقى",auto:"أفضل صوت"}};
+const vt=()=>VT[L]||VT.en;
+const SS=("speechSynthesis" in window)?window.speechSynthesis:null;
+try{SS&&SS.getVoices();SS&&SS.addEventListener&&SS.addEventListener("voiceschanged",()=>{if(RS&&!$("#reader").hidden)voiceUI()})}catch(e){}
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+function voiceScore(v,lang){
+  const l=(v.lang||"").toLowerCase().replace("_","-");if(!l.startsWith(lang))return -1;
+  const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();let s=0;
+  if(/natural|neural|online|premium|enhanced|wavenet|studio|siri/.test(n))s+=50;
+  if(/google/.test(n))s+=20;if(/microsoft/.test(n))s+=8;
+  if(/katja|amala|seraphina|zariyah|salma|laila|hoda|anna|marlene|vicki|petra|ava|jenny|aria|emma|samantha|karen|tessa|moira|majed|hamed/.test(n))s+=6;
+  if(/compact|espeak|eloquence|grandpa|grandma|bad news|bells|bubbles|whisper|zarvox|trinoids|albert|jester|organ|cellos|wobble|boing|superstar|ralph|fred|junior/.test(n))s-=60;
+  if(lang==="ar"&&/sa|eg/.test(l))s+=2;
+  return s}
+function voicesFor(lang){return SS?SS.getVoices().map(v=>[voiceScore(v,lang),v]).filter(x=>x[0]>-1).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]}
+function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_voice_"+lang);return vs.find(v=>v.name===n)||vs[0]||null}
+
+// The picker sits next to the Listen button; music on/off is remembered.
+function voiceUI(){
+  if(!SS||!RS)return;let sel=$("#rVoice"),mu=$("#rMusic");
+  if(!sel){sel=document.createElement("select");sel.id="rVoice";sel.className="ghost";sel.style.cssText="max-width:150px;padding:6px 8px;border-radius:999px";$("#rListen").after(sel);
+    sel.onchange=()=>{pref("sm_voice_"+RS.lang,sel.value);if(reading){stopReading();startReading()}}}
+  if(!mu){mu=document.createElement("button");mu.id="rMusic";mu.className="ghost";mu.type="button";sel.after(mu);
+    mu.onclick=()=>{const on=pref("sm_music")==="0";pref("sm_music",on?"1":"0");mu.classList.toggle("on",on);if(reading){on?musicOn():musicOff()}}}
+  const vs=voicesFor(RS.lang).slice(0,8),cur=pickVoice(RS.lang);
+  sel.hidden=vs.length<2;sel.setAttribute("aria-label",vt().voice);
+  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>🗣 ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
+  mu.textContent="🎵";mu.title=vt().music;mu.setAttribute("aria-label",vt().music);mu.classList.toggle("on",pref("sm_music")!=="0");
+}
+
+// Split a page into spoken pieces: quoted speech (character voice) and sentences (narrator).
+const QUOTE=/(«[^»]*»|“[^”]*”|„[^“”]*[“”]|"[^"]*")/;
+function pieces(text){
+  const out=[];
+  text.split(QUOTE).forEach(part=>{if(!part)return;
+    if(QUOTE.test(part)&&/^[«“„"]/.test(part)){out.push({t:part,q:1});return}
+    (part.match(/[^.!?؟…\n]+[.!?؟…]*[\s\n]*|[\s\n]+/g)||[part]).forEach(s=>s&&out.push({t:s,q:0}))});
+  return out}
+
+let reading=false,RD={},AC=null,MUS=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}return AC}
+function tone(f,t0,d,g){const a=audio();if(!a)return;const o=a.createOscillator(),v=a.createGain();o.type="sine";o.frequency.value=f;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.02);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+function ding(){const a=audio();if(!a)return;const t=a.currentTime;tone(1046.5,t,.5,.05);tone(1318.5,t+.12,.6,.045);tone(1568,t+.24,.8,.04)}
+function musicOn(){const a=audio();if(!a||MUS||pref("sm_music")==="0")return;
+  const scale=[523.25,587.33,659.25,783.99,880,1046.5,1174.66];let step=0;
+  MUS=setInterval(()=>{const t=a.currentTime;const f=scale[(step*3+(step>>2))%scale.length];tone(f,t,1.4,.012);if(step%4===0)tone(f/2,t,2,.01);step++},620)}
+function musicOff(){clearInterval(MUS);MUS=null}
+
+function stopReading(){reading=false;clearTimeout(RD.h);try{SS&&SS.cancel()}catch(e){}musicOff();
+  document.querySelectorAll("#pages .tx[data-plain]").forEach(p=>{p.textContent=p.dataset.plain;delete p.dataset.plain});
+  $("#rListen").textContent=t("listen")}
+function startReading(){
+  if(!SS||!RS)return;reading=true;$("#rListen").textContent=t("stop");musicOn();
+  const code={ar:"ar-SA",de:"de-DE",en:"en-US"}[RS.lang]||"en-US",voice=pickVoice(RS.lang);
+  const say=(i,k,list)=>{
+    if(!reading)return;
+    if(i>=RS.pages.length){goPage(RS.pages.length+1);ding();RD.h=setTimeout(stopReading,1200);return}
+    const pg=$("#pages").children[i+1],tx=pg&&pg.querySelector(".tx");
+    if(k===0){goPage(i+1);list=pieces(RS.pages[i].text);
+      if(tx){tx.dataset.plain=RS.pages[i].text;tx.innerHTML=list.map((p,j)=>`<span data-k="${j}">${esc(p.t)}</span>`).join("")}}
+    if(k>=list.length){if(tx){tx.textContent=tx.dataset.plain;delete tx.dataset.plain}ding();RD.h=setTimeout(()=>say(i+1,0),1100);return}
+    const p=list[k],words=p.t.replace(/[«»“”„"]/g,"").trim();
+    if(!words||!/[\p{L}\p{N}]/u.test(words)){say(i,k+1,list);return}
+    const u=new SpeechSynthesisUtterance(words);u.lang=voice?voice.lang:code;if(voice)u.voice=voice;
+    const ex=/!\s*$/.test(words),qu=/[?؟]\s*$/.test(words);
+    u.rate=p.q?.95:ex?.92:.86;           // calm narrator, livelier characters
+    u.pitch=p.q?1.3:ex?1.18:qu?1.12:1.06; // characters and "!" sound brighter
+    u.volume=1;
+    u.onstart=()=>{if(!tx)return;tx.querySelectorAll(".say").forEach(e=>e.classList.remove("say"));const s=tx.querySelector(`[data-k="${k}"]`);s&&s.classList.add("say")};
+    u.onend=()=>{if(!reading)return;RD.h=setTimeout(()=>say(i,k+1,list),p.q?380:ex?320:240)};
+    u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")stopReading()};
+    SS.speak(u)};
+  try{SS.cancel()}catch(e){}
+  say(Math.max(0,cur()-1),0);   // first words start inside the tap (needed on iPhone)
+}
+$("#rListen").onclick=()=>{if(!RS)return;if(reading)stopReading();else startReading()};

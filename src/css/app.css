@@ -154,3 +154,5 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 }
 #heroArt .ai,#festArt .ai.pre{aspect-ratio:4/3}
+
+#pages .tx .say{background:linear-gradient(transparent 55%,#ffd76a88 55%);border-radius:4px;transition:background .2s}#reader.night #pages .tx .say{background:linear-gradient(transparent 55%,#8b78e666 55%)}#rMusic.on{background:var(--lav,#e9e4ff);color:#2b2640}
