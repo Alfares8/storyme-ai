@@ -67,16 +67,16 @@ function startReading(){
     const pg=$("#pages").children[i+1],tx=pg&&pg.querySelector(".tx");
     if(k===0){goPage(i+1);list=pieces(RS.pages[i].text);
       if(tx){tx.dataset.plain=RS.pages[i].text;tx.innerHTML=list.map((p,j)=>`<span data-k="${j}">${esc(p.t)}</span>`).join("")}}
-    if(k>=list.length){if(tx){tx.textContent=tx.dataset.plain;delete tx.dataset.plain}ding();RD.h=setTimeout(()=>say(i+1,0),1100);return}
+    if(k>=list.length){if(tx){tx.textContent=tx.dataset.plain;delete tx.dataset.plain}ding();RD.h=setTimeout(()=>say(i+1,0),1900);return}
     const p=list[k],words=p.t.replace(/[«»“”„"]/g,"").trim();
     if(!words||!/[\p{L}\p{N}]/u.test(words)){say(i,k+1,list);return}
     const u=new SpeechSynthesisUtterance(words);u.lang=voice?voice.lang:code;if(voice)u.voice=voice;
     const ex=/!\s*$/.test(words),qu=/[?؟]\s*$/.test(words);
-    u.rate=p.q?.95:ex?.92:.86;           // calm narrator, livelier characters
+    u.rate=p.q?.82:ex?.8:.74;            // slow, calm narrator so children can follow; livelier characters
     u.pitch=p.q?1.3:ex?1.18:qu?1.12:1.06; // characters and "!" sound brighter
     u.volume=1;
     u.onstart=()=>{if(!tx)return;tx.querySelectorAll(".say").forEach(e=>e.classList.remove("say"));const s=tx.querySelector(`[data-k="${k}"]`);s&&s.classList.add("say")};
-    u.onend=()=>{if(!reading)return;RD.h=setTimeout(()=>say(i,k+1,list),p.q?380:ex?320:240)};
+    u.onend=()=>{if(!reading)return;RD.h=setTimeout(()=>say(i,k+1,list),p.q?650:ex?600:480)};
     u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")stopReading()};
     SS.speak(u)};
   try{SS.cancel()}catch(e){}
