@@ -2,9 +2,31 @@
    Each page is drawn by the browser (so Arabic letters join correctly), turned into an
    image with html2canvas and put into an A4 PDF with jsPDF. Both libraries are free and
    load only when someone presses Download. */
-const PDFT={en:{wait:"Making your PDF…",page:"Page",ok:"PDF ready 🎉",fail:"PDF failed – please try again"},
-  de:{wait:"PDF wird erstellt…",page:"Seite",ok:"PDF fertig 🎉",fail:"PDF fehlgeschlagen – bitte nochmal versuchen"},
-  ar:{wait:"جاري تجهيز ملف PDF…",page:"صفحة",ok:"ملف PDF جاهز 🎉",fail:"لم يكتمل ملف PDF – حاول مرة أخرى"}};
+const PDFT={en:{wait:"Making your PDF…",page:"Page",ok:"PDF ready 🎉",fail:"PDF failed – please try again",save:"⬇️ Save PDF",open:"👁 Open PDF",share:"📤 Share / Save to Files",close:"Close",hint:"Tip: on iPhone tap “Share / Save to Files”, then “Save to Files”."},
+  de:{wait:"PDF wird erstellt…",page:"Seite",ok:"PDF fertig 🎉",fail:"PDF fehlgeschlagen – bitte nochmal versuchen",save:"⬇️ PDF speichern",open:"👁 PDF öffnen",share:"📤 Teilen / In Dateien sichern",close:"Schließen",hint:"Tipp: Auf dem iPhone „Teilen / In Dateien sichern“ tippen, dann „In Dateien sichern“."},
+  ar:{wait:"جاري تجهيز ملف PDF…",page:"صفحة",ok:"ملف PDF جاهز 🎉",fail:"لم يكتمل ملف PDF – حاول مرة أخرى",save:"⬇️ حفظ الملف",open:"👁 فتح الملف",share:"📤 مشاركة / حفظ في الملفات",close:"إغلاق",hint:"على الآيفون: اضغط «مشاركة / حفظ في الملفات» ثم «حفظ في الملفات»."}};
+// The finished PDF is offered with buttons: the tap itself saves it (phones block files that save themselves after a wait).
+function pdfSheet(blob,name,P){
+  const url=URL.createObjectURL(blob),file=(()=>{try{return new File([blob],name,{type:"application/pdf"})}catch(e){return null}})();
+  const canShare=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  let el=$("#pdfSheet");if(el)el.remove();el=document.createElement("div");el.id="pdfSheet";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  el.style.cssText="position:fixed;inset:0;z-index:70;background:rgba(20,16,32,.55);display:grid;place-items:end center;padding:12px";
+  el.dir=L==="ar"?"rtl":"ltr";
+  el.innerHTML=`<div style="background:#fff;color:#2b2640;border-radius:22px;max-width:460px;width:100%;padding:20px;display:grid;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+    <b style="font-size:19px">📄 ${esc(P.ok)}</b><small style="color:#6b6585;word-break:break-all">${esc(name)}</small>
+    ${canShare?`<button class="btn" data-x="share">${P.share}</button>`:""}
+    <a class="btn${canShare?" alt":""}" data-x="save" href="${url}" download="${esc(name)}" style="text-align:center">${P.save}</a>
+    <a class="btn alt" data-x="open" href="${url}" target="_blank" rel="noopener" style="text-align:center">${P.open}</a>
+    ${/iPhone|iPad/.test(navigator.userAgent)?`<small style="color:#6b6585">${P.hint}</small>`:""}
+    <button class="btn ghost" data-x="close" style="color:#2b2640;border-color:#cfc8ee">${P.close}</button></div>`;
+  document.body.append(el);
+  const done=()=>{el.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)};
+  el.addEventListener("click",async e=>{const b=e.target.closest("[data-x]");if(e.target===el)return done();if(!b)return;
+    if(b.dataset.x==="share"){e.preventDefault();try{await navigator.share({files:[file],title:name})}catch(err){if(err&&err.name!=="AbortError")report("pdf","share "+err.name)}}
+    else if(b.dataset.x==="close")done();
+    else setTimeout(done,1500)});
+  (el.querySelector("[data-x=share]")||el.querySelector("[data-x=save]")).focus();
+}
 async function toDataURL(u){const b=await (await fetch(u)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
 // Picture of a page as an <img> with a data: URL (or the drawing if the picture is not ready).
 async function pdfPic(html){
@@ -42,10 +64,7 @@ async function download(s){
       if(k)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.86),"JPEG",0,0,pw,ph);
       toast(`${P.wait} ${P.page} ${k+1}/${pages.length}`)}
     const name=(s.title.replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/\s+/g,"-")||"story")+".pdf";
-    const blob=pdf.output("blob"),url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast(P.ok);
+    pdfSheet(pdf.output("blob"),name,P);
   }catch(e){report("pdf",e&&e.message);toast(P.fail)}
   finally{stage.remove()}
 }
