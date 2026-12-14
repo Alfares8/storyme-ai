@@ -5,7 +5,7 @@
 //  POST /checkout       (Bearer) {plan}  -> { url } Stripe Checkout
 //  POST /portal         (Bearer)  -> { url } Stripe customer portal
 //  POST /webhook        Stripe events (signed)
-//  POST /admin/grant    (Bearer, admin) {uid, credits}
+//  POST /admin/grant    (Bearer, admin) {uid, credits} or {uid, plan, months}: gift a plan (no payment)
 //  POST /forget         (Bearer) deletes the account record and the login (account deletion)
 //  POST /claim          (Bearer) {token} Turnstile check, then the welcome stories are given
 //
@@ -112,6 +112,11 @@ async function account(env, u) {
   if (d && d.fields) {
     const a = unval(d.fields);
     // Welcome stories are given once the email address is confirmed.
+    if (a.gift && (a.giftUntil || 0) < Date.now()) {
+      const g = { plan: "free", gift: false, giftUntil: 0 };
+      await update(env, u.uid, g);
+      Object.assign(a, g);
+    }
     if (a.bonusPending && u.verified && !env.TURNSTILE_SECRET) {
       const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
       await update(env, u.uid, g);
@@ -350,7 +355,19 @@ export default {
       }
       if (url.pathname === "/admin/grant" && req.method === "POST") {
         if (!admin) return json(req, { error: "forbidden" }, 403);
-        const { uid, credits } = await req.json();
+        const { uid, credits, plan, months } = await req.json();
+        if (plan !== undefined) {
+          // Gift a plan: its monthly stories at once, the plan name shown until giftUntil.
+          if (!/^[A-Za-z0-9]{10,40}$/.test(uid || "") || !["starter", "family", "free"].includes(plan)) return json(req, { error: "input" }, 400);
+          const d = await fs(env, `/users/${uid}`);
+          if (!d || !d.fields) return json(req, { error: "user" }, 404);
+          const a = unval(d.fields);
+          if (a.sub && a.plan !== "free") return json(req, { error: "paying" }, 409); // a real Stripe subscription: leave it alone
+          if (plan === "free") { await update(env, uid, { plan: "free", gift: false, giftUntil: 0 }); return json(req, { ok: true }); }
+          const m = Math.min(12, Math.max(1, parseInt(months, 10) || 1));
+          await addCredits(env, uid, PLANS[plan].credits * m, { plan, gift: true, giftUntil: Date.now() + m * 30 * 864e5 });
+          return json(req, { ok: true });
+        }
         const n = parseInt(credits, 10);
         if (!/^[A-Za-z0-9]{10,40}$/.test(uid || "") || !(n >= -50 && n <= 50)) return json(req, { error: "input" }, 400);
         await addCredits(env, uid, n, {});
