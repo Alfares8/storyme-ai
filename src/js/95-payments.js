@@ -64,5 +64,5 @@ async function renderLogs(){
 document.addEventListener("change",async e=>{const s=e.target.closest("[data-gift]");if(!s||!s.value)return;s.disabled=true;const r=await api("/admin/grant",{uid:s.dataset.gift,plan:s.value,months:1});toast(r.ok?"🎁 OK":r.error==="paying"?window.SM_G[5]:"Error");renderAdmin()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-grant]");if(!b)return;b.disabled=true;const r=await api("/admin/grant",{uid:b.dataset.grant,credits:+b.dataset.n});toast(r.ok?"OK":"Error");renderAdmin()});
 
-window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});window.SMDBG.pageArt=pageArt;
+window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});window.SMDBG.pageArt=pageArt;window.SMDBG.download=download;
 accBtnUI();initFirebase();refreshMe();

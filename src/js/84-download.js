@@ -30,7 +30,7 @@ async function download(s){
   for(let i=0;i<s.pages.length;i++){const p=s.pages[i];
     let pic=await pdfPic(pageArt0(s,p,i));
     if(p.focus)pic+=`<span style="position:absolute;top:16px;${rtl?"right":"left"}:16px;min-width:110px;padding:10px 18px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);font:900 70px/1.5 ${font}">${esc(p.focus)}${p.focusWord?`<small style="display:block;font-size:22px;color:#7a6bd6">${esc(p.focusWord)}</small>`:""}</span>`;
-    pages.push(sheet(pic,`<p style="font-size:${p.text.length>420?22:p.text.length>260?25:28}px;line-height:1.8;margin:0;white-space:pre-line">${esc(p.text)}</p><p style="font-size:14px;color:#8b85a0;margin:0;text-align:center">${i+1} / ${s.pages.length}</p>`))}
+    pages.push(sheet(pic,`<p style="font-size:${p.text.length>420?22:p.text.length>260?25:28}px;line-height:1.8;margin:0;white-space:pre-line">${esc(p.text)}</p><p dir="ltr" style="font-size:14px;color:#8b85a0;margin:0;text-align:center">${i+1} / ${s.pages.length}</p>`))}
   pages.push(sheet(await pdfPic(pageArt0(s,s.pages.at(-1),s.pages.length-1)),`<h1 style="font:900 52px/1.3 ${font};margin:0;text-align:center">${esc(tl.theEnd)}</h1>${s.moral?`<p style="font-size:24px;text-align:center;margin:0">${esc(s.moral)}</p>`:""}`));
   try{
     await document.fonts.ready;
