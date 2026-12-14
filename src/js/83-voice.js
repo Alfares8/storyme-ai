@@ -4,9 +4,24 @@
    what characters say, excited "!" lines, little pauses, the sentence being read lights up,
    a soft music box in the background and a gentle "ding" between pages. */
 const VT={
-  en:{voice:"Voice",music:"Music",auto:"Best voice"},
-  de:{voice:"Stimme",music:"Musik",auto:"Beste Stimme"},
-  ar:{voice:"الصوت",music:"موسيقى",auto:"أفضل صوت"}};
+  en:{voice:"Voice",music:"Music",auto:"Best voice",none:"No {l} voice on this device",help:"How to add a {l} voice",
+    lang:{ar:"Arabic",de:"German",en:"English"},
+    ios:"iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → {l} → download a voice. Then reopen the story.",
+    android:"Android: Settings → System → Languages → Text-to-speech → Google → Install voice data → {l}. Then reopen the story.",
+    win:"Windows: Settings → Time & language → Speech → Add voices → {l}. Tip: the Microsoft Edge browser has very natural voices in all languages.",
+    mac:"Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → {l}."},
+  de:{voice:"Stimme",music:"Musik",auto:"Beste Stimme",none:"Keine {l} Stimme auf diesem Gerät",help:"So fügst du eine {l} Stimme hinzu",
+    lang:{ar:"arabische",de:"deutsche",en:"englische"},
+    ios:"iPhone/iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Sprache wählen → Stimme laden. Danach die Geschichte neu öffnen.",
+    android:"Android: Einstellungen → System → Sprachen → Sprachausgabe → Google → Sprachdaten installieren. Danach die Geschichte neu öffnen.",
+    win:"Windows: Einstellungen → Zeit und Sprache → Spracherkennung → Stimmen hinzufügen. Tipp: Der Browser Microsoft Edge hat sehr natürliche Stimmen in allen Sprachen.",
+    mac:"Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Stimmen verwalten."},
+  ar:{voice:"الصوت",music:"موسيقى",auto:"أفضل صوت",none:"لا يوجد صوت للغة {l} على هذا الجهاز",help:"كيف أضيف صوتًا للغة {l}",
+    lang:{ar:"العربية",de:"الألمانية",en:"الإنجليزية"},
+    ios:"آيفون/آيباد: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← اختر اللغة ← حمّل صوتًا. ثم افتح القصة من جديد.",
+    android:"أندرويد: الإعدادات ← النظام ← اللغات ← تحويل النص إلى كلام ← Google ← تثبيت بيانات الصوت ← اختر اللغة. ثم افتح القصة من جديد.",
+    win:"ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. نصيحة: متصفح Microsoft Edge فيه أصوات طبيعية جدًا بكل اللغات.",
+    mac:"ماك: إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← إدارة الأصوات."}};
 const vt=()=>VT[L]||VT.en;
 const SS=("speechSynthesis" in window)?window.speechSynthesis:null;
 try{SS&&SS.getVoices();SS&&SS.addEventListener&&SS.addEventListener("voiceschanged",()=>{if(RS&&!$("#reader").hidden)voiceUI()})}catch(e){}
@@ -31,12 +46,21 @@ function voiceUI(){
     sel.onchange=()=>{pref("sm_voice_"+RS.lang,sel.value);if(reading){stopReading();startReading()}}}
   if(!mu){mu=document.createElement("button");mu.id="rMusic";mu.className="ghost";mu.type="button";sel.after(mu);
     mu.onclick=()=>{const on=pref("sm_music")==="0";pref("sm_music",on?"1":"0");mu.classList.toggle("on",on);if(reading){on?musicOn():musicOff()}}}
-  const vs=voicesFor(RS.lang).slice(0,8),cur=pickVoice(RS.lang);
-  sel.hidden=vs.length<2;sel.setAttribute("aria-label",vt().voice);
+  const vs=voicesFor(RS.lang).slice(0,15),cur=pickVoice(RS.lang),V=vt(),ln=V.lang[RS.lang]||RS.lang;
+  sel.hidden=vs.length<1;sel.setAttribute("aria-label",V.voice);
+  let hb=$("#rVoiceHelp");
+  if(!hb){hb=document.createElement("button");hb.id="rVoiceHelp";hb.className="ghost";hb.type="button";sel.after(hb);hb.onclick=voiceHelp}
+  hb.hidden=vs.length>0;hb.textContent="🗣 "+V.none.replace("{l}",ln);
+  $("#rListen").disabled=vs.length<1&&SS.getVoices().length>0;
   sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>🗣 ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
   mu.textContent="🎵";mu.title=vt().music;mu.setAttribute("aria-label",vt().music);mu.classList.toggle("on",pref("sm_music")!=="0");
 }
 
+function voiceHelp(){const V=vt(),ln=V.lang[RS?RS.lang:"ar"]||"",ua=navigator.userAgent;
+  const k=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":/Mac/.test(ua)?"mac":"win";
+  ask(V.help.replace("{l}",ln)+"\n\n"+V[k].replace("{l}",ln),"OK").catch(()=>{})}
+// voices arrive late on some phones: look again a few times
+[600,1500,3500].forEach(ms=>setTimeout(()=>{try{if(RS&&!$("#reader").hidden)voiceUI()}catch(e){}},ms));
 // Split a page into spoken pieces: quoted speech (character voice) and sentences (narrator).
 const QUOTE=/(«[^»]*»|“[^”]*”|„[^“”]*[“”]|"[^"]*")/;
 function pieces(text){

@@ -1,5 +1,8 @@
 /* ============ Generation ============ */
-let NAME="";
+let NAME="",NAMES2=[];
+// HERO2/HERO3 first, so "HERO" inside them is not replaced too early
+const heroName=v=>v.replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
+const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
 const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
 function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
 function validate(js,n){
@@ -9,18 +12,18 @@ function validate(js,n){
   if(!Array.isArray(js.pages)||js.pages.length<n)throw new Error("pages "+(js.pages?.length||0)+"/"+n);
   const pages=js.pages.slice(0,n).map((p,i)=>{
     if(!p||!str(p.text,1200))throw new Error("page "+(i+1));
-    const img=typeof p.image==="string"?p.image.replace(/HERO/g,"the child").slice(0,400):"";
-    return{text:p.text.trim().replace(/HERO/g,NAME),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,24):""}});
+    const img=typeof p.image==="string"?heroImg(p.image).slice(0,400):"";
+    return{text:heroName(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,24):""}});
   if(js.unsafe===true)throw {code:"unsafe"};
-  const fix=v=>v.replace(/HERO/g,NAME);
-  return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?js.cover_image.replace(/HERO/g,"the child").slice(0,400):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",pages};
+  const fix=heroName;
+  return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?heroImg(js.cover_image).slice(0,400):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",pages};
 }
 function prompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
   const ageG=k.age<=4?"ages 3-4: very simple short sentences, gentle words, some repetition, 1-2 sentences per page":k.age<=7?"ages 5-7: simple short paragraphs, clear structure, a little fun dialogue, basic problem solving, 2-4 sentences per page":"ages 8-10: richer vocabulary, a more detailed plot, character growth, 3-5 sentences per page";
   return `You write safe, gentle, warm illustrated children's stories. Write ONE story and answer ONLY with JSON.
 
-Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}
+Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${x.likes}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
 ${wiz.cat==="letters"?`This story teaches letters. Each page teaches ONE letter of the ${lname} alphabet, in alphabet order${wiz.prev?" continuing after the letters of the previous part":" from the start (page 1 = first letter)"}. Say the letter clearly in the page text and give one simple word that starts with it. Add to each page "focus": the letter itself (one character, ${lname} script) and "focus_word": that word.`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
@@ -53,6 +56,7 @@ function genUI(stage,err){
 }
 function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew"),lb=$("#gLib");if(nw)nw.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null;renderWiz();window.scrollTo(0,0)};if(lb)lb.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null};if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
+function heroesExtra(){return (wiz.with||[]).map(id=>cache.kids.find(x=>x.id===id)).filter(Boolean).slice(0,2)}
 async function generate(){
   if(wiz.running)return;
   const k=cache.kids.find(x=>x.id===wiz.kid);if(!k)return;
@@ -62,8 +66,8 @@ async function generate(){
   wiz.running=true;let stage=0;setGen(genUI(0));
   try{
     const bad=/\b(kill|blood|gun|weapon|knife|sex|naked|nude|drug|töten|blut|waffe|messer|nackt|drogen)\b|قتل|دماء|سلاح|سكين|عاري|جنس|مخدر/i;
-    if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||""].join(" ")))throw {code:"unsafe"};
-    NAME=wiz.storyName||nameFor(k,lg)||k.name;
+    if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||"",...heroesExtra().map(x=>x.name+" "+(x.likes||""))].join(" ")))throw {code:"unsafe"};
+    NAME=wiz.storyName||nameFor(k,lg)||k.name;NAMES2=heroesExtra().map(x=>nameFor(x,lg)||x.name);
     if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
     let js=null,lastErr;
     for(let a=0;a<2&&!js;a++){
@@ -78,7 +82,7 @@ async function generate(){
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
     if(PAY_ON){const r=await api("/start",{});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
-    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
     if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));

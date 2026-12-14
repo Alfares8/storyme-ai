@@ -50,7 +50,8 @@ def story_json(prompt):
     letters = "teaches letters" in prompt
     pages = []
     for i in range(n):
-        p = {"text": TEXT[lang][i % 5], "scene": "forest", "time": "day", "mood": "happy", "companion_present": True, "image": "the child in a forest"}
+        two = "HERO2" in prompt
+        p = {"text": TEXT[lang][i % 5] + (" HERO2!" if two else ""), "scene": "forest", "time": "day", "mood": "happy", "companion_present": True, "image": "HERO and HERO2 in a forest" if two else "the child in a forest"}
         if letters:
             p["focus"], p["focus_word"] = LETTERS[lang][i], "word"
         pages.append(p)
@@ -232,9 +233,26 @@ def journey(browser, dev, opts, lang):
         page.click("#rClose"); page.wait_for_timeout(300)
     S("learning-letters story shows the letters", letters)
 
+    def siblings():
+        go(page, lang, "kids"); page.fill("#kName", "Ben"); page.click("#kidForm button[type=submit]"); page.wait_for_timeout(400)
+        go(page, lang, "create"); page.locator("#wiz [data-k]", has_text="Mia").first.click(); page.wait_for_timeout(200)
+        check(page.is_visible("#wiz [data-w]"), "no 'siblings or friends' choice")
+        page.locator("#wiz [data-w]", has_text="Ben").first.click(); page.wait_for_timeout(150)
+        page.click("#wNext"); page.click("#wNext"); page.click("#wNext"); page.click(f'#wiz [data-l="{lang}"]'); page.click('#wiz [data-n="5"]')
+        page.fill("#wName", "Mia"); page.click("#wNext"); page.wait_for_timeout(200)
+        check(page.inner_text("#wiz").count("+ ") >= 1, "summary does not list the second hero")
+        page.click("#wNext"); page.wait_for_selector("#gRead", timeout=30000)
+        page.click("#gRead"); page.wait_for_timeout(800)
+        txt = page.inner_text("#pages .pg:nth-child(2) .tx")
+        check("HERO" not in txt and "Mia" in txt and "Ben" in txt, f"both heroes not in the text: {txt[:80]}")
+        src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
+        check("second child" in src, "picture does not describe the second child")
+        page.click("#rClose"); page.wait_for_timeout(300)
+    S("two heroes (siblings) in one story", siblings)
+
     def library():
         go(page, lang, "library"); n = len(page.query_selector_all("#libGrid [data-read]"))
-        check(n >= 2, f"library shows {n} stories, expected 2")
+        check(n >= 3, f"library shows {n} stories, expected 3")
         page.click("#libGrid [data-dl]"); page.wait_for_selector("#pdfSheet", timeout=60000)
         page.click("#pdfSheet [data-x=close]"); page.wait_for_timeout(300)
     S("library + PDF from library", library)

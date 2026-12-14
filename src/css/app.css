@@ -169,3 +169,5 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 }
 
 #pricing,#faq,[data-view]{scroll-margin-top:84px}
+
+#dlgT{white-space:pre-line;line-height:1.7}
