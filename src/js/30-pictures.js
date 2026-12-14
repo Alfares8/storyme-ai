@@ -27,7 +27,7 @@ function pump(){
   const i=Q.shift();active++;i.dataset.st=1;note();
   const done=ok=>{active--;i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");else{delete i.dataset.st;delete i.dataset.q;i.removeAttribute("src")}pump()};
   i.onload=()=>done(1);
-  i.onerror=()=>{if(!PAY_ON||i.src.includes("&t="))setOut();done(0)};
+  i.onerror=()=>{if(!PAY_ON||i.src.includes("&t="))setOut();report("pic",(i.src.includes("&t=")?"ticket ":"no-ticket ")+(i.closest("#pages")?"reader":"page"));done(0)};
   i.src=i.dataset.src;
   pump();
 }

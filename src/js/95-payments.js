@@ -47,7 +47,16 @@ async function renderAdmin(){
   const planCell=u=>esc(t("plans")[u.plan]||u.plan||"free")+(u.gift&&u.giftUntil>Date.now()?` <small class="muted">🎁 ${G[4]} ${new Date(u.giftUntil).toLocaleDateString(L)}</small>`:"");
   window.SM_G=G;
   $("#admUsers").innerHTML=`<tr><th>${A[5]}</th><th>${A[6]}</th><th>${A[7]}</th><th>${A[8]}</th><th>${A[9]}</th><th></th></tr>`+us.map(u=>`<tr><td dir="ltr">${esc(u.email||u.uid)}</td><td>${planCell(u)}</td><td>${+u.credits||0}</td><td>${+u.stories||0}</td><td>${new Date(u.created||0).toLocaleDateString(L)}</td><td><button class="alt" data-grant="${esc(u.uid)}" data-n="1">+1</button> <button class="alt" data-grant="${esc(u.uid)}" data-n="5">+5</button> <button class="ghost" data-grant="${esc(u.uid)}" data-n="-1">−1</button> <select data-gift="${esc(u.uid)}" aria-label="${G[0]}" style="max-width:150px"><option value="">${G[0]}</option><option value="starter">${G[1]}</option><option value="family">${G[2]}</option>${u.gift?`<option value="free">${G[3]}</option>`:""}</select></td></tr>`).join("");
+  renderLogs();
   const P=ME.plans||{};$("#admPlans").textContent="Plans: "+Object.entries(P).map(([k,p])=>`${k} ${(p.amount/100).toFixed(2)} € = ${p.credits} ${p.sub?"/ month":""}`).join(" · ");
+}
+// Problems reported by the website and the picture server in the last 48 hours.
+async function renderLogs(){
+  const H=L==="ar"?["المشاكل (آخر 48 ساعة)","لا توجد مشاكل 🎉","الوقت","النوع","التفاصيل","الجهاز"]:L==="de"?["Probleme (48 Std.)","Keine Probleme 🎉","Zeit","Art","Details","Gerät"]:["Problems (48 h)","No problems 🎉","Time","Kind","Details","Device"];
+  $("#admLogT").textContent=H[0];
+  let docs=[];try{docs=(await FS.collection("logs").where("at",">",Date.now()-2*864e5).orderBy("at","desc").limit(80).get()).docs}catch(e){$("#admLogs").innerHTML=`<tr><td>${esc(e.code||e.message)}</td></tr>`;return}
+  const dev=ua=>/iPhone|iPad/.test(ua||"")?"iPhone":/Android/.test(ua||"")?"Android":/Windows/.test(ua||"")?"Windows":/Mac/.test(ua||"")?"Mac":ua?"?":"server";
+  $("#admLogs").innerHTML=docs.length?`<tr><th>${H[2]}</th><th>${H[3]}</th><th>${H[4]}</th><th>${H[5]}</th></tr>`+docs.map(d=>{const o=d.data();return `<tr><td>${new Date(o.at).toLocaleString(L,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(o.k||"")}</td><td dir="ltr" style="word-break:break-word">${esc(o.m||"")} <small class="muted">${esc(o.p||"")}</small></td><td>${dev(o.ua)}${o.app?" 📲":""}</td></tr>`}).join(""):`<tr><td>${H[1]}</td></tr>`;
 }
 document.addEventListener("change",async e=>{const s=e.target.closest("[data-gift]");if(!s||!s.value)return;s.disabled=true;const r=await api("/admin/grant",{uid:s.dataset.gift,plan:s.value,months:1});toast(r.ok?"🎁 OK":r.error==="paying"?window.SM_G[5]:"Error");renderAdmin()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-grant]");if(!b)return;b.disabled=true;const r=await api("/admin/grant",{uid:b.dataset.grant,credits:+b.dataset.n});toast(r.ok?"OK":"Error");renderAdmin()});

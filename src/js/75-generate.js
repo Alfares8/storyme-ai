@@ -86,6 +86,7 @@ async function generate(){
     if(location.hash==="#create")renderWiz();
   }catch(e){
     const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));
+    if(e?.code!=="unsafe")report("story",(e?.code||"")+" "+(e?.message||"")+" stage "+stage+" cat "+wiz.cat+" lang "+wiz.lang);
     setGen(genUI(stage,msg));
   }finally{wiz.running=false}
 }

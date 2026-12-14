@@ -7,6 +7,7 @@
 //  POST /webhook        Stripe events (signed)
 //  POST /admin/grant    (Bearer, admin) {uid, credits} or {uid, plan, months}: gift a plan (no payment)
 //  POST /forget         (Bearer) deletes the account record and the login (account deletion)
+//  POST /log            {k,m,p,ua} error report from the website (stored in Firestore "logs", admin only)
 //  POST /claim          (Bearer) {token} Turnstile check, then the welcome stories are given
 //
 // Secrets (Cloudflare > Worker > Settings > Variables and Secrets), typed by the owner:
@@ -159,6 +160,17 @@ async function useCredit(env, uid) {
   }
 }
 
+// ---------- error log (Firestore "logs", read on the admin page) ----------
+let LOG_MIN = 0, LOG_N = 0;
+async function logErr(env, rec) {
+  if (!env.FB_SA) return;
+  const m = Math.floor(Date.now() / 6e4);
+  if (m !== LOG_MIN) { LOG_MIN = m; LOG_N = 0; }
+  if (++LOG_N > 20) return; // at most 20 reports a minute per server
+  const clean = Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 300) : v]));
+  await fs(env, "/logs", { method: "POST", body: JSON.stringify(fields({ ...clean, at: Date.now() })) }).catch(() => {});
+}
+
 // ---------- picture tickets ----------
 async function ticketKey(env) {
   const raw = await crypto.subtle.digest("SHA-256", enc.encode("storyme-ticket:" + JSON.parse(env.FB_SA).private_key));
@@ -255,7 +267,7 @@ async function picture(req, env, ctx, url) {
       const day = new Date().toISOString().slice(0, 10);
       const dKey = `n:${tk.u}:${day}`, sKey = tk.at ? `s:${tk.u}:${tk.at}` : null;
       const [dN, sN] = await Promise.all([env.IMGS.get(dKey), sKey ? env.IMGS.get(sKey) : null]);
-      if (+dN >= PIC_DAY || (sKey && +sN >= STORY_PICS)) return new Response("limit", { status: 429, headers: { ...c, "X-Limit": "1" } });
+      if (+dN >= PIC_DAY || (sKey && +sN >= STORY_PICS)) { ctx.waitUntil(logErr(env, { k: "limit", m: (+dN >= PIC_DAY ? "day " : "story ") + "limit", u: tk.u })); return new Response("limit", { status: 429, headers: { ...c, "X-Limit": "1" } }); }
       const opt = { expirationTtl: 3 * 86400 };
       ctx.waitUntil(Promise.all([env.IMGS.put(dKey, String(+dN + 1), opt), sKey ? env.IMGS.put(sKey, String(+sN + 1), opt) : null]).catch(() => {}));
     }
@@ -271,6 +283,7 @@ async function picture(req, env, ctx, url) {
     if (kvKey) ctx.waitUntil(env.IMGS.put(kvKey, keep).catch((e) => console.error("kv put", e && e.message)));
     return res;
   } catch (e) {
+    ctx.waitUntil(logErr(env, { k: "ai", m: String(e && e.message) }));
     return new Response("busy: " + (e && e.message), { status: 429, headers: c });
   }
 }
@@ -281,6 +294,13 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
     if (url.pathname === "/health") return new Response("ok", { headers: cors(req) });
     if (url.pathname === "/" && req.method === "GET") return picture(req, env, ctx, url);
+    if (url.pathname === "/log" && req.method === "POST") {
+      const o = req.headers.get("Origin") || "";
+      if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403 });
+      const b = await req.text();
+      if (b.length < 4000) { try { const j = JSON.parse(b); ctx.waitUntil(logErr(env, { k: String(j.k || "?"), m: String(j.m || ""), p: String(j.p || ""), ua: String(j.ua || ""), app: !!j.app })); } catch (e) {} }
+      return new Response(null, { status: 204, headers: cors(req) });
+    }
     if (!env.FB_SA) return json(req, { error: "off" }, 503);
     // Check the service account text once (shows only its shape, never its content).
     try { const sa = JSON.parse(env.FB_SA); if (!sa.private_key || !sa.client_email) throw new Error("fields"); }
@@ -376,6 +396,7 @@ export default {
       return json(req, { error: "not found" }, 404);
     } catch (e) {
       console.error("storyme error", url.pathname, e && e.message);
+      ctx.waitUntil(logErr(env, { k: "server", m: url.pathname + " " + String(e && e.message) }));
       return json(req, { error: "server", where: String((e && e.message) || "").split(" ")[0] }, 500);
     }
   },
