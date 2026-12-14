@@ -48,7 +48,7 @@ $("#accDel").onclick=async()=>{
   }catch(err){toast(errMsg(err))}
 };
 function renderAccount(){if(!USER){if(AUTH_READY)location.hash="#home";return}$("#accEmail").textContent=USER.email||"";$("#accVerify").hidden=!!USER.emailVerified||!USER.providerData.some(p=>p.providerId==="password");$("#accPw").hidden=!USER.providerData.some(p=>p.providerId==="password");
-  $("#accPlan").hidden=!(PAY_ON&&ME);if(ME){$("#accPlanN").textContent=t("plans")[ME.plan]||ME.plan;$("#accCred").textContent=(ME.bonusPending?t("verifyBonus")+" · ":"")+ME.credits+(ME.bonus>0?` (${ME.bonus} ${t("bonusL")} ${new Date(ME.bonusUntil).toLocaleDateString(L)})`:"");$("#accPortal").hidden=!(ME.pay&&ME.plan!=="free");$("#accAdmin").hidden=!ME.admin}}
+  $("#accPlan").hidden=!(PAY_ON&&ME);if(ME){$("#accPlanN").textContent=t("plans")[ME.plan]||ME.plan;$("#accCred").textContent=(ME.bonusPending?t("verifyBonus")+" · ":"")+ME.credits+(ME.bonus>0?` (${ME.bonus} ${t("bonusL")} ${new Date(ME.bonusUntil).toLocaleDateString(L)})`:"");$("#accPortal").hidden=!(ME.pay&&ME.plan!=="free"&&ME.stripe);if(ME.gift&&ME.giftUntil)$("#accPlanN").textContent+=` 🎁 (${new Date(ME.giftUntil).toLocaleDateString(L)})`;$("#accAdmin").hidden=!ME.admin}}
 function accBtnUI(){const b=$("#accBtn");if(!FB_CONFIG){b.hidden=true;return}b.hidden=false;b.textContent=USER?t("acctT"):t("signIn")}
 async function mergeGuestData(){
   // move stories made as a guest into the new account, then clear this browser

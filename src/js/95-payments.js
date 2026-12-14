@@ -50,7 +50,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-buy]
   if(!ME||!ME.pay){toast(t("paySoon"));return}
   if(!$("#payConsent").checked){toast(t("payNeedConsent"));$("#payConsent").focus();return}
   b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.already){toast({ar:"عندك اشتراك فعّال – غيّره أو ألغه من هنا",de:"Du hast schon ein Abo – hier kannst du es ändern oder kündigen",en:"You already have a subscription – change or cancel it here"}[L]||"");await new Promise(z=>setTimeout(z,1600))}if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
-$("#accPortal").onclick=async()=>{const r=await api("/portal",{});if(r.url)location.href=r.url;else toast(t("e_gen"))};
+$("#accPortal").onclick=async()=>{const r=await api("/portal",{});if(r.url)location.href=r.url;else toast(r.error==="no customer"?({ar:"هذه الباقة هدية – لا يوجد اشتراك مدفوع لإدارته",de:"Dieser Tarif ist ein Geschenk – es gibt kein bezahltes Abo",en:"This plan is a gift – there is no paid subscription to manage"}[L]||t("e_gen")):t("e_gen"))};
 async function renderAdmin(){
   if(!ME||!ME.admin){if(ME_READY&&AUTH_READY)location.hash="#home";return}
   $("#admBack").textContent=(document.dir==="rtl"?"→ ":"← ")+t("acctT");

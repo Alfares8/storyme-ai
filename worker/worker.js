@@ -314,7 +314,7 @@ export default {
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, gift: !!(a.gift && (a.giftUntil || 0) > Date.now()), giftUntil: a.giftUntil || 0, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, stripe: !!(a.customer && a.sub), gift: !!(a.gift && (a.giftUntil || 0) > Date.now()), giftUntil: a.giftUntil || 0, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
       }
       if (url.pathname === "/claim" && req.method === "POST") {
         const a = await account(env, u);
