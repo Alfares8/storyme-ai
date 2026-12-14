@@ -324,8 +324,15 @@ export default {
         if (env.TURNSTILE_SECRET) {
           const f = new FormData();
           f.append("secret", env.TURNSTILE_SECRET); f.append("response", String(token || "")); f.append("remoteip", req.headers.get("CF-Connecting-IP") || "");
-          const r = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f })).json();
-          if (!r.success) return json(req, { error: "human" }, 403);
+          let r = {};
+          try { r = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f })).json(); } catch (e) { r = { "error-codes": ["fetch-failed"] }; }
+          if (!r.success) {
+            const codes = (r["error-codes"] || []).join(",");
+            ctx.waitUntil(logErr(env, { k: "turnstile", m: "claim failed: " + codes, u: u.uid }));
+            // A setup problem on our side (wrong/missing secret, Cloudflare unreachable) must never block a real family.
+            const ourFault = /secret|internal-error|fetch-failed/.test(codes);
+            if (!ourFault) return json(req, { error: "human", codes }, 403);
+          }
         }
         const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
         await update(env, u.uid, g);

@@ -18,7 +18,10 @@ function renderHuman(){
   const box=$("#humanBox");if(!box)return;const need=!!(ME&&ME.human&&ME.siteKey);box.hidden=!need;if(!need)return;
   if(!window.turnstile){if(!TS_LOADING){TS_LOADING=true;const sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;sc.onload=renderHuman;document.head.appendChild(sc)}return}
   const el=$("#tsBox");if(el.dataset.on)return;el.dataset.on="1";
-  turnstile.render(el,{sitekey:ME.siteKey,language:L,callback:async token=>{const d=await api("/claim",{token});if(d.ok){toast(t("humanOk"));el.dataset.on="";el.innerHTML="";refreshMe()}else{el.dataset.on="";el.innerHTML="";renderHuman()}}});
+  let tries=0;
+  turnstile.render(el,{sitekey:ME.siteKey,language:L==="ar"?"ar-eg":L,
+    callback:async token=>{const d=await api("/claim",{token});if(d.ok){toast(t("humanOk"));el.dataset.on="";el.innerHTML="";refreshMe()}else{report("claim",d.status+" "+(d.error||"")+" "+(d.codes||""));if(++tries<2){turnstile.reset(el)}else toast(t("e_gen"))}},
+    "error-callback":e=>{report("turnstile",String(e));return false}});
 }
 function renderPay(){
   const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
