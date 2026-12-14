@@ -27,5 +27,6 @@ $("#rClose").onclick=closeReader;
 $("#rBig").onclick=()=>{fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px")};
 $("#rSmall").onclick=()=>{fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px")};
 $("#rNight").onclick=()=>{const r=$("#reader");r.classList.toggle("night");$("#rNight").classList.toggle("on",r.classList.contains("night"))};
+$("#rPdf").onclick=()=>{if(RS)download(RS)};
 $("#rMark").onclick=async()=>{if(!RS)return;RS.mark=cur();if(!RS.example)await put("stories",{...RS});toast(t("marked"))};
 

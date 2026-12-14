@@ -83,7 +83,7 @@ async function generate(){
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));
     await put("stories",story);
-    wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px">${cover(story)}<h3 dir="auto" style="margin-top:12px">${esc(story.title)}</h3><p class="muted">${t("done")}</p><button id="gRead" data-id="${story.id}">${t("read")}</button></div>`;
+    wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px">${cover(story)}<h3 dir="auto" style="margin-top:12px">${esc(story.title)}</h3><p class="muted">${t("done")}</p><button id="gRead" data-id="${story.id}">${t("read")}</button> <button class="alt" data-dl="${story.id}">📄 PDF</button></div>`;
     if(location.hash==="#create")renderWiz();
   }catch(e){
     const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));
