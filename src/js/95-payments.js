@@ -10,7 +10,20 @@ async function refreshMe(){
     if(d.status===200){ME=d;TK=d.ticket}else{ME=null;TK=null}
   }catch(e){}
   ME_READY=!!USER||AUTH_READY;
-  render();renderHuman();
+  render();renderHuman();giftNote();
+}
+// A plan given as a gift by the owner: show a happy note once per gift.
+function giftNote(){
+  if(!ME||!ME.gift||!ME.giftUntil)return;let seen=null;try{seen=localStorage.getItem("sm_gift")}catch(e){}
+  if(seen===String(ME.giftUntil))return;try{localStorage.setItem("sm_gift",String(ME.giftUntil))}catch(e){}
+  const G={en:["🎁 You received a gift!","Your plan is now: {p}. {n} stories were added to your account. Valid until {d}.","Create a story"],
+    de:["🎁 Du hast ein Geschenk bekommen!","Dein Tarif ist jetzt: {p}. {n} Geschichten wurden deinem Konto gutgeschrieben. Gültig bis {d}.","Geschichte erstellen"],
+    ar:["🎁 وصلتك هدية!","باقتك الآن: {p}. أُضيفت {n} قصة إلى حسابك. صالحة حتى {d}.","اصنع قصة"]}[L]||null;if(!G)return;
+  const n=(ME.plans&&ME.plans[ME.plan]&&ME.plans[ME.plan].credits)||"";
+  const el=document.createElement("div");el.id="giftSheet";el.setAttribute("role","dialog");el.dir=L==="ar"?"rtl":"ltr";
+  el.style.cssText="position:fixed;inset:0;z-index:72;background:rgba(20,16,32,.55);display:grid;place-items:center;padding:16px";
+  el.innerHTML=`<div style="background:#fff;color:#2b2640;border-radius:24px;max-width:420px;width:100%;padding:24px;text-align:center;display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><div style="font-size:54px">🎁</div><b style="font-size:21px">${G[0]}</b><p style="margin:0;line-height:1.7">${esc(G[1].replace("{p}",t("plans")[ME.plan]||ME.plan).replace("{n}",n).replace("{d}",new Date(ME.giftUntil).toLocaleDateString(L)))}</p><a class="btn" href="#create" id="giftGo">✨ ${G[2]}</a></div>`;
+  document.body.append(el);el.addEventListener("click",e=>{if(e.target===el||e.target.id==="giftGo")el.remove()});
 }
 // Welcome stories: a Cloudflare Turnstile check (only when the worker asks for it).
 let TS_LOADING=false;
@@ -36,7 +49,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-buy]
   if(!USER){toast(t("needLogin"));openAuth("up");return}
   if(!ME||!ME.pay){toast(t("paySoon"));return}
   if(!$("#payConsent").checked){toast(t("payNeedConsent"));$("#payConsent").focus();return}
-  b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
+  b.disabled=true;try{const r=await api("/checkout",{plan:b.dataset.buy,lang:L});if(r.already){toast({ar:"عندك اشتراك فعّال – غيّره أو ألغه من هنا",de:"Du hast schon ein Abo – hier kannst du es ändern oder kündigen",en:"You already have a subscription – change or cancel it here"}[L]||"");await new Promise(z=>setTimeout(z,1600))}if(r.url)location.href=r.url;else toast(t("e_gen"))}catch(err){toast(t("e_net"))}finally{b.disabled=false}});
 $("#accPortal").onclick=async()=>{const r=await api("/portal",{});if(r.url)location.href=r.url;else toast(t("e_gen"))};
 async function renderAdmin(){
   if(!ME||!ME.admin){if(ME_READY&&AUTH_READY)location.hash="#home";return}

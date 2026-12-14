@@ -1,0 +1,27 @@
+# Runs the automatic "like a real parent" test on every change.
+# Phones (iPhone Safari engine + Android) and computer, Arabic / German / English.
+# If something breaks, GitHub marks the change with a red ❌ and e-mails the owner.
+name: StoryMe test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"   # also once a day
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright pymupdf
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tests/e2e.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: tests/out/

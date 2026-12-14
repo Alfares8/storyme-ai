@@ -314,7 +314,7 @@ export default {
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, gift: !!(a.gift && (a.giftUntil || 0) > Date.now()), giftUntil: a.giftUntil || 0, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
       }
       if (url.pathname === "/claim" && req.method === "POST") {
         const a = await account(env, u);
@@ -350,6 +350,11 @@ export default {
         const plan = PLANS[key];
         if (!plan) return json(req, { error: "plan" }, 400);
         const a = await account(env, u);
+        // Already subscribed: never start a second subscription (double payment). Open the customer portal instead.
+        if (plan.sub && a.sub && a.plan && a.plan !== "free" && a.customer) {
+          const ps = await stripe(env, "billing_portal/sessions", { customer: a.customer, return_url: SITE + "/#account" });
+          return json(req, { url: ps.url, already: a.plan });
+        }
         const line = { price_data: { currency: "eur", unit_amount: plan.amount, product_data: { name: plan.name }, ...(plan.sub ? { recurring: { interval: "month" } } : {}) }, quantity: 1 };
         const s = await stripe(env, "checkout/sessions", {
           mode: plan.sub ? "subscription" : "payment",

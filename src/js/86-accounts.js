@@ -12,6 +12,8 @@ function authUI(){
   $("#pwWrap").hidden=reset;$("#pwHint").hidden=authMode!=="up";$("#authForgot").hidden=authMode!=="in";
   $("#aPw").autocomplete=authMode==="up"?"new-password":"current-password";
   $("#authGo").textContent=t(reset?"resetGo":authMode==="up"?"signUp":"signIn");authMsg("");
+  let bk=$("#authBackIn");if(!bk){bk=document.createElement("button");bk.type="button";bk.id="authBackIn";bk.className="ghost";bk.style.cssText="margin-top:6px;width:100%";bk.onclick=()=>{authMode="in";authUI()};$("#authGo").after(bk)}
+  bk.textContent=t("backIn");bk.hidden=!reset;
 }
 $("#authTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){authMode=b.dataset.m;authUI()}});
 $("#authForgot").onclick=()=>{authMode="reset";authUI()};

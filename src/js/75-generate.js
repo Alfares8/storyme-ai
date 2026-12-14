@@ -22,10 +22,10 @@ function prompt(k,lg,an){
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
-${wiz.cat==="letters"?`This story teaches letters. Each page teaches ONE letter of the ${lname} alphabet, in alphabet order from the start (page 1 = first letter). Say the letter clearly in the page text and give one simple word that starts with it. Add to each page "focus": the letter itself (one character, ${lname} script) and "focus_word": that word.`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
+${wiz.cat==="letters"?`This story teaches letters. Each page teaches ONE letter of the ${lname} alphabet, in alphabet order${wiz.prev?" continuing after the letters of the previous part":" from the start (page 1 = first letter)"}. Say the letter clearly in the page text and give one simple word that starts with it. Add to each page "focus": the letter itself (one character, ${lname} script) and "focus_word": that word.`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
-Lesson: ${wiz.moral==="none"?"no explicit lesson":OPT.moral[wiz.moral][0]}.
+Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
 Language of ALL story text: ${lname}.
 Writing level: ${ageG}.
@@ -51,7 +51,7 @@ function genUI(stage,err){
   const st=t("st");
   return `<ul class="stages">${st.map((s,i)=>`<li class="${i<stage?"ok":i===stage?(err?"bad":"run"):""}">${esc(s)}</li>`).join("")}</ul>${err?`<p class="err">${esc(err)}</p><div class="row"><button id="gRetry">${t("retry")}</button><button class="alt" id="gBack">${t("back")}</button></div>`:""}`;
 }
-function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead");if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
+function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew"),lb=$("#gLib");if(nw)nw.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null;renderWiz();window.scrollTo(0,0)};if(lb)lb.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null};if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
 async function generate(){
   if(wiz.running)return;
@@ -78,12 +78,12 @@ async function generate(){
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
     if(PAY_ON){const r=await api("/start",{});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
-    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moral:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
     if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));
     await put("stories",story);
-    wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px">${cover(story)}<h3 dir="auto" style="margin-top:12px">${esc(story.title)}</h3><p class="muted">${t("done")}</p><button id="gRead" data-id="${story.id}">${t("read")}</button> <button class="alt" data-dl="${story.id}">📄 PDF</button></div>`;
+    wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px"><h3 dir="auto" style="margin:0 0 6px">${esc(story.title)}</h3><p class="muted" style="margin:0 0 12px">${t("done")}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="gRead" data-id="${story.id}">${t("read")}</button><button class="alt" data-dl="${story.id}">📄 PDF</button><button class="alt" id="gNew">✨ ${t("another")}</button><a class="btn ghost" href="#library" id="gLib">📚 ${t("nLib")}</a></div><div style="max-width:300px">${cover(story)}</div></div>`;
     if(location.hash==="#create")renderWiz();
   }catch(e){
     const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));

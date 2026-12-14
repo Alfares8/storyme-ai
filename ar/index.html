@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StoryMe"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=63dc2a1f">
+<link rel="stylesheet" href="/assets/app.css?v=f8b09b4c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/ar/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "اصنع قصة مصورة يكون طفلك بطلها، بالعربية أو الألمانية أو الإنجليزية. رسومات ثلاثية الأبعاد جميلة، قراءة بالصوت، وقصص للأعياد ورمضان. سجّل مجانًا واحصل على 5 قصص.", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "2.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar", "mainEntity": [{"@type": "Question", "name": "هل هو آمن للأطفال؟", "acceptedAnswer": {"@type": "Answer", "text": "القصص مكتوبة بلطف وتناسب العمر، وتُفحص قبل الحفظ. ومع ذلك يُفضل أن يقرأ أحد الوالدين القصة أولًا."}}, {"@type": "Question", "name": "ماذا تعرفون عن طفلي؟", "acceptedAnswer": {"@type": "Answer", "text": "فقط الاسم الأول أو اسم الدلع والعمر والأشياء المفضلة. لا صور ولا اسم عائلة. الاسم لا يُرسل أبدًا للذكاء الاصطناعي، وتستطيع حذف كل شيء بنفسك في أي وقت."}}, {"@type": "Question", "name": "هل يمكن أن تكون لغة الموقع مختلفة عن لغة القصة؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. استخدم الموقع بالعربي واصنع القصة بالألماني، أو أي خليط."}}, {"@type": "Question", "name": "هل أستطيع طباعتها؟", "acceptedAnswer": {"@type": "Answer", "text": "حمّل الكتاب، افتح الملف، واختر طباعة ثم حفظ كـ PDF."}}, {"@type": "Question", "name": "كيف أدفع وكيف ألغي؟", "acceptedAnswer": {"@type": "Answer", "text": "تدفع بأمان عبر Stripe (بطاقة، Apple Pay، Google Pay وغيرها). يمكنك إلغاء الاشتراك الشهري في أي وقت من حسابي ← إدارة الاشتراك، وينتهي في آخر الشهر."}}, {"@type": "Question", "name": "ماذا يحدث لقصصي؟", "acceptedAnswer": {"@type": "Answer", "text": "تبقى قصصك في مكتبتك. والقصص غير المستعملة من الباقة تبقى في حسابك."}}]}</script>
 </head>
@@ -203,10 +203,11 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
     <button class="ghost" id="rClose" data-i="close">إغلاق</button>
     <span class="t" id="rTitle"></span>
     <button class="alt" id="rListen" data-i="listen" hidden>استمع</button>
-    <button class="alt" id="rSmall" aria-label="Smaller text" data-ia="aSmall">A−</button>
-    <button class="alt" id="rBig" aria-label="Bigger text" data-ia="aBig">A+</button>
-    <button class="alt" id="rNight" data-i="night">ليلي</button>
-    <button class="alt" id="rMark" data-i="mark">علامة</button>
+    <button class="alt rmore" id="rMore" type="button" aria-label="More" aria-expanded="false">⋯</button>
+    <button class="alt ropt" id="rSmall" aria-label="Smaller text" data-ia="aSmall">A−</button>
+    <button class="alt ropt" id="rBig" aria-label="Bigger text" data-ia="aBig">A+</button>
+    <button class="alt ropt" id="rNight" data-i="night">ليلي</button>
+    <button class="alt ropt" id="rMark" data-i="mark">علامة</button>
     <button class="alt" id="rPdf" type="button">📄 PDF</button>
   </div>
   <div id="pages" tabindex="0"></div>
@@ -230,6 +231,6 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=01936184"></script>
+<script src="/assets/app.js?v=d98f50bc"></script>
 </body>
 </html>

@@ -156,3 +156,14 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 #heroArt .ai,#festArt .ai.pre{aspect-ratio:4/3}
 
 #pages .tx .say{background:linear-gradient(transparent 55%,#ffd76a88 55%);border-radius:4px;transition:background .2s}#reader.night #pages .tx .say{background:linear-gradient(transparent 55%,#8b78e666 55%)}#rMusic.on{background:var(--lav,#e9e4ff);color:#2b2640}
+
+.rbar .rmore{display:none}
+@media (max-width:640px){
+  .rbar{gap:5px;padding:6px 8px}.rbar button{padding:7px 10px;font-size:13px}
+  .rbar .t{flex:1 1 100%;order:-1;font-size:15px}
+  .rbar .rmore{display:inline-flex}.rbar .ropt{display:none}
+  #reader.more .rbar .ropt{display:inline-flex}
+  #rVoice{max-width:118px!important}
+  nav.tabs a{font-size:10.5px;padding:6px 2px}
+  nav.tabs a span{white-space:normal;line-height:1.15;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}

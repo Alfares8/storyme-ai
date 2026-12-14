@@ -9,24 +9,25 @@ function openReader(s){
   $("#rTitle").textContent=s.title;$("#rTitle").dir=rtl?"rtl":"ltr";
   const tl=T[s.lang]||T.en;
   $("#pages").innerHTML=`<div class="pg cover">${cover(s,1)}<div dir="${rtl?"rtl":"ltr"}"><h1>${esc(s.title)}</h1><p class="muted">${esc(s.subtitle||"")}</p><p>${esc(tl.by)} ${esc(s.kid?.name||"")}</p></div></div>`+s.pages.map((p,i)=>`<div class="pg">${pageArt(s,p,i)}<p class="tx" dir="${rtl?"rtl":"ltr"}">${esc(p.text)}</p></div>`).join("")+`<div class="pg cover"><div>${pageArt(s,s.pages.at(-1),s.pages.length-1)}</div><div dir="${rtl?"rtl":"ltr"}"><h1>${esc(tl.theEnd)}</h1>${s.moral?`<p>${esc(s.moral)}</p>`:""}</div></div>`;
-  $("#pages").dir="ltr";
+  $("#pages").dir=rtl?"rtl":"ltr";$(".rfoot").style.direction=rtl?"rtl":"ltr";$("#rPrev").textContent=rtl?"›":"‹";$("#rNext").textContent=rtl?"‹":"›";
   $("#reader").hidden=false;document.body.style.overflow="hidden";
-  $("#rListen").hidden=!("speechSynthesis" in window);$("#rListen").textContent=t("listen");voiceUI();
+  $("#rListen").hidden=!("speechSynthesis" in window);$("#rListen").textContent=t("listen");voiceUI();setTimeout(()=>pdfLibs().catch(()=>{}),2500);
   const start=s.mark||0;requestAnimationFrame(()=>goPage(start,"instant"));
   $("#pages").focus();
 }
-function cur(){const p=$("#pages");return Math.round(p.scrollLeft/p.clientWidth)}
+function cur(){const p=$("#pages");return Math.round(Math.abs(p.scrollLeft)/p.clientWidth)}
 function count(){return $("#pages").children.length}
 function goPage(i,behavior){const p=$("#pages");i=Math.max(0,Math.min(count()-1,i));p.children[i].scrollIntoView({behavior:behavior||"smooth",block:"nearest",inline:"start"});updNum(i)}
 function updNum(i){i=i??cur();const n=count()-2;$("#rNum").textContent=i===0?t("coverL"):i>n?t("theEnd"):`${i} / ${n}`;const pg=$("#pages").children[i];if(pg){prio(pg.querySelector("img[data-src]"));const nx=$("#pages").children[i+1];if(nx)prio(nx.querySelector("img[data-src]"))}}
 $("#pages").addEventListener("scroll",()=>{clearTimeout(updNum.h);updNum.h=setTimeout(()=>updNum(),80)});
 $("#rPrev").onclick=()=>goPage(cur()-1);$("#rNext").onclick=()=>goPage(cur()+1);
-$("#reader").addEventListener("keydown",e=>{if(e.key==="ArrowRight")goPage(cur()+1);if(e.key==="ArrowLeft")goPage(cur()-1);if(e.key==="Escape")closeReader()});
+$("#reader").addEventListener("keydown",e=>{const f=RS&&RS.lang==="ar"?-1:1;if(e.key==="ArrowRight")goPage(cur()+f);if(e.key==="ArrowLeft")goPage(cur()-f);if(e.key==="Escape")closeReader()});
 function closeReader(){$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
 $("#rClose").onclick=closeReader;
 $("#rBig").onclick=()=>{fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px")};
 $("#rSmall").onclick=()=>{fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px")};
 $("#rNight").onclick=()=>{const r=$("#reader");r.classList.toggle("night");$("#rNight").classList.toggle("on",r.classList.contains("night"))};
+$("#rMore").onclick=()=>{const r=$("#reader");r.classList.toggle("more");$("#rMore").setAttribute("aria-expanded",r.classList.contains("more"))};
 $("#rPdf").onclick=()=>{if(RS)download(RS)};
 $("#rMark").onclick=async()=>{if(!RS)return;RS.mark=cur();if(!RS.example)await put("stories",{...RS});toast(t("marked"))};
 

@@ -1,10 +1,14 @@
 /* ============ Wizard ============ */
 const wiz={step:0,kid:null,cat:"adventure",idea:"",extra:"",moral:"kindness",lang:null,len:8,style:"anime",animal:null,prev:null,running:false};
 const LENS=[5,8,10];
+addEventListener("hashchange",()=>{if(location.hash!=="#create")renderWiz.left=true});
 function renderWiz(){
   const P=$("#prog");P.innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<=wiz.step?"on":""}"></i>`).join("");
   const W=$("#wiz");const k=cache.kids.find(x=>x.id===wiz.kid);
-  if(wiz.gen){W.innerHTML=wiz.gen;bindGen();return}
+  if(wiz.gen&&!wiz.running&&wiz.genShown&&renderWiz.left){wiz.gen=null;wiz.step=0;wiz.prev=null}
+  renderWiz.left=false;
+  if(wiz.gen){W.innerHTML=wiz.gen;wiz.genShown=!wiz.running;bindGen();return}
+  wiz.genShown=false;
   let h="";
   if(wiz.step===0){
     h=`<h3>${t("w1")}</h3>`+(cache.kids.length?`<div class="pick">${cache.kids.map(x=>`<button data-k="${x.id}" class="${x.id===wiz.kid?"on":""}">${avatar(x,art({scene:"garden",time:"day",seed:x.id,kid:x,animal:"none"}))}<span>${esc(x.name)} · ${x.age}</span></button>`).join("")}</div>`:`<p class="muted">${t("noKids")}</p>`)+`<div class="row"><button class="alt" id="addKid">${t("newKid")}</button></div>`;
@@ -33,6 +37,6 @@ $("#wiz").addEventListener("click",e=>{
   if(d.k){wiz.kid=d.k;wiz.nameLang=null}else if(d.c)wiz.cat=d.c;else if(d.m){saveStep();wiz.moral=d.m}else if(d.a){saveStep();wiz.animal=d.a}else if(d.l){saveStep();wiz.lang=d.l}else if(d.n)wiz.len=+d.n;else if(d.s)wiz.style=d.s;
   else if(b.id==="addKid"){wiz.returnTo=1;location.hash="#kids";return}
   else if(b.id==="wBack"||b.id==="wBack2"){saveStep();wiz.step=Math.max(0,wiz.step-1);window.scrollTo(0,0)}
-  else if(b.id==="wNext"){saveStep();if(wiz.step===3&&!wiz.storyName){$("#wName").focus();toast(t("nameIn"));return}if(wiz.step===4){generate();return}wiz.step++;window.scrollTo(0,0)}
+  else if(b.id==="wNext"){saveStep();if(wiz.step===3&&!wiz.storyName){$("#wName").focus();toast(t("nameNeed"));return}if(wiz.step===4){generate();return}wiz.step++;window.scrollTo(0,0)}
   renderWiz();
 });

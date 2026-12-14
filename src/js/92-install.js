@@ -40,7 +40,7 @@ function instTxt(){return IT[L]||IT.en}
 function instUI(){const b=$("#instBtn");if(!b)return;b.hidden=isApp();$("#instBtnT").textContent=instTxt().btn}
 function openInst(){const x=instTxt(),k=instKind();
   $("#instT").textContent=isApp()?x.done:x.t;
-  $("#instSteps").innerHTML=isApp()?"":x[k].map(s=>`<li>${s}</li>`).join("")+(k.startsWith("ios")?`<p class="muted" style="margin:6px 0 0;font-size:13px;color:#6b6585;list-style:none">${x.iosNote}</p>`:"");
+  $("#instSteps").innerHTML=isApp()?"":x[k].filter((s,j)=>!(j===0&&!INST_EVT&&(k==="android"||k==="desktop"))).map(s=>`<li>${INST_EVT?s:s.replace(/^(Or|Oder|أو): /,"")}</li>`).join("")+(k.startsWith("ios")?`<p class="muted" style="margin:6px 0 0;font-size:13px;color:#6b6585;list-style:none">${x.iosNote}</p>`:"");
   const go=$("#instGo");go.textContent=x.go;go.hidden=!INST_EVT;$("#instX").textContent=x.x;
   const sh=$("#instSheet");sh.dir=L==="ar"?"rtl":"ltr";sh.hidden=false;(INST_EVT?go:$("#instX")).focus()}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();INST_EVT=e;if(!$("#instSheet").hidden)$("#instGo").hidden=false});
