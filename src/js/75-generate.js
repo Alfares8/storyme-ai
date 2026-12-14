@@ -10,7 +10,7 @@ function validate(js,n){
   const pages=js.pages.slice(0,n).map((p,i)=>{
     if(!p||!str(p.text,1200))throw new Error("page "+(i+1));
     const img=typeof p.image==="string"?p.image.replace(/HERO/g,"the child").slice(0,400):"";
-    return{text:p.text.trim().replace(/HERO/g,NAME),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false}});
+    return{text:p.text.trim().replace(/HERO/g,NAME),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,24):""}});
   if(js.unsafe===true)throw {code:"unsafe"};
   const fix=v=>v.replace(/HERO/g,NAME);
   return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?js.cover_image.replace(/HERO/g,"the child").slice(0,400):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",pages};
@@ -22,6 +22,7 @@ function prompt(k,lg,an){
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
+${wiz.cat==="letters"?`This story teaches letters. Each page teaches ONE letter of the ${lname} alphabet, in alphabet order from the start (page 1 = first letter). Say the letter clearly in the page text and give one simple word that starts with it. Add to each page "focus": the letter itself (one character, ${lname} script) and "focus_word": that word.`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"?"no explicit lesson":OPT.moral[wiz.moral][0]}.

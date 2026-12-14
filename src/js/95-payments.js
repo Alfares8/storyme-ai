@@ -40,5 +40,5 @@ async function renderAdmin(){
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-grant]");if(!b)return;b.disabled=true;const r=await api("/admin/grant",{uid:b.dataset.grant,credits:+b.dataset.n});toast(r.ok?"OK":"Error");renderAdmin()});
 
-window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});
+window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});window.SMDBG.pageArt=pageArt;
 accBtnUI();initFirebase();refreshMe();
