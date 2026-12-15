@@ -117,6 +117,7 @@ def head(lang, css_v):
     alts = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/{l}/">' for l in LANGS)
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{html.escape(m['title'])}</title>
 <meta name="description" content="{html.escape(m['desc'])}">
 <link rel="canonical" href="{url}">
