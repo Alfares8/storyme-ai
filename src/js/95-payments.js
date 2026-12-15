@@ -40,7 +40,7 @@ function money(c){try{return new Intl.NumberFormat(L==="ar"?"ar-u-nu-latn":L,{st
 function renderPay(){
   const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
   document.querySelectorAll(".buy").forEach(b=>b.hidden=!on);
-  const P=ME?.plans||{starter:{credits:5,amount:499},family:{credits:12,amount:999},single:{credits:1,amount:299}};
+  const P=ME?.plans||{starter:{credits:5,amount:499},family:{credits:12,amount:999},single:{credits:1,amount:99}};
   document.querySelectorAll("[data-price]").forEach(e=>{const k=e.dataset.price;const a=k==="free"?0:(P[k]&&P[k].amount);if(a!=null)e.firstChild.nodeValue=money(a)});
   $("[data-i=pStartX]").textContent=t("pStartX").replace("{n}",P.starter.credits);
   $("[data-i=pFamX]").textContent=t("pFamX").replace("{n}",P.family.credits);

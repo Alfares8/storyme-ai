@@ -93,7 +93,7 @@ class Fakes:
         a = self.acc.setdefault(uid, {"credits": 10, "bonus": 0, "plan": "free", "email": uid[2:], "created": int(time.time() * 1000), "stories": 0})
         if path == "/me":
             return J({**a, "admin": uid == "u_admin@test.de", "pay": True, "ticket": "TK", "human": False, "siteKey": "",
-                      "plans": {"starter": {"amount": 499, "credits": 5, "sub": True}, "family": {"amount": 999, "credits": 12, "sub": True}, "single": {"amount": 299, "credits": 1, "sub": False}}})
+                      "plans": {"starter": {"amount": 499, "credits": 5, "sub": True}, "family": {"amount": 999, "credits": 12, "sub": True}, "single": {"amount": 99, "credits": 1, "sub": False}}})
         if path == "/start":
             if a["credits"] < 1: return J({"error": "credits", "credits": 0}, 402)
             a["credits"] -= 1; a["stories"] += 1; return J({"credits": a["credits"], "ticket": "ST"})

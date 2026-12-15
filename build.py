@@ -99,7 +99,7 @@ def jsonld(T, lang):
                 {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"},
                 {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR"},
                 {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"},
-                {"@type": "Offer", "name": "Single story", "price": "2.99", "priceCurrency": "EUR"},
+                {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"},
             ],
         }
     ]

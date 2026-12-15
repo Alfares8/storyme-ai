@@ -34,7 +34,7 @@ const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.b
 const PLANS = {
   starter: { name: "StoryMe Starter", amount: 499, credits: 5, sub: true },
   family: { name: "StoryMe Family", amount: 999, credits: 12, sub: true },
-  single: { name: "StoryMe – 1 story", amount: 299, credits: 1, sub: false },
+  single: { name: "StoryMe – 1 story", amount: 99, credits: 1, sub: false },
 };
 
 const enc = new TextEncoder();
