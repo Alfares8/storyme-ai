@@ -21,7 +21,7 @@
 const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de", "https://claude.ai"];
 const SITE = "https://storyme.alfares-apps.de";
 const PROJECT = "storyme-ai-2746a";
-const ADMINS = ["mohammadkhairalfares@gmail.com"];
+const ADMIN_UIDS = ["JLb5RCSuOHWQJWSH2XiHetXhxwk2"];
 // Welcome offer: free stories for new accounts, valid for the first 30 days.
 const FREE_CREDITS = 5;
 const FREE_DAYS = 30;
@@ -318,7 +318,7 @@ export default {
       if (url.pathname === "/webhook" && req.method === "POST") return await handleWebhook(req, env);
       const u = await auth(req).catch(() => null);
       if (!u) return json(req, { error: "auth" }, 401);
-      const admin = u.verified && ADMINS.includes(u.email);
+      const admin = !!u.verified && ADMIN_UIDS.includes(u.uid);
 
       if (url.pathname === "/me") {
         const a = await account(env, u);
