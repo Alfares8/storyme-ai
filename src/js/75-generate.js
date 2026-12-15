@@ -46,9 +46,12 @@ async function aiJSON(p){
   let r;
   try{r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:"You are a children's book author. Reply with one JSON object only."},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})})}catch(e){throw {code:"busy"}}
   if(r.status===429||r.status>=500)throw {code:"busy"};
-  const j=await r.json();let c=j?.choices?.[0]?.message?.content||"";
+  // The free service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
+  const body=await r.text();let j=null;try{j=JSON.parse(body)}catch(e){throw new Error("empty answer")}
+  let c=j?.choices?.[0]?.message?.content||"";
   c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
-  return JSON.parse(c);
+  const a=c.indexOf("{"),z=c.lastIndexOf("}");if(a<0||z<a)throw new Error("empty answer");
+  return JSON.parse(c.slice(a,z+1));
 }
 function genUI(stage,err){
   const st=t("st");
@@ -70,7 +73,8 @@ async function generate(){
     NAME=wiz.storyName||nameFor(k,lg)||k.name;NAMES2=heroesExtra().map(x=>nameFor(x,lg)||x.name);
     if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
     let js=null,lastErr;
-    for(let a=0;a<2&&!js;a++){
+    for(let a=0;a<4&&!js;a++){
+      if(a)await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again
       try{
         const raw=await aiJSON(prompt(k,lg,an));
         stage=1;setGen(genUI(1));
