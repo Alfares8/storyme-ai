@@ -1,6 +1,6 @@
 /* ============ Example stories ============ */
 const EX=[
-{id:"ex1",example:1,lang:"ar",title:"لينا والقمر الصغير",subtitle:"مغامرة قبل النوم",cat:"bedtime",style:"anime",animal:"owl",kid:{name:"لينا",age:5,gender:"girl",skin:"s2",hairC:"black",hair:"scarf",shirt:"coral"},cover_img:"the child in her cozy bedroom at night looking at a small sad crescent moon through the window, with a friendly owl",pages:[
+{id:"ex1",example:1,lang:"ar",title:"لينا والقمر الصغير",subtitle:"مغامرة قبل النوم",cat:"bedtime",style:"anime",animal:"owl",kid:{name:"لينا",age:5,gender:"girl",skin:"s2",hairC:"black",hair:"long",shirt:"coral"},cover_img:"the child in her cozy bedroom at night looking at a small sad crescent moon through the window, with a friendly owl",pages:[
 {img:"the child at her bedroom window at night, looking at a small sad crescent moon",text:"في ليلة هادئة، نظرت لينا من نافذتها ورأت القمر الصغير حزينًا.",scene:"bedroom",time:"night"},
 {img:"a friendly brown owl landing on the windowsill and talking to the child, moonlight",text:"طارت إليها بومة لطيفة وقالت: القمر فقد نجومه، هل تساعدينه؟",scene:"bedroom",time:"night",pose:"happy"},
 {img:"the child and the owl walking through a magical night forest collecting glowing stars",text:"مشت لينا مع البومة في الغابة، وجمعتا النجوم اللامعة بين الأشجار.",scene:"forest",time:"night"},
