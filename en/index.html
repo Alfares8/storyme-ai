@@ -56,7 +56,7 @@
       <h1 data-i="heroH">Turn your child into the hero of their own story.</h1>
       <p data-i="heroP">Create magical, personalized storybooks featuring your child, powered by AI and filled with illustrations.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">Create your first story</a><a class="btn alt" href="#explore" data-i="cta2">Explore stories</a></div>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Free sign-up: 5 free stories in your first month</p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Free sign-up: Starter plan (€4.99) free for a whole month</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
   </div></div>
@@ -92,7 +92,7 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
     <h2 data-i="priceT">Plans</h2>
     <div class="beta" id="betaN" data-i="betaN">Payment is not available at the moment. Please try again later.</div>
     <div class="price">
-      <div class="card"><b data-i="pFree">Free</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">Free sign-up: 5 free stories in your first month – read aloud and download as PDF.</span></div>
+      <div class="card"><b data-i="pFree">Free</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">Free sign-up: the Starter plan (€4.99) free for a whole month – 5 stories, read aloud and download as PDF.</span></div>
       <div class="card"><b data-i="pStart">Starter</b><div class="big" data-price="starter">€4.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pStartX">{n} new stories every month, all features. Cancel anytime.</span><button class="buy" data-buy="starter" data-i="buy" hidden>Choose</button></div>
       <div class="card hot"><b data-i="pFam">Family</b><div class="big" data-price="family">€9.99<small data-i="perMonth"> / month</small></div><span class="muted" data-i="pFamX">{n} new stories every month for all your children – siblings can be heroes together in one story. Cancel anytime.</span><button class="buy alt" data-buy="family" data-i="buy" hidden>Choose</button></div>
       <div class="card"><b data-i="pOne">Single story</b><div class="big" data-price="single">€0.99</div><span class="muted" data-i="pOneX">1 story, no subscription.</span><button class="buy" data-buy="single" data-i="buy" hidden>Choose</button></div>
@@ -179,6 +179,7 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
   <a class="btn alt backTop" href="#account" id="admBack">←</a>
   <h2>Admin</h2>
   <div class="feat" id="admStats"></div>
+  <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><table id="admUsers" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admLogT">Problems (48 h)</b><table id="admLogs" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px"><b>Links</b><div class="row"><a class="btn" href="https://mail.ovh.net/" target="_blank" rel="noopener">📧 E-Mails (info@)</a><a class="btn alt" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe</a><a class="btn alt" href="https://console.firebase.google.com/project/storyme-ai-2746a/authentication/users" target="_blank" rel="noopener">Firebase</a><a class="btn alt" href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai" target="_blank" rel="noopener">Cloudflare AI</a></div><p class="note" id="admPlans"></p></div>
@@ -233,6 +234,6 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=3f0f7f9c"></script>
+<script src="/assets/app.js?v=5aef9e51"></script>
 </body>
 </html>
