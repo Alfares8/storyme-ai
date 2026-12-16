@@ -49,16 +49,27 @@ async function aiJSON(p){
     let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw {code:"busy"}}
     if(r.status===429||r.status===402||r.status>=500){let q="";try{q=(await r.json()).error}catch(e){}throw {code:q==="quota"?"quota":"busy"}}
     // A service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
-    const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
-    let c=j?.choices?.[0]?.message?.content||"";
+    let c="";
+    if((r.headers.get("Content-Type")||"").includes("event-stream")&&r.body){
+      // Streamed answer: lines "data: {\"response\":\"…\"}" until "data: [DONE]".
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+      for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+        while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith("data:"))continue;const d=ln.slice(5).trim();if(d==="[DONE]")continue;try{const o=JSON.parse(d);c+=typeof o.response==="string"?o.response:(o.choices?.[0]?.delta?.content||"")}catch(e){}}}
+    }else{
+      const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
+      c=j?.choices?.[0]?.message?.content||"";
+    }
     c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
     const a=c.indexOf("{"),z=c.lastIndexOf("}");if(a<0||z<a)throw new Error("empty answer");
     return JSON.parse(c.slice(a,z+1));
   };
   // 1st choice: our own Workers AI. 2nd choice (if that fails): the old free service.
   let first=null;
-  try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p})}
-  catch(e){if(e&&e.code==="unsafe")throw e;first=e}
+  // Two tries with our own service (1st streamed, 2nd in one piece), then the old free service.
+  for(let k=0;k<2;k++){
+    try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p,stream:k===0})}
+    catch(e){if(e&&e.code==="unsafe")throw e;first=e;if(e&&e.code==="quota")break;report("story","try "+(k+1)+" "+((e&&(e.code||e.message))||"?"))}
+  }
   try{return await tryOnce("https://text.pollinations.ai/openai",{model:"openai",messages:[{role:"system",content:sys},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})}
   catch(e){throw first&&first.code==="quota"?first:{code:"busy"}}
 }

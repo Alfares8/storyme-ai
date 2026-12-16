@@ -376,6 +376,21 @@ export default {
       // Several current models in order: if one is retired or busy, the next one writes the story.
       const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
       let lastErr = "", quota = 0;
+      // Streaming: the text arrives bit by bit, so phones (iPhone cuts silent connections) never drop the wait.
+      if (body.stream) {
+        for (const model of MODELS) {
+          try {
+            const st = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000, stream: true });
+            if (st && typeof st.getReader === "function") return new Response(st, { headers: { ...cors(req), "Content-Type": "text/event-stream", "Cache-Control": "no-store" } });
+            lastErr = model + ": no stream";
+          } catch (e) {
+            lastErr = model + ": " + String(e && e.message).slice(0, 200);
+            if (/4006|daily free allocation/i.test(lastErr)) { quota = 1; break; }
+          }
+        }
+        ctx.waitUntil(logErr(env, { k: "ai", m: "stream " + lastErr }));
+        return json(req, { error: quota ? "quota" : "busy" }, 429);
+      }
       for (const model of MODELS) {
         try {
           const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
