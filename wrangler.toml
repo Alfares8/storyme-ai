@@ -21,3 +21,8 @@ binding = "AI"
 [[previews.kv_namespaces]]
 binding = "IMGS"
 id = "fecbb9c4d4fb431d8367c7fb9210682e"
+
+# Keep Worker logs on (free), so payment and email problems are visible.
+[observability]
+enabled = true
+head_sampling_rate = 1
