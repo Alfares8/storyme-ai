@@ -210,7 +210,10 @@ async function stripeSigOk(env, payload, header) {
 // Thank-you email after a paid purchase (Resend, free tier). Needs env.RESEND_KEY and env.MAIL_FROM.
 async function ctx_thanks(env, o, plan) {
   const to = o.customer_details && o.customer_details.email;
-  if (!to || !env.RESEND_KEY || !env.MAIL_FROM) return;
+  if (!to || !env.RESEND_KEY || !env.MAIL_FROM) {
+    console.log("thanks email skipped", { hasTo: !!to, hasKey: !!env.RESEND_KEY, hasFrom: !!env.MAIL_FROM });
+    return;
+  }
   const amount = ((o.amount_total || 0) / 100).toFixed(2) + " " + String(o.currency || "eur").toUpperCase();
   const name = (o.metadata && o.metadata.plan) || "";
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7">
@@ -218,11 +221,13 @@ async function ctx_thanks(env, o, plan) {
 <p>Paket: <b>${name}</b><br>Betrag: <b>${amount}</b><br>Stripe-Belegnummer: ${o.id}</p>
 <p>Ihre Geschichten-Guthaben sind jetzt auf Ihrem Konto verfügbar.</p>
 <p style="color:#666;font-size:13px">Dies ist eine automatische Nachricht. Rechnung/Beleg finden Sie in Ihrer Stripe-Quittung.</p></div>`;
-  await fetch("https://api.resend.com/emails", {
+  const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: "StoryMe AI – Vielen Dank für Ihren Kauf", html }),
   });
+  // Log the result so failures are visible in Cloudflare logs (never log keys).
+  console.log("thanks email result", r.status, (await r.text()).slice(0, 300));
 }
 
 async function handleWebhook(req, env) {
@@ -244,7 +249,7 @@ async function handleWebhook(req, env) {
       const extra = { customer: o.customer || "" };
       if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "", gift: false, giftUntil: 0 });
       await addCredits(env, uid, plan.credits, extra);
-      ctx_thanks(env, o, plan).catch(() => {});
+      ctx_thanks(env, o, plan).catch((e) => console.log("thanks email error", String(e)));
     }
   } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
     // Monthly renewal: new credits for the month.
