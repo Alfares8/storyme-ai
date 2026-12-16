@@ -406,19 +406,6 @@ export default {
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
       for (const model of MODELS) {
-          try {
-            const st = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000, stream: true });
-            if (st && typeof st.getReader === "function") return new Response(st, { headers: { ...cors(req), "Content-Type": "text/event-stream", "Cache-Control": "no-store" } });
-            lastErr = model + ": no stream";
-          } catch (e) {
-            lastErr = model + ": " + String(e && e.message).slice(0, 200);
-            if (/4006|daily free allocation/i.test(lastErr)) { quota = 1; break; }
-          }
-        }
-        ctx.waitUntil(logErr(env, { k: "ai", m: "stream " + lastErr }));
-        return json(req, { error: quota ? "quota" : "busy" }, 429);
-      }
-      for (const model of MODELS) {
         try {
           const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
           const r = out && out.response;
