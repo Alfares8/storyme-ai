@@ -46,7 +46,7 @@ async function aiJSON(p){
   const sys="You are a children's book author. Reply with one JSON object only.";
   const tryOnce=async(url,body)=>{
     let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw {code:"busy"}}
-    if(r.status===429||r.status===402||r.status>=500)throw {code:"busy"};
+    if(r.status===429||r.status===402||r.status>=500){let q="";try{q=(await r.json()).error}catch(e){}throw {code:q==="quota"?"quota":"busy"}}
     // A service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
     const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
     let c=j?.choices?.[0]?.message?.content||"";
@@ -55,9 +55,11 @@ async function aiJSON(p){
     return JSON.parse(c.slice(a,z+1));
   };
   // 1st choice: our own Workers AI. 2nd choice (if that fails): the old free service.
+  let first=null;
   try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p})}
-  catch(e){if(e&&e.code==="unsafe")throw e}
-  return tryOnce("https://text.pollinations.ai/openai",{model:"openai",messages:[{role:"system",content:sys},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)});
+  catch(e){if(e&&e.code==="unsafe")throw e;first=e}
+  try{return await tryOnce("https://text.pollinations.ai/openai",{model:"openai",messages:[{role:"system",content:sys},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})}
+  catch(e){throw first&&first.code==="quota"?first:{code:"busy"}}
 }
 function genUI(stage,err){
   const st=t("st");
@@ -100,7 +102,7 @@ async function generate(){
     wiz.gen=`${genUI(4)}<div class="card" style="margin-top:18px;max-width:520px"><h3 dir="auto" style="margin:0 0 6px">${esc(story.title)}</h3><p class="muted" style="margin:0 0 12px">${t("done")}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><button id="gRead" data-id="${story.id}">${t("read")}</button><button class="alt" data-dl="${story.id}">📄 PDF</button><button class="alt" id="gNew">✨ ${t("another")}</button><a class="btn ghost" href="#library" id="gLib">📚 ${t("nLib")}</a></div><div style="max-width:300px">${cover(story)}</div></div>`;
     if(location.hash==="#create")renderWiz();
   }catch(e){
-    const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));
+    const msg=e?.code==="unsafe"?t("unsafe"):e?.code==="quota"?t("quota"):e?.code==="busy"?t("busy"):(e?.message||t("fail"));
     if(e?.code!=="unsafe")report("story",(e?.code||"")+" "+(e?.message||"")+" stage "+stage+" cat "+wiz.cat+" lang "+wiz.lang);
     setGen(genUI(stage,msg));
   }finally{wiz.running=false}

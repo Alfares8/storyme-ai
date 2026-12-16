@@ -56,7 +56,7 @@
       <h1 data-i="heroH">Mach dein Kind zum Helden seiner eigenen Geschichte.</h1>
       <p data-i="heroP">Erstelle magische, persönliche Bilderbücher mit deinem Kind in der Hauptrolle, geschrieben von KI und voller Bilder.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">Erste Geschichte erstellen</a><a class="btn alt" href="#explore" data-i="cta2">Geschichten entdecken</a></div>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Kostenlos registrieren: 5 Geschichten gratis im ersten Monat</p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Kostenlos registrieren: Starter-Tarif (4,99 €) einen ganzen Monat gratis</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
   </div></div>
@@ -92,7 +92,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
     <h2 data-i="priceT">Tarife</h2>
     <div class="beta" id="betaN" data-i="betaN">Bezahlen ist gerade nicht möglich. Bitte versuche es später noch einmal.</div>
     <div class="price">
-      <div class="card"><b data-i="pFree">Kostenlos</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">Kostenlos registrieren: 5 Geschichten gratis im ersten Monat – zum Vorlesen und als PDF.</span></div>
+      <div class="card"><b data-i="pFree">Kostenlos</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">Kostenlos registrieren: der Starter-Tarif (4,99 €) einen ganzen Monat gratis – 5 Geschichten zum Vorlesen und als PDF.</span></div>
       <div class="card"><b data-i="pStart">Starter</b><div class="big" data-price="starter">€4.99<small data-i="perMonth"> / Monat</small></div><span class="muted" data-i="pStartX">{n} neue Geschichten jeden Monat, alle Funktionen. Jederzeit kündbar.</span><button class="buy" data-buy="starter" data-i="buy" hidden>Auswählen</button></div>
       <div class="card hot"><b data-i="pFam">Familie</b><div class="big" data-price="family">€9.99<small data-i="perMonth"> / Monat</small></div><span class="muted" data-i="pFamX">{n} neue Geschichten jeden Monat für alle deine Kinder – Geschwister können zusammen Helden sein. Jederzeit kündbar.</span><button class="buy alt" data-buy="family" data-i="buy" hidden>Auswählen</button></div>
       <div class="card"><b data-i="pOne">Einzelne Geschichte</b><div class="big" data-price="single">€0.99</div><span class="muted" data-i="pOneX">1 Geschichte, kein Abo.</span><button class="buy" data-buy="single" data-i="buy" hidden>Auswählen</button></div>
@@ -179,6 +179,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
   <a class="btn alt backTop" href="#account" id="admBack">←</a>
   <h2>Admin</h2>
   <div class="feat" id="admStats"></div>
+  <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><table id="admUsers" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admLogT">Problems (48 h)</b><table id="admLogs" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px"><b>Links</b><div class="row"><a class="btn" href="https://mail.ovh.net/" target="_blank" rel="noopener">📧 E-Mails (info@)</a><a class="btn alt" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe</a><a class="btn alt" href="https://console.firebase.google.com/project/storyme-ai-2746a/authentication/users" target="_blank" rel="noopener">Firebase</a><a class="btn alt" href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai" target="_blank" rel="noopener">Cloudflare AI</a></div><p class="note" id="admPlans"></p></div>
@@ -233,6 +234,6 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
 </div></footer>
 
 <script>window.SM_PAGE_LANG="de"</script>
-<script src="/assets/app.js?v=3f0f7f9c"></script>
+<script src="/assets/app.js?v=5aef9e51"></script>
 </body>
 </html>
