@@ -1,5 +1,8 @@
 /* ============ Generation ============ */
 let NAME="",NAMES2=[];
+// The whole alphabet is always taught: the letters are shared out over the pages (in order), so none is left out.
+const ALPHA={ar:"أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",de:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",en:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"};
+function letterGroups(lg,n){const a=(ALPHA[lg]||ALPHA.en).split(" "),g=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((a.length-k)/(n-i));g.push(a.slice(k,k+c));k+=c}return g}
 // HERO2/HERO3 first, so "HERO" inside them is not replaced too early
 const heroName=v=>v.replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/هيرو/g,"HERO").replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
 const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
@@ -13,7 +16,7 @@ function validate(js,n){
   const pages=js.pages.slice(0,n).map((p,i)=>{
     if(!p||!str(p.text,1200))throw new Error("page "+(i+1));
     const img=typeof p.image==="string"?heroImg(p.image).slice(0,400):"";
-    return{text:heroName(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,24):""}});
+    return{text:heroName(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,80):""}});
   if(js.unsafe===true)throw {code:"unsafe"};
   // The model sometimes copies "the child" (meant only for picture sentences) into the title or text: use the name instead (single hero only).
   const fix=v=>heroName(NAMES2.length?v:v.replace(/\bthe child\b/gi,"HERO"));
@@ -26,7 +29,7 @@ function prompt(k,lg,an){
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${x.likes}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
-${wiz.cat==="letters"?`This story teaches letters. Each page teaches ONE letter of the ${lname} alphabet, in alphabet order${wiz.prev?" continuing after the letters of the previous part":" from the start (page 1 = first letter)"}. Say the letter clearly in the page text and give one simple word that starts with it. Add to each page "focus": the letter itself (one character, ${lname} script) and "focus_word": that word.`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
+${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ".`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
@@ -99,6 +102,7 @@ async function generate(){
         const raw=await aiJSON(prompt(k,lg,an));
         stage=1;setGen(genUI(1));
         js=validate(raw,wiz.len);
+        if(wiz.cat==="letters"){const g=letterGroups(lg,wiz.len);js.pages.forEach((p,i)=>{p.focus=(g[i]||[]).join(" ")})}
       }catch(e){if(e&&e.code)throw e;lastErr=e;stage=0;setGen(genUI(0))}
     }
     if(!js)throw new Error(t("fail")+" ("+(lastErr?.message||"")+")");
