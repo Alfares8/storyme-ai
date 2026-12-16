@@ -32,7 +32,8 @@ const welcome = (a) => {
   return g;
 };
 // Fair-use limits for new pictures (each one costs Workers AI time; already painted pictures are free).
-const PIC_DAY = 24;      // new pictures per account per day (about 2 stories; saves free AI units)
+const PIC_DAY = 24;      // free accounts: new pictures per day (about 2 stories; saves free AI units)
+const PIC_DAY_PAID = 60; // accounts that have paid (subscription or single story): more stories per day
 const STORY_PICS = 12;   // new pictures per story ticket (cover + a few pages; saves free AI units)
 const STORY_HOURS = 48;  // a story ticket works this long
 const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0);
@@ -334,7 +335,8 @@ async function picture(req, env, ctx, url) {
       const day = new Date().toISOString().slice(0, 10);
       const dKey = `n:${tk.u}:${day}`, sKey = tk.at ? `s:${tk.u}:${tk.at}` : null;
       const [dN, sN] = await Promise.all([env.IMGS.get(dKey), sKey ? env.IMGS.get(sKey) : null]);
-      if (+dN >= PIC_DAY || (sKey && +sN >= STORY_PICS)) { ctx.waitUntil(logErr(env, { k: "limit", m: (+dN >= PIC_DAY ? "day " : "story ") + "limit", u: tk.u })); return new Response("limit", { status: 429, headers: { ...c, "X-Limit": "1" } }); }
+      const dayMax = tk.p ? PIC_DAY_PAID : PIC_DAY;
+      if (+dN >= dayMax || (sKey && +sN >= STORY_PICS)) { ctx.waitUntil(logErr(env, { k: "limit", m: (+dN >= dayMax ? "day " : "story ") + "limit", u: tk.u })); return new Response("limit", { status: 429, headers: { ...c, "X-Limit": "1" } }); }
       const opt = { expirationTtl: 3 * 86400 };
       ctx.waitUntil(Promise.all([env.IMGS.put(dKey, String(+dN + 1), opt), sKey ? env.IMGS.put(sKey, String(+sN + 1), opt) : null]).catch(() => {}));
     }
@@ -468,10 +470,11 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         return json(req, { ok: true, credits: avail({ ...a, ...g }) });
       }
       if (url.pathname === "/start" && req.method === "POST") {
-        await account(env, u);
+        const a = await account(env, u);
         const left = await useCredit(env, u.uid);
         if (left < 0) return json(req, { error: "credits", credits: 0 }, 402);
-        return json(req, { credits: left, ticket: await makeTicket(env, { u: u.uid, at: Date.now() }) });
+        const paid = !!(a && (a.customer || (a.plan && a.plan !== "free")));
+        return json(req, { credits: left, ticket: await makeTicket(env, { u: u.uid, at: Date.now(), ...(paid ? { p: 1 } : {}) }) });
       }
       if (url.pathname === "/checkout" && req.method === "POST") {
         if (!env.STRIPE_SECRET) return json(req, { error: "pay off" }, 503);
