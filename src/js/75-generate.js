@@ -1,7 +1,7 @@
 /* ============ Generation ============ */
 let NAME="",NAMES2=[];
 // HERO2/HERO3 first, so "HERO" inside them is not replaced too early
-const heroName=v=>v.replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
+const heroName=v=>v.replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/هيرو/g,"HERO").replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
 const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
 const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
 function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
@@ -30,7 +30,7 @@ ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the categ
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
-Language of ALL story text: ${lname}.
+Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
 Write like a warm, playful storyteller reading aloud to a child: short sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small repeated phrase the child can say along on several pages, gentle humour, and now and then a little question to the child ("Can you guess what happened next?"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).
@@ -40,7 +40,7 @@ ${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity wi
 For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE English sentence describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture.
 
 JSON shape:
-{"title":"","subtitle":"","description":"one sentence","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
+{"title":"","subtitle":"","description":"one sentence in ${lname}","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
 }
 async function aiJSON(p){
   const sys="You are a children's book author. Reply with one JSON object only.";
