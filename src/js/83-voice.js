@@ -31,17 +31,19 @@ const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStor
 const KIDV=/\b(ana|maisie|gisela)\b|\bkid|child|kinder/i;
 const isKid=v=>!!v&&KIDV.test(v.name+" "+(v.voiceURI||""));
 function voiceScore(v,lang){
-  const l=(v.lang||"").toLowerCase().replace("_","-");if(!l.startsWith(lang))return -1;
+  const l=(v.lang||"").toLowerCase().replace("_","-");if(!l.startsWith(lang))return null;
   const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();let s=0;
   if(/natural|neural|online|premium|enhanced|wavenet|studio|siri/.test(n))s+=50;
   if(/google/.test(n))s+=20;if(/microsoft/.test(n))s+=8;
   if(/katja|amala|seraphina|zariyah|salma|laila|hoda|anna|marlene|vicki|petra|ava|jenny|aria|emma|samantha|karen|tessa|moira|majed|hamed/.test(n))s+=6;
-  if(/compact|espeak|eloquence|grandpa|grandma|bad news|bells|bubbles|whisper|zarvox|trinoids|albert|jester|organ|cellos|wobble|boing|superstar|ralph|fred|junior/.test(n))s-=60;
+  // Joke voices (Mac) are never used. "Compact" voices (the iPhone's built-in ones) stay, just lower.
+  if(/grandpa|grandma|bad news|bells|bubbles|whisper|zarvox|trinoids|albert|jester|organ|cellos|wobble|boing|superstar|ralph|fred|junior/.test(n))return null;
+  if(/compact|espeak|eloquence/.test(n))s-=40;
   if(lang==="ar"&&/sa|eg/.test(l))s+=2;
   if(isKid(v))s+=100;                                                   // child voice first
   if(lang==="ar"&&/zariyah|salma|fatima|amany|laila|noura|hala|sana/.test(n))s+=12; // warm storyteller voices
   return s}
-function voicesFor(lang){return SS?SS.getVoices().map(v=>[voiceScore(v,lang),v]).filter(x=>x[0]>-1).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]}
+function voicesFor(lang){return SS?SS.getVoices().map(v=>[voiceScore(v,lang),v]).filter(x=>x[0]!==null).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]}
 function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_voice_"+lang);return vs.find(v=>v.name===n)||vs[0]||null}
 
 // The picker sits next to the Listen button; music on/off is remembered.
@@ -55,7 +57,10 @@ function voiceUI(){
   sel.hidden=vs.length<1;sel.setAttribute("aria-label",V.voice);
   let hb=$("#rVoiceHelp");
   if(!hb){hb=document.createElement("button");hb.id="rVoiceHelp";hb.className="ghost";hb.type="button";sel.after(hb);hb.onclick=voiceHelp}
-  hb.hidden=vs.length>0;hb.textContent="🗣 "+V.none.replace("{l}",ln);
+  // iPhone/Chrome load the voice list late: ask again for a few seconds before saying "no voice".
+  const none=SS.getVoices().length===0;clearTimeout(voiceUI.t);
+  if(none&&(voiceUI.n=(voiceUI.n||0)+1)<20)voiceUI.t=setTimeout(()=>{if(RS&&!$("#reader").hidden)voiceUI()},300);else if(!none)voiceUI.n=0;
+  hb.hidden=vs.length>0||none;hb.textContent="🗣 "+V.none.replace("{l}",ln);
   $("#rListen").disabled=vs.length<1&&SS.getVoices().length>0;
   sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
   let kb=$("#rKid");
