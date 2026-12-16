@@ -56,7 +56,7 @@
       <h1 data-i="heroH">اجعل طفلك بطل قصته الخاصة.</h1>
       <p data-i="heroP">اصنع كتب قصص سحرية مخصصة يكون طفلك بطلها، يكتبها الذكاء الاصطناعي ومليئة بالرسومات.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">أنشئ أول قصة</a><a class="btn alt" href="#explore" data-i="cta2">اكتشف القصص</a></div>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 التسجيل مجاني: 5 قصص مجانية في الشهر الأول</p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
   </div></div>
@@ -92,7 +92,7 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
     <h2 data-i="priceT">الباقات</h2>
     <div class="beta" id="betaN" data-i="betaN">الدفع غير متاح حاليًا. حاول مرة أخرى لاحقًا.</div>
     <div class="price">
-      <div class="card"><b data-i="pFree">مجاني</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">التسجيل مجاني: 5 قصص مجانية في الشهر الأول – مع القراءة بالصوت وتحميل PDF.</span></div>
+      <div class="card"><b data-i="pFree">مجاني</b><div class="big" data-price="free">€0</div><span class="muted" data-i="pFreeX">سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل – 5 قصص مع القراءة بالصوت وتحميل PDF.</span></div>
       <div class="card"><b data-i="pStart">المبتدئة</b><div class="big" data-price="starter">€4.99<small data-i="perMonth"> / شهريًا</small></div><span class="muted" data-i="pStartX">{n} قصص جديدة كل شهر، كل الميزات. إلغاء في أي وقت.</span><button class="buy" data-buy="starter" data-i="buy" hidden>اختر</button></div>
       <div class="card hot"><b data-i="pFam">العائلة</b><div class="big" data-price="family">€9.99<small data-i="perMonth"> / شهريًا</small></div><span class="muted" data-i="pFamX">{n} قصة جديدة كل شهر لكل أطفالك – والإخوة يمكن أن يكونوا أبطالًا معًا في نفس القصة. إلغاء في أي وقت.</span><button class="buy alt" data-buy="family" data-i="buy" hidden>اختر</button></div>
       <div class="card"><b data-i="pOne">قصة واحدة</b><div class="big" data-price="single">€0.99</div><span class="muted" data-i="pOneX">قصة واحدة، بدون اشتراك.</span><button class="buy" data-buy="single" data-i="buy" hidden>اختر</button></div>
@@ -179,6 +179,7 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
   <a class="btn alt backTop" href="#account" id="admBack">←</a>
   <h2>Admin</h2>
   <div class="feat" id="admStats"></div>
+  <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><table id="admUsers" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admLogT">Problems (48 h)</b><table id="admLogs" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px"><b>Links</b><div class="row"><a class="btn" href="https://mail.ovh.net/" target="_blank" rel="noopener">📧 E-Mails (info@)</a><a class="btn alt" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe</a><a class="btn alt" href="https://console.firebase.google.com/project/storyme-ai-2746a/authentication/users" target="_blank" rel="noopener">Firebase</a><a class="btn alt" href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai" target="_blank" rel="noopener">Cloudflare AI</a></div><p class="note" id="admPlans"></p></div>
@@ -233,6 +234,6 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=3f0f7f9c"></script>
+<script src="/assets/app.js?v=5aef9e51"></script>
 </body>
 </html>
