@@ -18,7 +18,8 @@ const EX=[
 {img:"sad colorful fish around a giant closed sea shell hiding shiny pearls",text:"The fish were sad. A big shell was hiding all the shiny pearls.",scene:"underwater",time:"day"},
 {img:"the giant shell opening and sharing shiny pearls with happy fish, the child smiling",text:"Yusuf asked kindly, and the shell shared its pearls with everyone.",scene:"underwater",time:"day",pose:"happy"},
 {img:"the child on the beach at sunset smiling, the turtle waving goodbye",text:"Back on the sand, Yusuf smiled. Sharing makes everyone shine. The end.",scene:"sea",time:"sunset"}]}];
-function avatar(k,fb){if(!k)return fb;const look=[k.age,k.gender,k.skin,k.hairC,k.hair,k.shirt,k.animal].join("|");
+function kidStat(k,fb){const g=k&&k.gender==="girl"?"girl":"boy",a=k&&ANI[k.animal]?k.animal:"none";return `<span class="ai wait">${fb}<img alt="" src="/img/kid-${g}-${a}.jpg" width="512" height="512" loading="lazy" decoding="async" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`}
+function avatar(k,fb){if(!k)return fb;if(PAY_ON&&!TK)return kidStat(k,fb);const look=[k.age,k.gender,k.skin,k.hairC,k.hair,k.shirt,k.animal].join("|");
   return aimg(`${S3D}. Portrait of ${heroDesc(k)}, smiling happily, upper body, soft pastel magical background${k.animal&&k.animal!=="none"?`, hugging ${ANI[k.animal]}`:""}`,hash(look)%99999,fb,512,512)}
 function sSeed(s){return hash((s.seed||s.id))%99999}
 function picPrompt(s,txt){return `${S3D}. Wide shot, full body. Scene: ${txt}. ${(s.kids2||[]).length?`Exactly ${1+s.kids2.length} children. `:""}The child is ${heroDesc(s.kid)}, a normal human child.${(s.kids2||[]).map((x,i)=>` The ${i?"third":"second"} child is ${heroDesc(x)}.`).join("")}${s.animal&&s.animal!=="none"?` Exactly one animal friend, separate from the child: ${ANI[s.animal]||s.animal}${s.companion_look?" ("+s.companion_look+")":""}.`:""}`}
