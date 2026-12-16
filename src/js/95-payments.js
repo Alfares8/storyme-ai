@@ -65,8 +65,24 @@ async function renderAdmin(){
   const planCell=u=>esc(t("plans")[u.plan]||u.plan||"free")+(u.gift&&u.giftUntil>Date.now()?` <small class="muted">🎁 ${G[4]} ${new Date(u.giftUntil).toLocaleDateString(L)}</small>`:"");
   window.SM_G=G;
   $("#admUsers").innerHTML=`<tr><th>${A[5]}</th><th>${A[6]}</th><th>${A[7]}</th><th>${A[8]}</th><th>${A[9]}</th><th></th></tr>`+us.map(u=>`<tr><td dir="ltr">${esc(u.email||u.uid)}</td><td>${planCell(u)}</td><td>${+u.credits||0}</td><td>${+u.stories||0}</td><td>${new Date(u.created||0).toLocaleDateString(L)}</td><td><button class="alt" data-grant="${esc(u.uid)}" data-n="1">+1</button> <button class="alt" data-grant="${esc(u.uid)}" data-n="5">+5</button> <button class="ghost" data-grant="${esc(u.uid)}" data-n="-1">−1</button> <select data-gift="${esc(u.uid)}" aria-label="${G[0]}" style="max-width:150px"><option value="">${G[0]}</option><option value="starter">${G[1]}</option><option value="family">${G[2]}</option>${u.gift?`<option value="free">${G[3]}</option>`:""}</select></td></tr>`).join("");
-  renderLogs();
+  renderLogs();renderSubs(us);
   const P=ME.plans||{};$("#admPlans").textContent="Plans: "+Object.entries(P).map(([k,p])=>`${k} ${(p.amount/100).toFixed(2)} € = ${p.credits} ${p.sub?"/ month":""}`).join(" · ");
+}
+// One box per plan (free, Starter 4.99, Family 9.99, single story 0.99) and the list of every payment.
+async function renderSubs(us){
+  const W=L==="ar"?["الاشتراكات حسب الباقة","سجل المدفوعات","مستخدم","مشتريات","لا يوجد بعد","المجانية","المبتدئة 4.99 €","العائلة 9.99 €","قصة واحدة 0.99 €","الوقت","الباقة","المبلغ","النوع","الإيميل","جديد","تجديد شهري","المجموع"]:L==="de"?["Abos nach Tarif","Zahlungen","Nutzer","Käufe","Noch keine","Kostenlos","Starter 4,99 €","Familie 9,99 €","Einzelne Geschichte 0,99 €","Zeit","Tarif","Betrag","Art","E-Mail","Neu","Monatl. Verlängerung","Summe"]:["Subscriptions by plan","Payments","users","purchases","None yet","Free","Starter €4.99","Family €9.99","Single story €0.99","Time","Plan","Amount","Kind","Email","New","Monthly renewal","Total"];
+  $("#admSubsT").textContent=W[0];$("#admPayT").textContent=W[1];
+  let pays=[];try{pays=(await FS.collection("logs").where("k","==","pay").limit(500).get()).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at)}catch(e){pays=[]}
+  const box=(title,color,count,unit,list,sum)=>`<div style="border:1px solid ${color};border-radius:14px;padding:12px"><b style="color:${color}">${title}</b><span style="display:block;font:900 28px Nunito,sans-serif">${count} <small style="font-size:13px">${unit}</small></span>${sum!=null?`<small class="muted">${W[16]}: ${(sum/100).toFixed(2)} €</small>`:""}<div style="max-height:150px;overflow:auto;font-size:12px;margin-top:6px" dir="ltr">${list.length?list.map(x=>esc(x)).join("<br>"):`<span class="muted">${W[4]}</span>`}</div></div>`;
+  const isGift=u=>u.gift&&u.giftUntil>Date.now()&&!u.sub;
+  const by=k=>us.filter(u=>k==="free"?((u.plan||"free")==="free"||isGift(u)):(u.plan===k&&!isGift(u)));
+  const paySum=k=>pays.filter(p=>p.plan===k).reduce((a,p)=>a+(+p.amount||0),0);
+  const singles=pays.filter(p=>p.plan==="single");
+  $("#admSubs").innerHTML=box(W[5],"#94a3b8",by("free").length,W[2],by("free").slice(0,50).map(u=>(u.email||u.uid)+(isGift(u)?" 🎁":"")),null)
+    +box(W[6],"#22c55e",by("starter").length,W[2],by("starter").map(u=>u.email||u.uid),paySum("starter"))
+    +box(W[7],"#a78bfa",by("family").length,W[2],by("family").map(u=>u.email||u.uid),paySum("family"))
+    +box(W[8],"#f59e0b",singles.length,W[3],singles.map(p=>(p.p||p.uid)+" · "+new Date(p.at).toLocaleDateString(L)),paySum("single"));
+  $("#admPays").innerHTML=pays.length?`<tr><th>${W[9]}</th><th>${W[10]}</th><th>${W[11]}</th><th>${W[12]}</th><th>${W[13]}</th></tr>`+pays.slice(0,200).map(p=>`<tr><td>${new Date(p.at).toLocaleString(L,{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc((t("plans")||{})[p.plan]||p.plan||"")}</td><td>${((+p.amount||0)/100).toFixed(2)} €</td><td>${p.kind==="renewal"?W[15]:W[14]}</td><td dir="ltr">${esc(p.p||p.uid||"")}</td></tr>`).join(""):`<tr><td class="muted">${W[4]}</td></tr>`;
 }
 // Problems reported by the website and the picture server in the last 48 hours.
 async function renderLogs(){
@@ -74,6 +90,7 @@ async function renderLogs(){
   $("#admLogT").textContent=H[0];
   let docs=[];try{docs=(await FS.collection("logs").where("at",">",Date.now()-2*864e5).orderBy("at","desc").limit(80).get()).docs}catch(e){$("#admLogs").innerHTML=`<tr><td>${esc(e.code||e.message)}</td></tr>`;return}
   const dev=ua=>/iPhone|iPad/.test(ua||"")?"iPhone":/Android/.test(ua||"")?"Android":/Windows/.test(ua||"")?"Windows":/Mac/.test(ua||"")?"Mac":ua?"?":"server";
+  docs=docs.filter(d=>d.data().k!=="pay");
   $("#admLogs").innerHTML=docs.length?`<tr><th>${H[2]}</th><th>${H[3]}</th><th>${H[4]}</th><th>${H[5]}</th></tr>`+docs.map(d=>{const o=d.data();return `<tr><td>${new Date(o.at).toLocaleString(L,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(o.k||"")}</td><td dir="ltr" style="word-break:break-word">${esc(o.m||"")} <small class="muted">${esc(o.p||"")}</small></td><td>${dev(o.ua)}${o.app?" 📲":""}</td></tr>`}).join(""):`<tr><td>${H[1]}</td></tr>`;
 }
 document.addEventListener("change",async e=>{const s=e.target.closest("[data-gift]");if(!s||!s.value)return;s.disabled=true;const r=await api("/admin/grant",{uid:s.dataset.gift,plan:s.value,months:1});toast(r.ok?"🎁 OK":r.error==="paying"?window.SM_G[5]:"Error");renderAdmin()});
