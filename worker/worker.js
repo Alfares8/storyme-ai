@@ -228,16 +228,24 @@ async function ctx_thanks(env, o, plan) {
     return;
   }
   const amount = ((o.amount_total || 0) / 100).toFixed(2) + " " + String(o.currency || "eur").toUpperCase();
-  const name = (o.metadata && o.metadata.plan) || "";
-  const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7">
-<h2>Vielen Dank für Ihren Kauf bei StoryMe AI!</h2>
-<p>Paket: <b>${name}</b><br>Betrag: <b>${amount}</b><br>Stripe-Belegnummer: ${o.id}</p>
-<p>Ihre Geschichten-Guthaben sind jetzt auf Ihrem Konto verfügbar.</p>
-<p style="color:#666;font-size:13px">Dies ist eine automatische Nachricht. Rechnung/Beleg finden Sie in Ihrer Stripe-Quittung.</p></div>`;
+  const key = (o.metadata && o.metadata.plan) || "";
+  const lang = ["ar", "en"].includes(o.metadata && o.metadata.lang) ? o.metadata.lang : "de";
+  const T = {
+    de: { s: "StoryMe AI – Vielen Dank für Ihren Kauf", h: "Vielen Dank für Ihren Kauf bei StoryMe AI!", p: "Paket", a: "Betrag", n: "Belegnummer", c: "Ihre Geschichten-Guthaben sind jetzt auf Ihrem Konto verfügbar.", f: "Dies ist eine automatische Nachricht. Ihre Quittung kommt separat von Stripe.", names: { single: "1 Geschichte", starter: "Starter (monatlich)", family: "Familie (monatlich)" } },
+    en: { s: "StoryMe AI – Thank you for your purchase", h: "Thank you for your purchase at StoryMe AI!", p: "Plan", a: "Amount", n: "Reference", c: "Your story credits are now available in your account.", f: "This is an automatic message. Your receipt comes separately from Stripe.", names: { single: "1 story", starter: "Starter (monthly)", family: "Family (monthly)" } },
+    ar: { s: "StoryMe AI – شكرًا لشرائك", h: "شكرًا لشرائك من StoryMe AI!", p: "الباقة", a: "المبلغ", n: "رقم العملية", c: "رصيد القصص صار متاحًا في حسابك الآن.", f: "هذه رسالة تلقائية. يصلك الإيصال من Stripe في رسالة منفصلة.", names: { single: "قصة واحدة", starter: "المبتدئة (شهريًا)", family: "العائلة (شهريًا)" } },
+  }[lang];
+  const name = T.names[key] || (plan && plan.name) || key;
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const html = `<div dir="${dir}" style="font-family:system-ui,sans-serif;line-height:1.7">
+<h2>${T.h}</h2>
+<p>${T.p}: <b>${name}</b><br>${T.a}: <b>${amount}</b><br>${T.n}: ${String(o.id).slice(-12)}</p>
+<p>${T.c}</p>
+<p style="color:#666;font-size:13px">${T.f}</p></div>`;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: "StoryMe AI – Vielen Dank für Ihren Kauf", html }),
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: T.s, html }),
   });
   // Log the result so failures are visible in Cloudflare logs (never log keys).
   console.log("thanks email result", r.status, (await r.text()).slice(0, 300));
@@ -455,7 +463,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           ...(customerId ? { customer: customerId } : { customer_email: u.email || undefined }),
           ...(plan.sub || customerId ? {} : { customer_creation: "always" }),
           "line_items[0]": line,
-          metadata: { uid: u.uid, plan: key },
+          metadata: { uid: u.uid, plan: key, lang: ["ar", "de", "en"].includes(lang) ? lang : "de" },
           ...(plan.sub ? { subscription_data: { metadata: { uid: u.uid, plan: key } } } : {}),
           locale: ["de", "en"].includes(lang) ? lang : "auto",
           success_url: SITE + "/#account?paid=1",
