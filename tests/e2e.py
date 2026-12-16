@@ -44,7 +44,7 @@ TEXT = {
 LETTERS = {"ar": list("أبتثجحخدذر"), "de": list("ABCDEFGHIJ"), "en": list("ABCDEFGHIJ")}
 
 def story_json(prompt):
-    m = re.search(r"Language of ALL story text: ([^.\n]+)", prompt); name = m[1] if m else ""
+    m = re.search(r"Language of ALL story text[^:]*: ([^.\n]+)", prompt); name = m[1] if m else ""
     lang = "ar" if "Arab" in name or "عرب" in name else "de" if "German" in name or "Deutsch" in name else "en"
     n = int((re.search(r"Exactly (\d+) pages", prompt) or [0, 5])[1])
     letters = "teaches letters" in prompt
