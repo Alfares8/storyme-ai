@@ -32,8 +32,8 @@ const welcome = (a) => {
   return g;
 };
 // Fair-use limits for new pictures (each one costs Workers AI time; already painted pictures are free).
-const PIC_DAY = 24;      // free accounts
-const PIC_DAY_PAID = 60; // accounts that have paid (subscription or single story): more stories per day      // new pictures per account per day (about 2 stories; saves free AI units)
+const PIC_DAY = 24;      // free accounts: new pictures per day (about 2 stories; saves free AI units)
+const PIC_DAY_PAID = 60; // accounts that have paid (subscription or single story): more stories per day
 const STORY_PICS = 12;   // new pictures per story ticket (cover + a few pages; saves free AI units)
 const STORY_HOURS = 48;  // a story ticket works this long
 const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0);
