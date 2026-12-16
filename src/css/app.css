@@ -173,3 +173,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 #dlgT{white-space:pre-line;line-height:1.7}
 
 @media (max-width:440px){#lang{min-width:108px;padding:6px 26px 6px 8px;font-size:13px}.logo{font-size:17px}header .wrap{gap:6px}}
+
+/* Footer legal links: big enough to tap on phones (44px) */
+a[data-i="lImp"],a[data-i="lAgb"],a[data-i="lPriv"],a[data-i="lPr"],a[data-i^="lP"]{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.logo{min-height:44px;display:inline-flex;align-items:center}
