@@ -170,9 +170,10 @@ async function useCredit(env, uid) {
 let LOG_MIN = 0, LOG_N = 0;
 // Every payment is kept (kind "pay") so the admin page can list each plan's purchases.
 async function payLog(env, p) {
-  if (!env.FB_SA) return;
+  if (!env.FB_SA) { console.error("payLog skipped: FB_SA missing"); return; }
   const rec = { k: "pay", m: `${p.plan} ${((+p.amount || 0) / 100).toFixed(2)} € ${p.kind}`, p: String(p.email || "").slice(0, 120), uid: p.uid, plan: p.plan, amount: +p.amount || 0, kind: p.kind, at: Date.now() };
-  await fs(env, "/logs", { method: "POST", body: JSON.stringify(fields(rec)) }).catch(() => {});
+  // Never fail the webhook for a log write, but make the failure visible in Cloudflare logs.
+  await fs(env, "/logs", { method: "POST", body: JSON.stringify(fields(rec)) }).catch((e) => console.error("payLog write failed", String(e && e.message).slice(0, 200)));
 }
 async function logErr(env, rec) {
   if (!env.FB_SA) return;
