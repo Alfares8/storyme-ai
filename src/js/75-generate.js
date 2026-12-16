@@ -44,8 +44,8 @@ JSON shape:
 }
 async function aiJSON(p){
   let r;
-  try{r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:"You are a children's book author. Reply with one JSON object only."},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})})}catch(e){throw {code:"busy"}}
-  if(r.status===429||r.status>=500)throw {code:"busy"};
+  try{r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:"You are a children's book author. Reply with one JSON object only.",user:p})})}catch(e){throw {code:"busy"}}
+  if(r.status===429||r.status===402||r.status>=500)throw {code:"busy"};
   // The free service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
   const body=await r.text();let j=null;try{j=JSON.parse(body)}catch(e){throw new Error("empty answer")}
   let c=j?.choices?.[0]?.message?.content||"";

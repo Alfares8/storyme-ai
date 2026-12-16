@@ -71,11 +71,12 @@ class Fakes:
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
         ctx.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK if "app-compat" in r.request.url else ""))
-        ctx.route("https://text.pollinations.ai/**", lambda r: r.fulfill(status=200, content_type="application/json",
-                  body=json.dumps({"choices": [{"message": {"content": json.dumps(story_json(r.request.post_data or ""))}}]})))
         ctx.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript",
                   body="window.turnstile={render(el,o){setTimeout(()=>o.callback('tok'),50)},reset(){}};"))
         ctx.route("https://storyme-img.storyme-ai.workers.dev/**", self.worker)
+        ctx.route("https://storyme-img.storyme-ai.workers.dev/text**", lambda r: r.fulfill(status=200, content_type="application/json",
+                  headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST, OPTIONS"},
+                  body=json.dumps({"choices": [{"message": {"content": json.dumps(story_json(r.request.post_data or ""))}}]})))
         ctx.route("https://checkout.stripe.test/**", lambda r: r.fulfill(status=200, body="STRIPE"))
         if LIBS:
             ctx.route("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/**", lambda r: r.fulfill(path=os.path.join(LIBS, "html2canvas/dist/html2canvas.min.js"), content_type="text/javascript"))

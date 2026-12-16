@@ -303,6 +303,27 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
     if (url.pathname === "/health") return new Response("ok", { headers: cors(req) });
     if (url.pathname === "/" && req.method === "GET") return picture(req, env, ctx, url);
+    // Story text (Workers AI). Needs the same signed-in ticket as the pictures.
+    if (url.pathname === "/text" && req.method === "POST") {
+      const o = req.headers.get("Origin") || "";
+      if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403, headers: cors(req) });
+      if (env.FB_SA) {
+        const tk = await readTicket(env, url.searchParams.get("t"));
+        if (!tk) return json(req, { error: "ticket" }, 402);
+      }
+      let body;
+      try { body = await req.json(); } catch (e) { return json(req, { error: "bad" }, 400); }
+      const sys = String(body.system || "").slice(0, 4000);
+      const user = String(body.user || "").slice(0, 12000);
+      try {
+        const out = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
+        const text = typeof out === "string" ? out : String((out && (out.response || "")) || "");
+        return json(req, { choices: [{ message: { content: text } }] });
+      } catch (e) {
+        ctx.waitUntil(logErr(env, { k: "ai", m: "text " + String(e && e.message) }));
+        return json(req, { error: "busy" }, 429);
+      }
+    }
     if (url.pathname === "/log" && req.method === "POST") {
       const o = req.headers.get("Origin") || "";
       if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403 });
