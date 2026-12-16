@@ -11,4 +11,4 @@ id = "fecbb9c4d4fb431d8367c7fb9210682e"
 
 [vars]
 MAIL_FROM = "hallo@alfares-apps.de"
-# TURNSTILE_SITEKEY: noch offen (muss aus dem Cloudflare-Dashboard übernommen werden)
+TURNSTILE_SITEKEY = "0x4AAAAAAAGvcss2FKFSHG5_u"
