@@ -218,8 +218,11 @@ def journey(browser, dev, opts, lang):
         page.click("#gRead"); page.wait_for_timeout(800); check(page.is_visible("#reader"), "reader did not open")
         page.click("#rNext"); page.wait_for_timeout(500); check("1" in page.inner_text("#rNum"), "next page did not work")
         txt = page.inner_text("#pages .pg:nth-child(2) .tx"); check("HERO" not in txt and "Mia" in txt, f"child name not filled in: {txt[:60]}")
-        page.click("#rListen"); page.wait_for_timeout(150)
-        check(page.evaluate("!!document.querySelector('#pages .tx .say')"), "read aloud: no sentence highlighted")
+        page.click("#rListen")
+        # wait for the highlight instead of a fixed 150 ms: slow CI machines (2 cores, iPhone engine) can be later than that
+        try: page.wait_for_selector("#pages .tx .say", timeout=5000); lit = True
+        except Exception: lit = False
+        check(lit, "read aloud: no sentence highlighted")
         page.wait_for_timeout(700); said = page.evaluate("__said"); check(len(said) >= 2, "read aloud did not speak")
         page.click("#rListen"); page.wait_for_timeout(200)
         check(page.evaluate("document.querySelectorAll('#pages .tx[data-plain]').length") == 0, "text not restored after stop")
