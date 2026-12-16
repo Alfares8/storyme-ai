@@ -269,7 +269,8 @@ async function handleWebhook(req, env) {
       await addCredits(env, uid, plan.credits, extra);
       console.log("webhook credits added", ev.id, o.metadata.plan, plan.credits, uid);
       await payLog(env, { uid, plan: o.metadata.plan, amount: o.amount_total || plan.amount, email: (o.customer_details && o.customer_details.email) || o.customer_email || "", kind: "new" });
-      ctx_thanks(env, o, plan).catch((e) => console.log("thanks email error", String(e)));
+      // Await it: a fire-and-forget fetch can be cut off when the Worker returns the response.
+      try { await ctx_thanks(env, o, plan); } catch (e) { console.error("thanks email error", String(e && e.message).slice(0, 200)); }
     }
   } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
     // Monthly renewal: new credits for the month.
