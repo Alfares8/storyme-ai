@@ -1,0 +1,14 @@
+name = "storyme-img"
+main = "worker/worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "IMGS"
+id = "fecbb9c4d4fb431d8367c7fb9210682e"
+
+[vars]
+MAIL_FROM = "hallo@alfares-apps.de"
+# TURNSTILE_SITEKEY: noch offen (muss aus dem Cloudflare-Dashboard übernommen werden)
