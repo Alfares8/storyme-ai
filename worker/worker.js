@@ -441,11 +441,11 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         const NAMES = { de: { starter: "StoryMe Starter", family: "StoryMe Familie", single: "StoryMe – 1 Geschichte" }, ar: { starter: "StoryMe – الباقة المبتدئة", family: "StoryMe – باقة العائلة", single: "StoryMe – قصة واحدة" } };
         const pname = (NAMES[lang] && NAMES[lang][key]) || plan.name;
         const line = { price_data: { currency: "eur", unit_amount: plan.amount, product_data: { name: pname }, ...(plan.sub ? { recurring: { interval: "month" } } : {}) }, quantity: 1 };
-        const s = await stripe(env, "checkout/sessions", {
+        const sessionFor = (customerId) => stripe(env, "checkout/sessions", {
           mode: plan.sub ? "subscription" : "payment",
           client_reference_id: u.uid,
-          ...(a.customer ? { customer: a.customer } : { customer_email: u.email || undefined }),
-          ...(plan.sub || a.customer ? {} : { customer_creation: "always" }),
+          ...(customerId ? { customer: customerId } : { customer_email: u.email || undefined }),
+          ...(plan.sub || customerId ? {} : { customer_creation: "always" }),
           "line_items[0]": line,
           metadata: { uid: u.uid, plan: key },
           ...(plan.sub ? { subscription_data: { metadata: { uid: u.uid, plan: key } } } : {}),
@@ -453,6 +453,15 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           success_url: SITE + "/#account?paid=1",
           cancel_url: SITE + "/#pricing",
         });
+        // A stored customer may belong to another Stripe account/mode (e.g. test vs live). Then Stripe answers "No such customer": start fresh instead of failing.
+        let s;
+        try {
+          s = await sessionFor(a.customer || null);
+        } catch (e) {
+          if (!a.customer || !/No such customer/i.test(String(e && e.message))) throw e;
+          console.error("stale customer, retrying without it", a.customer);
+          s = await sessionFor(null);
+        }
         return json(req, { url: s.url });
       }
       if (url.pathname === "/portal" && req.method === "POST") {
