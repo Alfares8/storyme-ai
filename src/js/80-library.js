@@ -11,7 +11,7 @@ function renderLib(){
 ["#q","#fl","#so"].forEach(s=>$(s).addEventListener("input",renderLib));
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-read],[data-fav],[data-cont],[data-dl],[data-del],[data-rd],[data-ek],[data-dk],[data-cat]");if(!b)return;
-  const d=b.dataset;const find=id=>cache.stories.find(x=>x.id===id)||EX.find(x=>x.id===id);
+  const d=b.dataset;const find=id=>cache.stories.find(x=>x.id===id)||exList().find(x=>x.id===id);
   if(d.cat){wiz.cat=d.cat;wiz.step=cache.kids.length?0:0;wiz.gen=null;return}
   if(d.read)openReader(find(d.read));
   if(d.fav){const s=find(d.fav);await put("stories",{...s,fav:!s.fav});renderLib()}
