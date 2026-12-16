@@ -374,7 +374,7 @@ export default {
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
       // Several current models in order: if one is retired or busy, the next one writes the story.
-      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
       let lastErr = "", quota = 0;
       // Streaming: the text arrives bit by bit, so phones (iPhone cuts silent connections) never drop the wait.
       if (body.stream) {

@@ -41,7 +41,7 @@ Write like a warm, playful storyteller reading aloud to a child: short sentences
 Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people.
 ${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
 
-For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE English sentence describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture.
+For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE short English sentence (at most 20 words) describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture.
 
 JSON shape:
 {"title":"","subtitle":"","description":"one sentence in ${lname}","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
@@ -58,6 +58,7 @@ async function aiJSON(p){
       const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
       for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
         while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith("data:"))continue;const d=ln.slice(5).trim();if(d==="[DONE]")continue;try{const o=JSON.parse(d);c+=typeof o.response==="string"?o.response:(o.choices?.[0]?.delta?.content||"")}catch(e){}}}
+        if(window.__genProg)window.__genProg(c);
     }else{
       const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
       c=j?.choices?.[0]?.message?.content||"";
@@ -90,6 +91,8 @@ async function generate(){
   if(PAY_ON&&!USER){toast(t("needLogin"));openAuth("up");return}
   if(PAY_ON&&ME&&!(ME.credits>0)){if(ME.bonusPending){toast(t("verifyBonus"));location.hash="#account";return}toast(t("noCredits"));location.hash="#pricing";return}
   wiz.running=true;let stage=0;setGen(genUI(0));
+  // Live progress while the story is written: "Writing your story · 3/8" (pages already written).
+  window.__genProg=c=>{const li=document.querySelector("#wiz .stages li");if(!li)return;const n=Math.min((c.match(/"text"\s*:/g)||[]).length,wiz.len);li.textContent=t("st")[0]+" · "+n+"/"+wiz.len};
   try{
     const bad=/\b(kill|blood|gun|weapon|knife|sex|naked|nude|drug|töten|blut|waffe|messer|nackt|drogen)\b|قتل|دماء|سلاح|سكين|عاري|جنس|مخدر/i;
     if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||"",...heroesExtra().map(x=>x.name+" "+(x.likes||""))].join(" ")))throw {code:"unsafe"};
