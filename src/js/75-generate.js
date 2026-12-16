@@ -43,15 +43,21 @@ JSON shape:
 {"title":"","subtitle":"","description":"one sentence","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
 }
 async function aiJSON(p){
-  let r;
-  try{r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:"You are a children's book author. Reply with one JSON object only.",user:p})})}catch(e){throw {code:"busy"}}
-  if(r.status===429||r.status===402||r.status>=500)throw {code:"busy"};
-  // The free service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
-  const body=await r.text();let j=null;try{j=JSON.parse(body)}catch(e){throw new Error("empty answer")}
-  let c=j?.choices?.[0]?.message?.content||"";
-  c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
-  const a=c.indexOf("{"),z=c.lastIndexOf("}");if(a<0||z<a)throw new Error("empty answer");
-  return JSON.parse(c.slice(a,z+1));
+  const sys="You are a children's book author. Reply with one JSON object only.";
+  const tryOnce=async(url,body)=>{
+    let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw {code:"busy"}}
+    if(r.status===429||r.status===402||r.status>=500)throw {code:"busy"};
+    // A service sometimes answers with an empty or cut-off body: treat it as "busy" so we try again.
+    const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
+    let c=j?.choices?.[0]?.message?.content||"";
+    c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
+    const a=c.indexOf("{"),z=c.lastIndexOf("}");if(a<0||z<a)throw new Error("empty answer");
+    return JSON.parse(c.slice(a,z+1));
+  };
+  // 1st choice: our own Workers AI. 2nd choice (if that fails): the old free service.
+  try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p})}
+  catch(e){if(e&&e.code==="unsafe")throw e}
+  return tryOnce("https://text.pollinations.ai/openai",{model:"openai",messages:[{role:"system",content:sys},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)});
 }
 function genUI(stage,err){
   const st=t("st");
