@@ -1,0 +1,22 @@
+name: Deploy Worker
+
+# Manual only: run from the Actions tab (Run workflow).
+# Needs the repository secret CLOUDFLARE_API_TOKEN (created by the owner).
+# wrangler deploy keeps the Worker secrets (FB_SA, RESEND_KEY, STRIPE_*) in place.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy storyme-img Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 8646a34d071032e5003eafcfc92a171e
+          command: deploy
