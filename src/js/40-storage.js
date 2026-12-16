@@ -12,6 +12,8 @@ const cache={kids:[],stories:[]};
 function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const one=!(s.kids2||[]).length;const fx=v=>typeof v==="string"&&n?(one&&s.lang==="en"?v.replace(/\bthe child\b/gi,n):v).replace(/[\u0647\u062D]ERO\b/g,n).replace(/هيرو/g,n).replace(/\bHERO\b/g,n):v;
   const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};
   if(o.pages)o.pages=o.pages.map(p=>p&&p.text?{...p,text:fx(p.text)}:p);
+  const Q={ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?"}[o.lang],kk=(cache.kids||[]).find(x=>x.id===o.kidId),lat=o.lang!=="ar"||!n?"":((kk&&kk.nameLat)||"").replace(/[^A-Za-z]/g,"");
+  if(o.pages&&(Q||lat))o.pages=o.pages.map(p=>p&&p.text?{...p,text:(Q?p.text.replace(/Can you guess what happen(?:ed|s) next\?/gi,Q):p.text).replace(lat.length>1?new RegExp("\\b"+lat+"\\b","g"):/$^/,n)}:p);
   const ar=/[\u0600-\u06FF]/;if(o.description&&(o.lang==="ar"?!ar.test(o.description):ar.test(o.description)))o.description="";return o}
 async function load(kind){
   const tidy=a=>kind==="stories"?a.map(tidyStory):a;
