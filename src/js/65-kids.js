@@ -1,7 +1,7 @@
 /* ============ Kids ============ */
 let editKid=null;
 function kidFromForm(){return{name:$("#kName").value.trim(),nameLat:$("#kNameLat").value.trim(),age:+$("#kAge").value,gender:$("#kGender").value,skin:$("#kSkin").value,hairC:$("#kHairC").value,hair:$("#kHair").value,shirt:$("#kShirt").value,animal:$("#kAnimal").value,lang:$("#kLang").value,likes:$("#kLikes").value.trim()}}
-function preview(){const k=kidFromForm(),fb=art({scene:"garden",time:"day",seed:"pv",kid:k,animal:$("#kAnimal").value,pose:"happy"});$("#kidPreview").innerHTML=fb;clearTimeout(preview.t);if(PAY_ON&&!TK){$("#kidPreview").innerHTML=kidStat({...k,animal:$("#kAnimal").value},fb)+`<button type="button" class="alt" id="kidPrevLogin">${esc(t("prevLogin"))}</button>`;$("#kidPrevLogin").onclick=()=>openAuth("in");return}preview.t=setTimeout(()=>{$("#kidPreview").innerHTML=avatar(k,fb)},1200)}
+function preview(){const nt=$("#kidPreview").nextElementSibling;if(nt)nt.hidden=PAY_ON&&!TK;const k=kidFromForm(),fb=art({scene:"garden",time:"day",seed:"pv",kid:k,animal:$("#kAnimal").value,pose:"happy"});$("#kidPreview").innerHTML=fb;clearTimeout(preview.t);if(PAY_ON&&!TK){$("#kidPreview").innerHTML=kidStat({...k,animal:$("#kAnimal").value},fb)+`<button type="button" class="alt" id="kidPrevLogin">${esc(t("prevLogin"))}</button>`;$("#kidPrevLogin").onclick=()=>openAuth("in");return}preview.t=setTimeout(()=>{$("#kidPreview").innerHTML=avatar(k,fb)},1200)}
 function renderKids(){
   preview();
   if(!editKid&&!renderKids.touched)$("#kLang").value=L;
