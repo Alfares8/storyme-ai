@@ -4,29 +4,32 @@
    what characters say, excited "!" lines, little pauses, the sentence being read lights up,
    a soft music box in the background and a gentle "ding" between pages. */
 const VT={
-  en:{voice:"Voice",music:"Music",auto:"Best voice",none:"No {l} voice on this device",help:"How to add a {l} voice",
+  en:{voice:"Voice",music:"Music",kid:"Child voice",auto:"Best voice",none:"No {l} voice on this device",help:"How to add a {l} voice",
     lang:{ar:"Arabic",de:"German",en:"English"},
     ios:"iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → {l} → download a voice. Then reopen the story.",
     android:"Android: Settings → System → Languages → Text-to-speech → Google → Install voice data → {l}. Then reopen the story.",
-    win:"Windows: Settings → Time & language → Speech → Add voices → {l}. Tip: the Microsoft Edge browser has very natural voices in all languages.",
+    win:"Windows: Settings → Time & language → Speech → Add voices → {l}. Tip: the Microsoft Edge browser has very natural voices, including the child voice “Ana”.",
     mac:"Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → {l}."},
-  de:{voice:"Stimme",music:"Musik",auto:"Beste Stimme",none:"Keine {l} Stimme auf diesem Gerät",help:"So fügst du eine {l} Stimme hinzu",
+  de:{voice:"Stimme",music:"Musik",kid:"Kinderstimme",auto:"Beste Stimme",none:"Keine {l} Stimme auf diesem Gerät",help:"So fügst du eine {l} Stimme hinzu",
     lang:{ar:"arabische",de:"deutsche",en:"englische"},
     ios:"iPhone/iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Sprache wählen → Stimme laden. Danach die Geschichte neu öffnen.",
     android:"Android: Einstellungen → System → Sprachen → Sprachausgabe → Google → Sprachdaten installieren. Danach die Geschichte neu öffnen.",
-    win:"Windows: Einstellungen → Zeit und Sprache → Spracherkennung → Stimmen hinzufügen. Tipp: Der Browser Microsoft Edge hat sehr natürliche Stimmen in allen Sprachen.",
+    win:"Windows: Einstellungen → Zeit und Sprache → Spracherkennung → Stimmen hinzufügen. Tipp: Der Browser Microsoft Edge hat sehr natürliche Stimmen, auch die Kinderstimme „Gisela“.",
     mac:"Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Stimmen verwalten."},
-  ar:{voice:"الصوت",music:"موسيقى",auto:"أفضل صوت",none:"لا يوجد صوت للغة {l} على هذا الجهاز",help:"كيف أضيف صوتًا للغة {l}",
+  ar:{voice:"الصوت",music:"موسيقى",kid:"صوت طفل",auto:"أفضل صوت",none:"لا يوجد صوت للغة {l} على هذا الجهاز",help:"كيف أضيف صوتًا للغة {l}",
     lang:{ar:"العربية",de:"الألمانية",en:"الإنجليزية"},
     ios:"آيفون/آيباد: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← اختر اللغة ← حمّل صوتًا. ثم افتح القصة من جديد.",
     android:"أندرويد: الإعدادات ← النظام ← اللغات ← تحويل النص إلى كلام ← Google ← تثبيت بيانات الصوت ← اختر اللغة. ثم افتح القصة من جديد.",
-    win:"ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. نصيحة: متصفح Microsoft Edge فيه أصوات طبيعية جدًا بكل اللغات.",
+    win:"ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. نصيحة: متصفح Microsoft Edge فيه أصوات طبيعية جدًا، منها صوت الطفلة «Ana» بالإنجليزية و«Gisela» بالألمانية.",
     mac:"ماك: إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← إدارة الأصوات."}};
 const vt=()=>VT[L]||VT.en;
 const SS=("speechSynthesis" in window)?window.speechSynthesis:null;
 try{SS&&SS.getVoices();SS&&SS.addEventListener&&SS.addEventListener("voiceschanged",()=>{if(RS&&!$("#reader").hidden)voiceUI()})}catch(e){}
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 
+// Real children's voices (Edge/Azure: Ana en-US, Maisie en-GB, Gisela de-DE) come first.
+const KIDV=/\b(ana|maisie|gisela)\b|\bkid|child|kinder/i;
+const isKid=v=>!!v&&KIDV.test(v.name+" "+(v.voiceURI||""));
 function voiceScore(v,lang){
   const l=(v.lang||"").toLowerCase().replace("_","-");if(!l.startsWith(lang))return -1;
   const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();let s=0;
@@ -35,6 +38,8 @@ function voiceScore(v,lang){
   if(/katja|amala|seraphina|zariyah|salma|laila|hoda|anna|marlene|vicki|petra|ava|jenny|aria|emma|samantha|karen|tessa|moira|majed|hamed/.test(n))s+=6;
   if(/compact|espeak|eloquence|grandpa|grandma|bad news|bells|bubbles|whisper|zarvox|trinoids|albert|jester|organ|cellos|wobble|boing|superstar|ralph|fred|junior/.test(n))s-=60;
   if(lang==="ar"&&/sa|eg/.test(l))s+=2;
+  if(isKid(v))s+=100;                                                   // child voice first
+  if(lang==="ar"&&/zariyah|salma|fatima|amany|laila|noura|hala|sana/.test(n))s+=12; // warm storyteller voices
   return s}
 function voicesFor(lang){return SS?SS.getVoices().map(v=>[voiceScore(v,lang),v]).filter(x=>x[0]>-1).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]}
 function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_voice_"+lang);return vs.find(v=>v.name===n)||vs[0]||null}
@@ -52,7 +57,11 @@ function voiceUI(){
   if(!hb){hb=document.createElement("button");hb.id="rVoiceHelp";hb.className="ghost";hb.type="button";sel.after(hb);hb.onclick=voiceHelp}
   hb.hidden=vs.length>0;hb.textContent="🗣 "+V.none.replace("{l}",ln);
   $("#rListen").disabled=vs.length<1&&SS.getVoices().length>0;
-  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>🗣 ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
+  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
+  let kb=$("#rKid");
+  if(!kb){kb=document.createElement("button");kb.id="rKid";kb.className="ghost";kb.type="button";mu.after(kb);
+    kb.onclick=()=>{const on=pref("sm_kid")==="0";pref("sm_kid",on?"1":"0");kb.classList.toggle("on",on);if(reading){stopReading();startReading()}}}
+  kb.textContent="🧒";kb.title=V.kid;kb.setAttribute("aria-label",V.kid);kb.classList.toggle("on",pref("sm_kid")!=="0");kb.hidden=vs.length<1;
   mu.textContent="🎵";mu.title=vt().music;mu.setAttribute("aria-label",vt().music);mu.classList.toggle("on",pref("sm_music")!=="0");
 }
 
@@ -96,8 +105,9 @@ function startReading(){
     if(!words||!/[\p{L}\p{N}]/u.test(words)){say(i,k+1,list);return}
     const u=new SpeechSynthesisUtterance(words);u.lang=voice?voice.lang:code;if(voice)u.voice=voice;
     const ex=/!\s*$/.test(words),qu=/[?؟]\s*$/.test(words);
-    u.rate=p.q?.82:ex?.8:.74;            // slow, calm narrator so children can follow; livelier characters
-    u.pitch=p.q?1.3:ex?1.18:qu?1.12:1.06; // characters and "!" sound brighter
+    const kid=pref("sm_kid")!=="0",real=isKid(voice),up=kid&&!real?.22:0,sp=kid?.04:0; // child mode: younger, livelier voice
+    u.rate=(p.q?.82:ex?.8:.74)+sp;        // slow, calm narrator so children can follow; livelier characters
+    u.pitch=Math.min(2,(p.q?1.3:ex?1.18:qu?1.12:1.06)+up); // characters and "!" sound brighter
     u.volume=1;
     u.onstart=()=>{if(!tx)return;tx.querySelectorAll(".say").forEach(e=>e.classList.remove("say"));const s=tx.querySelector(`[data-k="${k}"]`);s&&s.classList.add("say")};
     u.onend=()=>{if(!reading)return;RD.h=setTimeout(()=>say(i,k+1,list),p.q?650:ex?600:480)};
