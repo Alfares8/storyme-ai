@@ -67,7 +67,7 @@ nav a.on{background:var(--lav)}
 details{background:var(--card);border-radius:16px;padding:14px 18px;margin-bottom:10px}
 summary{font-weight:700;cursor:pointer;min-height:28px}
 footer{background:#343044;color:#efeaff}
-footer a{color:#efeaff}
+footer a{color:#efeaff;display:inline-flex;align-items:center;min-height:44px}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:760px){.two{grid-template-columns:1fr}}
