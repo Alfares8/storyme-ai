@@ -61,6 +61,7 @@ async function aiJSON(p){
         if(window.__genProg)window.__genProg(c);
     }else{
       const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){throw new Error("empty answer")}
+      if(j&&j.error)throw {code:j.error==="quota"?"quota":"busy"};
       c=j?.choices?.[0]?.message?.content||"";
     }
     c=c.replace(/^```(json)?/,"").replace(/```$/,"").trim();
