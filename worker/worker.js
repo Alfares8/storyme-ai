@@ -374,22 +374,36 @@ export default {
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
       // Several current models in order: if one is retired or busy, the next one writes the story.
-      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
       let lastErr = "", quota = 0;
-      // Streaming: the text arrives bit by bit, so phones (iPhone cuts silent connections) never drop the wait.
+      // Phones (iPhone) cut a silent connection, so the answer is sent as a stream: a space every few
+      // seconds while the AI writes, then the finished JSON. The server checks each model's answer and
+      // only sends a complete story; a broken answer goes to the next model.
       if (body.stream) {
-        for (const model of MODELS) {
-          try {
-            const st = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000, stream: true });
-            if (st && typeof st.getReader === "function") return new Response(st, { headers: { ...cors(req), "Content-Type": "text/event-stream", "Cache-Control": "no-store" } });
-            lastErr = model + ": no stream";
-          } catch (e) {
-            lastErr = model + ": " + String(e && e.message).slice(0, 200);
-            if (/4006|daily free allocation/i.test(lastErr)) { quota = 1; break; }
+        const { readable, writable } = new TransformStream();
+        const w = writable.getWriter(), te = new TextEncoder();
+        const ping = setInterval(() => w.write(te.encode(" ")).catch(() => {}), 4000);
+        ctx.waitUntil((async () => {
+          let out = null, last = "";
+          for (const model of MODELS) {
+            try {
+              const r = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
+              const x = r && r.response, t = typeof r === "string" ? r : typeof x === "string" ? x : x && typeof x === "object" ? JSON.stringify(x) : String((r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || "");
+              const c = t.replace(/^```(json)?/, "").replace(/```$/, "").trim(), i = c.indexOf("{"), j = c.lastIndexOf("}");
+              const o = i >= 0 && j > i ? JSON.parse(c.slice(i, j + 1)) : null;
+              if (o && (!Array.isArray(o.pages) || o.pages.length) ) { out = c.slice(i, j + 1); break; }
+              last = model + ": no story";
+            } catch (e) {
+              last = model + ": " + String(e && e.message).slice(0, 200);
+              if (/4006|daily free allocation/i.test(last)) { quota = 1; break; }
+            }
           }
-        }
-        ctx.waitUntil(logErr(env, { k: "ai", m: "stream " + lastErr }));
-        return json(req, { error: quota ? "quota" : "busy" }, 429);
+          clearInterval(ping);
+          if (!out) await logErr(env, { k: "ai", m: "text " + last });
+          await w.write(te.encode(JSON.stringify(out ? { choices: [{ message: { content: out } }] } : { error: quota ? "quota" : "busy" })));
+          await w.close();
+        })());
+        return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
       for (const model of MODELS) {
         try {
