@@ -15,7 +15,8 @@ function validate(js,n){
     const img=typeof p.image==="string"?heroImg(p.image).slice(0,400):"";
     return{text:heroName(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,24):""}});
   if(js.unsafe===true)throw {code:"unsafe"};
-  const fix=heroName;
+  // The model sometimes copies "the child" (meant only for picture sentences) into the title or text: use the name instead (single hero only).
+  const fix=v=>heroName(NAMES2.length?v:v.replace(/\bthe child\b/gi,"HERO"));
   return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?heroImg(js.cover_image).slice(0,400):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",pages};
 }
 function prompt(k,lg,an){
@@ -30,7 +31,7 @@ ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the categ
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
-Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Only "summary", "image", "cover_image" and "companion_look" are in English.
+Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
 Write like a warm, playful storyteller reading aloud to a child: short sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small repeated phrase the child can say along on several pages, gentle humour, and now and then a little question to the child ("Can you guess what happened next?"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).

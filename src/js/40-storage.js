@@ -9,7 +9,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem("sm_"+k)||"[]")}catc
 const cache={kids:[],stories:[]};
 // Older stories: replace a left-over hero placeholder (HERO / هERO / هيرو) with the child's name,
 // and hide a one-line description that is not in the story's language (shown only, not saved).
-function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const fx=v=>typeof v==="string"&&n?v.replace(/[\u0647\u062D]ERO\b/g,n).replace(/هيرو/g,n).replace(/\bHERO\b/g,n):v;
+function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const one=!(s.kids2||[]).length;const fx=v=>typeof v==="string"&&n?(one&&s.lang==="en"?v.replace(/\bthe child\b/gi,n):v).replace(/[\u0647\u062D]ERO\b/g,n).replace(/هيرو/g,n).replace(/\bHERO\b/g,n):v;
   const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};
   if(o.pages)o.pages=o.pages.map(p=>p&&p.text?{...p,text:fx(p.text)}:p);
   const ar=/[\u0600-\u06FF]/;if(o.description&&(o.lang==="ar"?!ar.test(o.description):ar.test(o.description)))o.description="";return o}
