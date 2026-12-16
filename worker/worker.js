@@ -328,7 +328,8 @@ async function picture(req, env, ctx, url) {
   if (env.FB_SA) {
     const tk = await readTicket(env, url.searchParams.get("t"));
     if (!tk) return new Response("ticket", { status: 402, headers: c });
-    if (env.IMGS && tk.u) {
+    // The owner (admin) can paint the ready-made site pictures without the daily limit.
+    if (env.IMGS && tk.u && !ADMIN_UIDS.includes(tk.u)) {
       if (tk.at && Date.now() - tk.at > STORY_HOURS * 36e5) return new Response("ticket", { status: 402, headers: c });
       const day = new Date().toISOString().slice(0, 10);
       const dKey = `n:${tk.u}:${day}`, sKey = tk.at ? `s:${tk.u}:${tk.at}` : null;
