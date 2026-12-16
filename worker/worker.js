@@ -25,6 +25,12 @@ const ADMIN_UIDS = ["JLb5RCSuOHWQJWSH2XiHetXhxwk2"];
 // Welcome offer: free stories for new accounts, valid for the first 30 days.
 const FREE_CREDITS = 5;
 const FREE_DAYS = 30;
+// Welcome offer: the Starter plan (4.99 €, 5 stories) free for one full month. Never touches a paying subscription.
+const welcome = (a) => {
+  const until = Date.now() + FREE_DAYS * 864e5, g = { bonus: FREE_CREDITS, bonusUntil: until, bonusPending: false };
+  if (!(a && a.sub)) Object.assign(g, { plan: "starter", gift: true, giftUntil: until });
+  return g;
+};
 // Fair-use limits for new pictures (each one costs Workers AI time; already painted pictures are free).
 const PIC_DAY = 60;      // new pictures per account per day (about 4 stories)
 const STORY_PICS = 30;   // new pictures per story ticket (cover + pages + a few redraws)
@@ -119,14 +125,14 @@ async function account(env, u) {
       Object.assign(a, g);
     }
     if (a.bonusPending && u.verified && !env.TURNSTILE_SECRET) {
-      const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
+      const g = welcome(a);
       await update(env, u.uid, g);
       Object.assign(a, g);
     }
     return a;
   }
   const now = u.verified && !env.TURNSTILE_SECRET;
-  const fresh = { credits: 0, bonus: now ? FREE_CREDITS : 0, bonusUntil: now ? Date.now() + FREE_DAYS * 864e5 : 0, bonusPending: !now, plan: "free", email: u.email, created: Date.now(), stories: 0 };
+  const fresh = { credits: 0, bonus: 0, bonusUntil: 0, bonusPending: true, plan: "free", email: u.email, created: Date.now(), stories: 0, ...(now ? welcome(null) : {}) };
   await fs(env, `/users/${u.uid}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields(fresh)) }).catch(() => {});
   return unval((await fs(env, `/users/${u.uid}`)).fields);
 }
@@ -162,6 +168,12 @@ async function useCredit(env, uid) {
 
 // ---------- error log (Firestore "logs", read on the admin page) ----------
 let LOG_MIN = 0, LOG_N = 0;
+// Every payment is kept (kind "pay") so the admin page can list each plan's purchases.
+async function payLog(env, p) {
+  if (!env.FB_SA) return;
+  const rec = { k: "pay", m: `${p.plan} ${((+p.amount || 0) / 100).toFixed(2)} € ${p.kind}`, p: String(p.email || "").slice(0, 120), uid: p.uid, plan: p.plan, amount: +p.amount || 0, kind: p.kind, at: Date.now() };
+  await fs(env, "/logs", { method: "POST", body: JSON.stringify(fields(rec)) }).catch(() => {});
+}
 async function logErr(env, rec) {
   if (!env.FB_SA) return;
   const m = Math.floor(Date.now() / 6e4);
@@ -249,6 +261,7 @@ async function handleWebhook(req, env) {
       const extra = { customer: o.customer || "" };
       if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "", gift: false, giftUntil: 0 });
       await addCredits(env, uid, plan.credits, extra);
+      await payLog(env, { uid, plan: o.metadata.plan, amount: o.amount_total || plan.amount, email: (o.customer_details && o.customer_details.email) || o.customer_email || "", kind: "new" });
       ctx_thanks(env, o, plan).catch((e) => console.log("thanks email error", String(e)));
     }
   } else if (ev.type === "invoice.paid" && o.billing_reason === "subscription_cycle") {
@@ -256,7 +269,10 @@ async function handleWebhook(req, env) {
     const subId = o.subscription || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription);
     const sub = await stripe(env, "subscriptions/" + subId);
     const uid = sub.metadata && sub.metadata.uid, plan = PLANS[sub.metadata && sub.metadata.plan];
-    if (uid && plan) await addCredits(env, uid, plan.credits, { plan: sub.metadata.plan });
+    if (uid && plan) {
+      await addCredits(env, uid, plan.credits, { plan: sub.metadata.plan });
+      await payLog(env, { uid, plan: sub.metadata.plan, amount: o.amount_paid || plan.amount, email: o.customer_email || "", kind: "renewal" });
+    }
   } else if (ev.type === "customer.subscription.deleted") {
     const uid = o.metadata && o.metadata.uid;
     if (uid) await update(env, uid, { plan: "free", sub: "" });
@@ -340,14 +356,26 @@ export default {
       try { body = await req.json(); } catch (e) { return json(req, { error: "bad" }, 400); }
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
-      try {
-        const out = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
-        const text = typeof out === "string" ? out : String((out && (out.response || "")) || "");
-        return json(req, { choices: [{ message: { content: text } }] });
-      } catch (e) {
-        ctx.waitUntil(logErr(env, { k: "ai", m: "text " + String(e && e.message) }));
-        return json(req, { error: "busy" }, 429);
+      // Several current models in order: if one is retired or busy, the next one writes the story.
+      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      let lastErr = "", quota = 0;
+      for (const model of MODELS) {
+        try {
+          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
+          const r = out && out.response;
+          const text = typeof out === "string" ? out
+            : typeof r === "string" ? r
+            : r && typeof r === "object" ? JSON.stringify(r)
+            : String((out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || "");
+          if (text.trim().length > 20) return json(req, { choices: [{ message: { content: text } }] });
+          lastErr = model + ": empty";
+        } catch (e) {
+          lastErr = model + ": " + String(e && e.message).slice(0, 200);
+          if (/4006|daily free allocation/i.test(lastErr)) { quota = 1; break; } // free daily AI units used up: same for every model
+        }
       }
+      ctx.waitUntil(logErr(env, { k: "ai", m: "text " + lastErr }));
+      return json(req, { error: quota ? "quota" : "busy" }, 429);
     }
     if (url.pathname === "/log" && req.method === "POST") {
       const o = req.headers.get("Origin") || "";
@@ -389,7 +417,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
             if (!ourFault) return json(req, { error: "human", codes }, 403);
           }
         }
-        const g = { bonus: FREE_CREDITS, bonusUntil: Date.now() + FREE_DAYS * 864e5, bonusPending: false };
+        const g = welcome(a);
         await update(env, u.uid, g);
         return json(req, { ok: true, credits: avail({ ...a, ...g }) });
       }
