@@ -252,15 +252,21 @@ async function handleWebhook(req, env) {
   if (seen) return new Response("ok");
   // Each event is applied once: claim it first (fails if it already exists).
   try { await fs(env, `/events/${ev.id}?currentDocument.exists=false`, { method: "PATCH", body: JSON.stringify(fields({ type: ev.type, at: Date.now() })) }); }
-  catch (e) { return new Response("ok"); }
+  catch (e) {
+    // Only "already exists" means the event was applied before. Any other failure must make Stripe retry.
+    if (!/firestore (409|412)/.test(String(e && e.message))) { console.error("webhook claim failed", ev.id, String(e && e.message).slice(0, 200)); throw e; }
+    return new Response("ok");
+  }
   try {
   // Paid now (card, wallets) or later (SEPA and other delayed methods).
   if ((ev.type === "checkout.session.completed" && o.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded") {
     const uid = o.client_reference_id, plan = PLANS[o.metadata && o.metadata.plan];
+    if (!uid || !plan) console.error("webhook paid but missing uid/plan", ev.id, String(uid || ""), String(o.metadata && o.metadata.plan));
     if (uid && plan) {
       const extra = { customer: o.customer || "" };
       if (plan.sub) Object.assign(extra, { plan: o.metadata.plan, sub: o.subscription || "", gift: false, giftUntil: 0 });
       await addCredits(env, uid, plan.credits, extra);
+      console.log("webhook credits added", ev.id, o.metadata.plan, plan.credits, uid);
       await payLog(env, { uid, plan: o.metadata.plan, amount: o.amount_total || plan.amount, email: (o.customer_details && o.customer_details.email) || o.customer_email || "", kind: "new" });
       ctx_thanks(env, o, plan).catch((e) => console.log("thanks email error", String(e)));
     }
