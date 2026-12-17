@@ -17,7 +17,7 @@ function renderFest(){const k=season(),f=$("#fest");if(!k){f.hidden=true;return}
 function render(){renderFest();
   const v=(location.hash||"#home").slice(1).split("?")[0];renderPay();
   if(v==="home"||!VIEWS.includes(v)){if(!$("#heroArt img"))$("#heroArt").innerHTML=stat("hero",art({scene:"forest",time:"sunset",seed:"hero",kid:{skin:"s3",hairC:"black",hair:"curly",shirt:"yellow"},animal:"dragon",pose:"happy",kidX:150,aniX:262,aniS:1.25,style:"cartoon"}));const SP=["a girl with a pink hijab drawing in a flower garden with a white bunny","a boy riding a small blue dragon over a fairytale castle","a little girl with blond ponytail asleep in a cozy bed, a parent reading a picture book, an owl at the moonlit window"];
-document.querySelectorAll(".stepArt").forEach((e,i)=>e.innerHTML=stat(`step${i}`,art({scene:e.dataset.s,time:i===2?"night":"day",seed:e.dataset.s,kid:[{skin:"s2",hairC:"brown",hair:"scarf",shirt:"coral"},{skin:"s4",hairC:"black",hair:"short",shirt:"mint"},{skin:"s1",hairC:"blond",hair:"pony",shirt:"purple"}][i],animal:["rabbit","dragon","owl"][i],pose:i===1?"happy":""})))}
+document.querySelectorAll(".stepArt").forEach((e,i)=>e.innerHTML=stat(`step${i}`,art({scene:e.dataset.s,time:i===2?"night":"day",seed:e.dataset.s,kid:[{skin:"s2",hairC:"brown",hair:"braids",shirt:"coral"},{skin:"s4",hairC:"black",hair:"short",shirt:"mint"},{skin:"s1",hairC:"blond",hair:"pony",shirt:"purple"}][i],animal:["rabbit","dragon","owl"][i],pose:i===1?"happy":""})))}
   if(v==="explore")renderExplore();
   if(v==="kids")renderKids();
   if(v==="create")renderWiz();

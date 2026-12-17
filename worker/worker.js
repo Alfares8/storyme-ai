@@ -1,3 +1,26 @@
+import decodeJpeg, { init as initJpegDec } from "@jsquash/jpeg/decode";
+import encodeWebp, { init as initWebpEnc } from "@jsquash/webp/encode";
+import resize, { initResize } from "@jsquash/resize";
+import JPEG_DEC from "../node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm";
+import WEBP_ENC from "../node_modules/@jsquash/webp/codec/enc/webp_enc.wasm";
+import RESIZE_WASM from "../node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm";
+
+// Pictures are made at 1024 px (about 550 KB). Phones load them much faster as 640 px WebP (about 60 KB).
+let squashReady;
+const isWebp = (b) => b.byteLength > 12 && new Uint8Array(b, 8, 4).every((v, i) => v === [87, 69, 66, 80][i]);
+async function smallPic(buf) {
+  squashReady = squashReady || Promise.all([initJpegDec(JPEG_DEC), initWebpEnc(WEBP_ENC), initResize(RESIZE_WASM)]);
+  await squashReady;
+  const img = await decodeJpeg(buf);
+  const r = img.width > 640 ? await resize(img, { width: 640, height: Math.round(640 * img.height / img.width) }) : img;
+  return await encodeWebp(r, { quality: 72 });
+}
+async function tryShrink(buf) {
+  try { if (isWebp(buf) || buf.byteLength < 150000) return buf; const out = await smallPic(buf); return out.byteLength < buf.byteLength ? out : buf; }
+  catch (e) { console.error("shrink", e && e.message); return buf; }
+}
+const picType = (b) => (isWebp(b) ? "image/webp" : "image/jpeg");
+
 // StoryMe AI worker (Cloudflare).
 //  GET  /?p=<prompt>&s=<seed>[&t=<ticket>]  -> JPEG picture (Workers AI, cached)
 //  GET  /me             (Bearer Firebase ID token) -> { credits, plan, admin }
@@ -311,16 +334,18 @@ async function picture(req, env, ctx, url) {
   const seed = Math.abs(parseInt(url.searchParams.get("s") || "1", 10) || 1) % 2147483647;
   if (prompt.length < 5) return new Response("missing prompt", { status: 400, headers: c });
 
-  const cacheKey = new Request(`https://cache.storyme/${seed}/${encodeURIComponent(prompt)}`);
+  const cacheKey = new Request(`https://cache.storyme/v2/${seed}/${encodeURIComponent(prompt)}`);
   const hit = await caches.default.match(cacheKey);
   if (hit) return hit;
   const imgHeaders = { ...c, "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable" };
   // Permanent store (Workers KV): every picture is painted only once, ever.
   const kvKey = env.IMGS ? hex(await crypto.subtle.digest("SHA-256", enc.encode(seed + "|" + prompt))) : null;
   if (kvKey) {
-    const stored = await env.IMGS.get(kvKey, "arrayBuffer");
+    let stored = await env.IMGS.get(kvKey, "arrayBuffer");
     if (stored) {
-      const res = new Response(stored, { headers: imgHeaders });
+      // Older big pictures are made small once and stored again.
+      if (!isWebp(stored)) { const small = await tryShrink(stored); if (small !== stored) { stored = small; const keep = small.slice(0); ctx.waitUntil(env.IMGS.put(kvKey, keep).catch(() => {})); } }
+      const res = new Response(stored, { headers: { ...imgHeaders, "Content-Type": picType(stored) } });
       ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
       return res;
     }
@@ -344,10 +369,11 @@ async function picture(req, env, ctx, url) {
   try {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
     const b64 = typeof out === "string" ? out : out.image;
-    const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    const raw = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)).buffer;
+    const bytes = await tryShrink(raw);
     // Keep a separate copy for the permanent store: a Response may take over its buffer.
-    const keep = kvKey ? bytes.slice().buffer : null;
-    const res = new Response(bytes, { headers: imgHeaders });
+    const keep = kvKey ? bytes.slice(0) : null;
+    const res = new Response(bytes, { headers: { ...imgHeaders, "Content-Type": picType(bytes) } });
     ctx.waitUntil(caches.default.put(cacheKey, res.clone()));
     if (kvKey) ctx.waitUntil(env.IMGS.put(kvKey, keep).catch((e) => console.error("kv put", e && e.message)));
     return res;

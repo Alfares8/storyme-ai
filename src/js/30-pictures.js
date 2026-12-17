@@ -4,11 +4,10 @@ const STYLEP={anime:S3D,water:S3D,cartoon:S3D};
 const IMG_API="https://storyme-img.storyme-ai.workers.dev";let FAST=true;
 /* Payments: PAY_ON is true once the worker has its secrets. ME = {credits,plan,admin,ticket,pay}. TK = picture ticket. */
 let PAY_ON=(()=>{try{return localStorage.getItem("sm_pay")==="1"}catch(e){return false}})(),ME=null,TK=null;
-const SKIN={s1:"fair",s2:"light",s3:"light brown",s4:"tan brown",s5:"dark brown"},HAIR={short:"short",curly:"short curly",long:"long",pony:"long ponytail",scarf:""},ANI={dragon:"a small friendly baby blue dragon with little wings",cat:"a cute fluffy orange cat",dog:"a cute brown puppy",rabbit:"a cute white bunny",owl:"a cute brown owl",fox:"a cute orange fox",bear:"a cute brown bear cub",turtle:"a cute green sea turtle",camel:"a cute baby camel",none:""};
+const SKIN={s1:"fair",s2:"light",s3:"light brown",s4:"tan brown",s5:"dark brown"},HAIR={short:"short",curly:"short curly",long:"long",pony:"long ponytail",braids:"long hair in two braided pigtails",spiky:"short spiky"},ANI={dragon:"a small friendly baby blue dragon with little wings",cat:"a cute fluffy orange cat",dog:"a cute brown puppy",rabbit:"a cute white bunny",owl:"a cute brown owl",fox:"a cute orange fox",bear:"a cute brown bear cub",turtle:"a cute green sea turtle",camel:"a cute baby camel",none:""};
 function heroDesc(k){if(!k)return"a cheerful child";const girl=k.gender==="girl",sh=OPT.shirt[k.shirt]?OPT.shirt[k.shirt][0].toLowerCase():"purple",hc=OPT.hairC[k.hairC]?OPT.hairC[k.hairC][0].toLowerCase():"brown";
   const base=`a ${k.age||6}-year-old ${girl?"girl":"boy"} with ${SKIN[k.skin]||"light"} skin`;
-  if(k.hair==="scarf")return `${base}, wearing a ${sh} hijab headscarf, a long ${sh} dress and white sneakers`;
-  const hair=`${HAIR[k.hair]||"short"} ${hc} hair`;
+  const hair=`${HAIR[k.hair==="scarf"?"long":k.hair]||"short"} ${hc} hair`;
   return girl?`${base}, ${hair} with a small pink butterfly clip, wearing a ${sh} t-shirt, denim overalls and white sneakers`:`${base}, ${hair}, wearing a ${sh} t-shirt, blue denim shorts, brown boots and a small brown backpack`}
 const aiURL=(p,seed,tk)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`+(tk?`&t=${tk}`:"");
 function aimg(prompt,seed,fallback,w,h,tk){tk=tk||TK;if(PAY_ON&&!tk)return fallback;const p=prompt+", safe for children, no text, no letters";return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(p,seed,tk))}"></span>`}
@@ -23,7 +22,7 @@ function pump(){
   document.querySelectorAll("img[data-src]:not([data-q])").forEach(i=>{i.dataset.q=1;Q.push(i)});
   for(let k=Q.length-1;k>=0;k--)if(!Q[k].isConnected)Q.splice(k,1);
   if(outUntil()>Date.now()){Q.forEach(i=>i.parentNode&&i.parentNode.classList.remove("wait"));note();clearTimeout(pump.w);pump.w=setTimeout(pump,outUntil()-Date.now()+500);return}
-  if(active>=3||!Q.length){note();return}
+  if(active>=5||!Q.length){note();return}
   const i=Q.shift();active++;i.dataset.st=1;note();
   const done=ok=>{active--;i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");else{delete i.dataset.st;delete i.dataset.q;i.removeAttribute("src")}pump()};
   i.onload=()=>done(1);

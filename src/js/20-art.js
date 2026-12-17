@@ -29,20 +29,21 @@ function bg(scene,time,R){
   return s;
 }
 function child(c,x,y,sc,pose){
+  if(c.hair==="scarf")c={...c,hair:"long"};
   const skin=(OPT.skin[c.skin]||OPT.skin.s2)[3],hair=(OPT.hairC[c.hairC]||OPT.hairC.brown)[3],sh=(OPT.shirt[c.shirt]||OPT.shirt.purple)[3];
   const up=pose==="happy";
   let s=`<g transform="translate(${x} ${y}) scale(${sc})" class="chr"><ellipse cx="0" cy="2" rx="26" ry="6" fill="#000" opacity=".15"/>`;
   s+=`<rect x="-11" y="-36" width="9" height="36" rx="4" fill="#4a3f6b"/><rect x="2" y="-36" width="9" height="36" rx="4" fill="#4a3f6b"/><ellipse cx="-7" cy="-1" rx="8" ry="4" fill="#343044"/><ellipse cx="7" cy="-1" rx="8" ry="4" fill="#343044"/>`;
-  if(c.hair==="long"||c.hair==="scarf")s+=`<path d="M-16-36Q0-30 16-36L18-74H-18Z" fill="${sh}"/>`;
+  if(c.hair==="long"||c.hair==="braids")s+=`<path d="M-16-36Q0-30 16-36L18-74H-18Z" fill="${sh}"/>`;
   s+=`<path d="M-18-34Q-20-70 0-72Q20-70 18-34Z" fill="${sh}"/><path d="M-6-70Q0-64 6-70" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>`;
   s+=up?`<path d="M-16-64Q-30-80-30-98" stroke="${skin}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M16-64Q30-80 30-98" stroke="${skin}" stroke-width="8" fill="none" stroke-linecap="round"/>`:`<path d="M-16-66Q-26-54-24-40" stroke="${sh}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="-24" cy="-38" r="5" fill="${skin}"/><path d="M16-66Q26-54 24-40" stroke="${sh}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="24" cy="-38" r="5" fill="${skin}"/>`;
   s+=`<rect x="-5" y="-80" width="10" height="10" fill="${skin}"/>`;
   if(c.hair==="long")s+=`<path d="M-21-96Q-26-60-16-62H16Q26-60 21-96Z" fill="${hair}"/>`;
-  if(c.hair==="scarf")s+=`<path d="M-25-98Q-26-66-8-64H8Q26-66 25-98Q24-124 0-124Q-24-124-25-98Z" fill="${sh}"/><path d="M-25-98Q-26-66-8-64" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>`;
   s+=`<circle cx="0" cy="-98" r="20" fill="${skin}"/>`;
-  if(c.hair==="scarf")s+=`<path d="M-21-102Q-18-122 0-122Q18-122 21-102Q10-112 0-112Q-10-112-21-102Z" fill="${sh}"/>`;
-  else if(c.hair==="curly")s+=`<g fill="${hair}">${[-18,-10,-2,6,14].map((a,i)=>`<circle cx="${a+2}" cy="${-114+(i%2)*3}" r="8"/>`).join("")}<circle cx="-19" cy="-102" r="7"/><circle cx="19" cy="-102" r="7"/></g>`;
+  if(c.hair==="curly")s+=`<g fill="${hair}">${[-18,-10,-2,6,14].map((a,i)=>`<circle cx="${a+2}" cy="${-114+(i%2)*3}" r="8"/>`).join("")}<circle cx="-19" cy="-102" r="7"/><circle cx="19" cy="-102" r="7"/></g>`;
   else s+=`<path d="M-21-98Q-22-122 0-122Q22-122 21-98Q14-110 0-108Q-10-108-21-98Z" fill="${hair}"/>`;
+  if(c.hair==="braids")s+=`<path d="M-19-104Q-32-90-26-66" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="6 2"/><path d="M19-104Q32-90 26-66" stroke="${hair}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="6 2"/><circle cx="-26" cy="-66" r="3.5" fill="#FF9EAD"/><circle cx="26" cy="-66" r="3.5" fill="#FF9EAD"/>`;
+  if(c.hair==="spiky")s+=`<path d="M-16-116L-12-128L-6-118L0-131L6-118L12-128L16-116Z" fill="${hair}"/>`;
   if(c.hair==="pony")s+=`<path d="M18-110Q38-104 30-80Q26-92 16-100Z" fill="${hair}"/><circle cx="19" cy="-108" r="3.5" fill="#FF9EAD"/>`;
   s+=`<circle cx="-7" cy="-98" r="2.6" fill="#343044"/><circle cx="7" cy="-98" r="2.6" fill="#343044"/><circle cx="-6" cy="-99" r=".9" fill="#fff"/><circle cx="8" cy="-99" r=".9" fill="#fff"/><path d="M-6-89Q0-${up?83:85} 6-89" stroke="#343044" stroke-width="2" fill="${up?"#fff":"none"}" stroke-linecap="round"/><circle cx="-12" cy="-91" r="3.5" fill="#FF9EAD" opacity=".6"/><circle cx="12" cy="-91" r="3.5" fill="#FF9EAD" opacity=".6"/></g>`;
   return s;
