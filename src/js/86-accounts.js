@@ -54,7 +54,8 @@ $("#accDel").onclick=async()=>{
 function renderAccount(){if(!USER){if(AUTH_READY)location.hash="#home";return}$("#accEmail").textContent=USER.email||"";$("#accVerify").hidden=!!USER.emailVerified||!USER.providerData.some(p=>p.providerId==="password");$("#accPw").hidden=!USER.providerData.some(p=>p.providerId==="password");
   $("#accPlan").hidden=!(PAY_ON&&ME);if(ME){$("#accPlanN").textContent=t("plans")[ME.plan]||ME.plan;$("#accCred").textContent=(ME.bonusPending?t("verifyBonus")+" · ":"")+ME.credits+(ME.bonus>0?` (${ME.bonus} ${t("bonusL")} ${new Date(ME.bonusUntil).toLocaleDateString(L)})`:"");$("#accPortal").hidden=!(ME.pay&&ME.plan!=="free"&&ME.stripe);if(ME.gift&&ME.giftUntil)$("#accPlanN").textContent+=` 🎁 (${new Date(ME.giftUntil).toLocaleDateString(L)})`;$("#accAdmin").hidden=!ME.admin}}
 // Offer banner for new visitors: shown until someone is signed in (and only once payments are on).
-function visOfferUI(){const v=$("#visOffer");if(!v)return;v.hidden=!PAY_ON||!!USER;const b=$("#visOfferBtn");if(b&&!b.onclick)b.onclick=()=>openAuth("up")}
+function promoUI(){const b=$("#promoBar");if(!b)return;b.hidden=!PAY_ON||Date.now()>Date.parse("2027-01-17T23:59:00+01:00");const c=$("#promoCode");if(c&&!c.onclick)c.onclick=async()=>{try{await navigator.clipboard.writeText("STORY20")}catch(e){}toast(t("promoCopied"))}}
+function visOfferUI(){promoUI();const v=$("#visOffer");if(!v)return;v.hidden=!PAY_ON||!!USER;const b=$("#visOfferBtn");if(b&&!b.onclick)b.onclick=()=>openAuth("up")}
 function accBtnUI(){visOfferUI();const b=$("#accBtn");if(!FB_CONFIG){b.hidden=true;return}b.hidden=false;b.textContent=USER?t("acctT"):t("signIn")}
 async function mergeGuestData(){
   // move stories made as a guest into the new account, then clear this browser
