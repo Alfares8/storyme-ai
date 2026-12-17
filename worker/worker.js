@@ -468,6 +468,13 @@ export default {
 catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e instanceof SyntaxError ? "json" : "fields") })); return json(req, { error: "config" }, 503); }
     try {
       if (url.pathname === "/webhook" && req.method === "POST") return await handleWebhook(req, env);
+      // Shared story: anyone with the private link can read it (no login).
+      if (url.pathname === "/share" && req.method === "GET") {
+        const id = url.searchParams.get("id") || "";
+        if (!/^[a-z0-9]{8,24}$/.test(id) || !env.IMGS) return json(req, { error: "id" }, 400);
+        const s = await env.IMGS.get("sh:" + id);
+        return s ? new Response(s, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex" } }) : json(req, { error: "gone" }, 404);
+      }
       const u = await auth(req).catch(() => null);
       if (!u) return json(req, { error: "auth" }, 401);
       const admin = !!u.verified && ADMIN_UIDS.includes(u.uid);
@@ -529,6 +536,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           metadata: { uid: u.uid, plan: key, lang: ["ar", "de", "en"].includes(lang) ? lang : "de" },
           ...(plan.sub ? { subscription_data: { metadata: { uid: u.uid, plan: key } } } : {}),
           locale: ["de", "en"].includes(lang) ? lang : "auto",
+          allow_promotion_codes: "true",   // discount codes made in the Stripe dashboard (Products > Coupons)
           success_url: SITE + "/#account?paid=1",
           cancel_url: SITE + "/#pricing",
         });
@@ -542,6 +550,22 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           s = await sessionFor(null);
         }
         return json(req, { url: s.url });
+      }
+      if (url.pathname === "/share" && req.method === "POST") {
+        if (!env.IMGS) return json(req, { error: "off" }, 503);
+        const { story: s } = await req.json().catch(() => ({}));
+        if (!s || !Array.isArray(s.pages) || !s.pages.length) return json(req, { error: "story" }, 400);
+        // Only what the reader needs; no account data.
+        const pick = (o, k) => Object.fromEntries(k.filter((x) => o && o[x] != null).map((x) => [x, o[x]]));
+        const copy = { ...pick(s, ["id", "title", "subtitle", "lang", "cat", "style", "animal", "seed", "tk", "moral", "cover_img", "created"]),
+          kid: pick(s.kid, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"]),
+          kids2: (s.kids2 || []).slice(0, 3).map((k) => pick(k, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"])),
+          pages: s.pages.slice(0, 16).map((p) => pick(p, ["text", "img", "scene", "time", "mood", "pose", "animal", "focus", "focusWord"])) };
+        const body = JSON.stringify(copy);
+        if (body.length > 150000) return json(req, { error: "big" }, 413);
+        const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+        await env.IMGS.put("sh:" + id, body, { metadata: { u: u.uid } });
+        return json(req, { id });
       }
       if (url.pathname === "/portal" && req.method === "POST") {
         const a = await account(env, u);

@@ -29,5 +29,13 @@ $("#rSmall").onclick=()=>{fs=Math.max(15,fs-2);$("#pages").style.setProperty("--
 $("#rNight").onclick=()=>{const r=$("#reader");r.classList.toggle("night");$("#rNight").classList.toggle("on",r.classList.contains("night"))};
 $("#rMore").onclick=()=>{const r=$("#reader");r.classList.toggle("more");$("#rMore").setAttribute("aria-expanded",r.classList.contains("more"))};
 $("#rPdf").onclick=()=>{if(RS)download(RS)};
-$("#rMark").onclick=async()=>{if(!RS)return;RS.mark=cur();if(!RS.example)await put("stories",{...RS});toast(t("marked"))};
+$("#rMark").onclick=async()=>{if(!RS)return;RS.mark=cur();if(!RS.example&&!RS.shared)await put("stories",{...RS});toast(t("marked"))};
+// Share: a private link (not listed anywhere, not indexed) to a read-only copy of this story.
+$("#rShare").onclick=async()=>{if(!RS)return;
+  const give=async url=>{try{if(navigator.share){await navigator.share({title:RS.title,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(url);toast(t("linkCopied"))}catch(e){prompt(t("share"),url)}};
+  if(RS.example||RS.shared)return give(location.href);
+  if(!USER){openAuth("in");return}
+  try{const r=await api("/share",{story:RS});if(!r.id)throw 0;await give(`${location.origin}/${L}/#s=${r.id}`)}catch(e){toast(t("shareFail"))}};
+async function openShared(id){try{const r=await fetch(IMG_API+"/share?id="+encodeURIComponent(id));if(!r.ok)throw 0;const s=await r.json();openReader({...s,shared:true});toast(t("sharedRO"))}catch(e){toast(t("shareFail"))}}
 
