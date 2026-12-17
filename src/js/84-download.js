@@ -46,7 +46,10 @@ async function download(s){
     await pdfLibs();
   }catch(e){report("pdf","libs");toast(P.fail);return}
   const W=1123,H=794;   // A4 landscape at 96 dpi
-  const stage=document.createElement("div");stage.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;z-index:-1`;document.body.append(stage);
+  // Pages are drawn inside a small empty frame: html2canvas then copies only that page, not the whole site (much faster).
+  const fr=document.createElement("iframe");fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;fr.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;border:0;z-index:-1`;document.body.append(fr);
+  const fd=fr.contentDocument;fd.open();fd.write(`<!DOCTYPE html><html><head><meta charset="utf-8">${[...document.querySelectorAll('link[rel="stylesheet"],style')].map(x=>x.outerHTML).join("")}</head><body style="margin:0;background:#FFF7E9"><div id="st"></div></body></html>`);fd.close();
+  const stage=fd.getElementById("st");
   const sheet=(pic,body)=>`<div dir="${dir}" style="width:${W}px;height:${H}px;box-sizing:border-box;padding:42px;background:#FFF7E9;color:#2b2640;font-family:${font};display:flex;gap:36px;align-items:center;flex-direction:${rtl?"row-reverse":"row"}"><div style="flex:0 0 560px;height:560px;position:relative">${pic}</div><div style="flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center">${body}</div></div>`;
   const pics=await Promise.all([pdfPic(cover(s,1)),...s.pages.map((p,i)=>pdfPic(pageArt0(s,p,i)))]);
   const pages=[];
@@ -58,15 +61,17 @@ async function download(s){
   pages.push(sheet(pics.at(-1),`<h1 style="font:900 52px/1.3 ${font};margin:0;text-align:center">${esc(tl.theEnd)}</h1>${s.moral?`<p style="font-size:24px;text-align:center;margin:0">${esc(s.moral)}</p>`:""}`));
   try{
     await document.fonts.ready;
+    await new Promise(r=>{const l=[...fd.querySelectorAll('link[rel="stylesheet"]')];let n=l.length;if(!n)return r();const d=()=>{if(--n<=0)r()};l.forEach(x=>x.sheet?d():(x.onload=d,x.onerror=d));setTimeout(r,3000)});
+    if(fd.fonts){fd.fonts.load(`900 40px ${font}`).catch(()=>{});await fd.fonts.ready}
     const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4",compress:true});
     const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
     for(let k=0;k<pages.length;k++){
-      stage.innerHTML=pages[k];await new Promise(r=>requestAnimationFrame(()=>r()));
+      stage.innerHTML=pages[k];await Promise.all([...stage.querySelectorAll("img")].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
       const c=await html2canvas(stage.firstElementChild,{scale:1.25,backgroundColor:"#FFF7E9",useCORS:true,logging:false});
       if(k)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.82),"JPEG",0,0,pw,ph,undefined,"FAST");
       toast(`${P.wait} ${P.page} ${k+1}/${pages.length}`)}
     const name=(s.title.replace(/[^\p{L}\p{N} _-]/gu,"").trim().replace(/\s+/g,"-")||"story")+".pdf";
     pdfSheet(pdf.output("blob"),name,P);
   }catch(e){report("pdf",e&&e.message);toast(P.fail)}
-  finally{stage.remove()}
+  finally{fr.remove()}
 }
