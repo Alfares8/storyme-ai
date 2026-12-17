@@ -67,6 +67,34 @@ const PLANS = {
   single: { name: "StoryMe – 1 story", amount: 99, credits: 1, sub: false },
 };
 
+// Settings the owner can change on the admin page (stored in KV). Defaults = the plans above.
+let CFG = null, CFG_AT = 0;
+async function cfg(env) {
+  if (CFG && Date.now() - CFG_AT < 30000) return CFG;
+  let c = {};
+  try { c = (env.IMGS && JSON.parse((await env.IMGS.get("cfg:site")) || "{}")) || {}; } catch (e) { c = {}; }
+  CFG = c; CFG_AT = Date.now(); return c;
+}
+async function plans(env) {
+  const c = await cfg(env), out = {};
+  for (const [k, p] of Object.entries(PLANS)) {
+    const o = (c.plans && c.plans[k]) || {};
+    out[k] = { ...p, amount: Number.isInteger(o.amount) ? o.amount : p.amount, credits: Number.isInteger(o.credits) ? o.credits : p.credits };
+  }
+  return out;
+}
+// Monthly numbers for the admin page (stories, pictures, languages, categories, styles).
+async function bump(env, add) {
+  if (!env.IMGS) return;
+  const key = "stats:" + new Date().toISOString().slice(0, 7);
+  let s = {};
+  try { s = JSON.parse((await env.IMGS.get(key)) || "{}"); } catch (e) { s = {}; }
+  if (add.story) { s.stories = (s.stories || 0) + 1; s.pages = (s.pages || 0) + (+add.pages || 0);
+    for (const f of ["lang", "cat", "style"]) if (add[f]) { s[f] = s[f] || {}; const v = String(add[f]).slice(0, 20); s[f][v] = (s[f][v] || 0) + 1; } }
+  if (add.img) s.images = (s.images || 0) + 1;
+  await env.IMGS.put(key, JSON.stringify(s));
+}
+
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64uStr = (s) => b64u(enc.encode(s));
@@ -293,7 +321,7 @@ async function handleWebhook(req, env) {
   try {
   // Paid now (card, wallets) or later (SEPA and other delayed methods).
   if ((ev.type === "checkout.session.completed" && o.payment_status === "paid") || ev.type === "checkout.session.async_payment_succeeded") {
-    const uid = o.client_reference_id, plan = PLANS[o.metadata && o.metadata.plan];
+    const uid = o.client_reference_id, plan = (await plans(env))[o.metadata && o.metadata.plan];
     if (!uid || !plan) console.error("webhook paid but missing uid/plan", ev.id, String(uid || ""), String(o.metadata && o.metadata.plan));
     if (uid && plan) {
       const extra = { customer: o.customer || "" };
@@ -308,7 +336,7 @@ async function handleWebhook(req, env) {
     // Monthly renewal: new credits for the month.
     const subId = o.subscription || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription);
     const sub = await stripe(env, "subscriptions/" + subId);
-    const uid = sub.metadata && sub.metadata.uid, plan = PLANS[sub.metadata && sub.metadata.plan];
+    const uid = sub.metadata && sub.metadata.uid, plan = (await plans(env))[sub.metadata && sub.metadata.plan];
     if (uid && plan) {
       await addCredits(env, uid, plan.credits, { plan: sub.metadata.plan });
       await payLog(env, { uid, plan: sub.metadata.plan, amount: o.amount_paid || plan.amount, email: o.customer_email || "", kind: "renewal" });
@@ -368,6 +396,7 @@ async function picture(req, env, ctx, url) {
   }
   try {
     const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    ctx.waitUntil(bump(env, { img: 1 }).catch(() => {}));
     const b64 = typeof out === "string" ? out : out.image;
     const raw = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)).buffer;
     const bytes = await tryShrink(raw);
@@ -468,6 +497,11 @@ export default {
 catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e instanceof SyntaxError ? "json" : "fields") })); return json(req, { error: "config" }, 503); }
     try {
       if (url.pathname === "/webhook" && req.method === "POST") return await handleWebhook(req, env);
+      // Public settings: plan prices and extra story instructions (changed on the admin page).
+      if (url.pathname === "/config" && req.method === "GET") {
+        const c = await cfg(env), p = await plans(env);
+        return json(req, { plans: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { amount: v.amount, credits: v.credits, sub: v.sub }])), prompt: String(c.prompt || "") });
+      }
       // Shared story: anyone with the private link can read it (no login).
       if (url.pathname === "/share" && req.method === "GET") {
         const id = url.searchParams.get("id") || "";
@@ -482,7 +516,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
       if (url.pathname === "/me") {
         const a = await account(env, u);
         // Everyone gets a ticket for avatars; story pictures use the story ticket.
-        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, stripe: !!(a.customer && a.sub), gift: !!(a.gift && (a.giftUntil || 0) > Date.now()), giftUntil: a.giftUntil || 0, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
+        return json(req, { credits: avail(a), bonus: (a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0, bonusUntil: a.bonusUntil || 0, freeOffer: FREE_CREDITS, bonusPending: !!a.bonusPending, stripe: !!(a.customer && a.sub), gift: !!(a.gift && (a.giftUntil || 0) > Date.now()), giftUntil: a.giftUntil || 0, human: !!(env.TURNSTILE_SECRET && a.bonusPending && u.verified), siteKey: env.TURNSTILE_SITEKEY || "", plan: a.plan || "free", admin, pay: !!env.STRIPE_SECRET, ticket: await makeTicket(env, { u: u.uid }), plans: Object.fromEntries(Object.entries(await plans(env)).map(([k, p]) => [k, { amount: p.amount, credits: p.credits, sub: p.sub }])) });
       }
       if (url.pathname === "/claim" && req.method === "POST") {
         const a = await account(env, u);
@@ -511,12 +545,14 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         const left = await useCredit(env, u.uid);
         if (left < 0) return json(req, { error: "credits", credits: 0 }, 402);
         const paid = !!(a && (a.customer || (a.plan && a.plan !== "free")));
+        const info = await req.json().catch(() => ({}));
+        ctx.waitUntil(bump(env, { story: 1, lang: info.lang, cat: info.cat, style: info.style, pages: info.pages }).catch(() => {}));
         return json(req, { credits: left, ticket: await makeTicket(env, { u: u.uid, at: Date.now(), ...(paid ? { p: 1 } : {}) }) });
       }
       if (url.pathname === "/checkout" && req.method === "POST") {
         if (!env.STRIPE_SECRET) return json(req, { error: "pay off" }, 503);
         const { plan: key, lang } = await req.json();
-        const plan = PLANS[key];
+        const plan = (await plans(env))[key];
         if (!plan) return json(req, { error: "plan" }, 400);
         const a = await account(env, u);
         // Already subscribed: never start a second subscription (double payment). Open the customer portal instead.
@@ -582,6 +618,34 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         if (!r.ok) throw new Error("delete login " + r.status);
         return json(req, { ok: true });
       }
+      if (url.pathname === "/admin/config" && req.method === "POST") {
+        if (!admin) return json(req, { error: "forbidden" }, 403);
+        const b = await req.json().catch(() => ({}));
+        const c = await cfg(env), next = { ...c, plans: { ...(c.plans || {}) } };
+        for (const k of Object.keys(PLANS)) {
+          const o = b.plans && b.plans[k];
+          if (!o) continue;
+          const amount = Math.round(+o.amount), credits = Math.round(+o.credits);
+          if (!(amount >= 50 && amount <= 10000) || !(credits >= 1 && credits <= 100)) return json(req, { error: "range", plan: k }, 400);
+          next.plans[k] = { amount, credits };
+        }
+        if (typeof b.prompt === "string") next.prompt = b.prompt.slice(0, 600);
+        await env.IMGS.put("cfg:site", JSON.stringify(next));
+        CFG = next; CFG_AT = Date.now();
+        await logErr(env, { k: "admin", m: "settings changed", u: u.uid }).catch(() => {});
+        return json(req, { ok: true });
+      }
+      if (url.pathname === "/admin/stats" && req.method === "GET") {
+        if (!admin) return json(req, { error: "forbidden" }, 403);
+        const out = [];
+        for (let i = 0; i < 6; i++) {
+          const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - i);
+          const m = d.toISOString().slice(0, 7);
+          let s = null; try { s = JSON.parse((await env.IMGS.get("stats:" + m)) || "null"); } catch (e) { s = null; }
+          if (s) out.push({ month: m, ...s });
+        }
+        return json(req, { months: out });
+      }
       if (url.pathname === "/admin/grant" && req.method === "POST") {
         if (!admin) return json(req, { error: "forbidden" }, 403);
         const { uid, credits, plan, months } = await req.json();
@@ -594,7 +658,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           if (a.sub && a.plan !== "free") return json(req, { error: "paying" }, 409); // a real Stripe subscription: leave it alone
           if (plan === "free") { await update(env, uid, { plan: "free", gift: false, giftUntil: 0 }); return json(req, { ok: true }); }
           const m = Math.min(12, Math.max(1, parseInt(months, 10) || 1));
-          await addCredits(env, uid, PLANS[plan].credits * m, { plan, gift: true, giftUntil: Date.now() + m * 30 * 864e5 });
+          await addCredits(env, uid, (await plans(env))[plan].credits * m, { plan, gift: true, giftUntil: Date.now() + m * 30 * 864e5 });
           return json(req, { ok: true });
         }
         const n = parseInt(credits, 10);

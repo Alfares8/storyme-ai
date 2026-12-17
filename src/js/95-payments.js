@@ -1,4 +1,7 @@
 /* ============ Payments, credits, admin ============ */
+let SM_CFG={};
+// Plan prices and extra story instructions set on the admin page (visitors see them too).
+fetch(IMG_API+"/config").then(r=>r.ok?r.json():{}).then(c=>{SM_CFG=c||{};if(typeof renderPay==="function")renderPay()}).catch(()=>{});
 async function api(path,body){
   const h={"Content-Type":"application/json"};if(USER)h.Authorization="Bearer "+await USER.getIdToken();
   const r=await fetch(IMG_API+path,{method:body?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined});
@@ -40,7 +43,7 @@ function money(c){try{return new Intl.NumberFormat(L==="ar"?"ar-u-nu-latn":L,{st
 function renderPay(){
   visOfferUI();const on=PAY_ON;$("#offerBadge").hidden=!on||!!(ME&&ME.plan&&ME.plan!=="free");$("#betaN").hidden=on;$("#payConsentL").hidden=!(on&&ME&&ME.pay);
   document.querySelectorAll(".buy").forEach(b=>b.hidden=!on);
-  const P=ME?.plans||{starter:{credits:5,amount:499},family:{credits:12,amount:999},single:{credits:1,amount:99}};
+  const P=ME?.plans||SM_CFG.plans||{starter:{credits:5,amount:499},family:{credits:12,amount:999},single:{credits:1,amount:99}};
   document.querySelectorAll("[data-price]").forEach(e=>{const k=e.dataset.price;const a=k==="free"?0:(P[k]&&P[k].amount);if(a!=null)e.firstChild.nodeValue=money(a)});
   $("[data-i=pStartX]").textContent=t("pStartX").replace("{n}",P.starter.credits);
   $("[data-i=pFamX]").textContent=t("pFamX").replace("{n}",P.family.credits);
@@ -65,7 +68,7 @@ async function renderAdmin(){
   const planCell=u=>esc(t("plans")[u.plan]||u.plan||"free")+(u.gift&&u.giftUntil>Date.now()?` <small class="muted">🎁 ${G[4]} ${new Date(u.giftUntil).toLocaleDateString(L)}</small>`:"");
   window.SM_G=G;
   $("#admUsers").innerHTML=`<tr><th>${A[5]}</th><th>${A[6]}</th><th>${A[7]}</th><th>${A[8]}</th><th>${A[9]}</th><th></th></tr>`+us.map(u=>`<tr><td dir="ltr">${esc(u.email||u.uid)}</td><td>${planCell(u)}</td><td>${+u.credits||0}</td><td>${+u.stories||0}</td><td>${new Date(u.created||0).toLocaleDateString(L)}</td><td><button class="alt" data-grant="${esc(u.uid)}" data-n="1">+1</button> <button class="alt" data-grant="${esc(u.uid)}" data-n="5">+5</button> <button class="ghost" data-grant="${esc(u.uid)}" data-n="-1">−1</button> <select data-gift="${esc(u.uid)}" aria-label="${G[0]}" style="max-width:150px"><option value="">${G[0]}</option><option value="starter">${G[1]}</option><option value="family">${G[2]}</option>${u.gift?`<option value="free">${G[3]}</option>`:""}</select></td></tr>`).join("");
-  renderLogs();renderSubs(us);
+  renderLogs();renderSubs(us);renderSettings();renderStats();
   const P=ME.plans||{};$("#admPlans").textContent="Plans: "+Object.entries(P).map(([k,p])=>`${k} ${(p.amount/100).toFixed(2)} € = ${p.credits} ${p.sub?"/ month":""}`).join(" · ");
 }
 // One box per plan (free, Starter 4.99, Family 9.99, single story 0.99) and the list of every payment.
@@ -98,3 +101,16 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-gran
 
 window.SMDBG=()=>({ME,PAY_ON,hasTK:!!TK});window.SMDBG.pageArt=pageArt;window.SMDBG.download=download;
 accBtnUI();initFirebase();refreshMe();
+
+/* Admin: settings (plan prices, extra story instructions) and monthly statistics */
+const AD={ar:{set:"⚙️ الإعدادات",price:"السعر (€)",credits:"قصص",prompt:"تعليمات إضافية لكتابة القصص (اختياري)",promptPh:"مثال: اجعل القصص مضحكة أكثر، واذكر الأصدقاء دائمًا",save:"حفظ",saved:"تم الحفظ ✓",stats:"📊 الإحصائيات",month:"الشهر",stories:"قصص",images:"صور",cost:"تكلفة الذكاء الاصطناعي (تقديرية)",langs:"اللغات",cats:"الأنواع",styles:"أنماط الرسم",none:"لا توجد أرقام بعد – تبدأ مع القصص الجديدة",note:"التكلفة تقديرية: حوالي 0.006 € للنص و0.0006 € لكل صورة جديدة."},
+ de:{set:"⚙️ Einstellungen",price:"Preis (€)",credits:"Geschichten",prompt:"Zusätzliche Anweisungen für die Geschichten (optional)",promptPh:"z. B. Geschichten noch lustiger, Freunde immer erwähnen",save:"Speichern",saved:"Gespeichert ✓",stats:"📊 Statistik",month:"Monat",stories:"Geschichten",images:"Bilder",cost:"KI-Kosten (geschätzt)",langs:"Sprachen",cats:"Kategorien",styles:"Malstile",none:"Noch keine Zahlen – sie beginnen mit neuen Geschichten",note:"Kosten geschätzt: ca. 0,006 € pro Text und 0,0006 € pro neues Bild."},
+ en:{set:"⚙️ Settings",price:"Price (€)",credits:"stories",prompt:"Extra instructions for writing stories (optional)",promptPh:"e.g. make stories funnier, always mention friends",save:"Save",saved:"Saved ✓",stats:"📊 Statistics",month:"Month",stories:"Stories",images:"Pictures",cost:"AI cost (estimate)",langs:"Languages",cats:"Categories",styles:"Drawing styles",none:"No numbers yet – they start with new stories",note:"Cost is an estimate: about €0.006 per text and €0.0006 per new picture."}};
+function renderSettings(){const a=AD[L]||AD.en,P=ME?.plans||SM_CFG.plans||{};const el=$("#admSettings");if(!el)return;
+  el.innerHTML=`<b>${a.set}</b><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px">${["starter","family","single"].map(k=>`<label class="card" style="display:grid;gap:6px;padding:12px"><b>${esc((t("plans")||{})[k]||k)}</b><span>${a.price}<input type="number" step="0.01" min="0.5" max="100" data-cp="${k}" value="${((P[k]?.amount||0)/100).toFixed(2)}" dir="ltr"></span><span>${a.credits}<input type="number" min="1" max="100" data-cc="${k}" value="${P[k]?.credits||1}" dir="ltr"></span></label>`).join("")}</div><label for="cfgPrompt">${a.prompt}</label><textarea id="cfgPrompt" maxlength="600" rows="3" placeholder="${esc(a.promptPh)}">${esc(SM_CFG.prompt||"")}</textarea><div class="row"><button id="cfgSave">${a.save}</button></div>`;
+  $("#cfgSave").onclick=async()=>{const plans={};document.querySelectorAll("[data-cp]").forEach(i=>{const k=i.dataset.cp;plans[k]={amount:Math.round(parseFloat(i.value)*100),credits:+document.querySelector(`[data-cc="${k}"]`).value}});
+    const r=await api("/admin/config",{plans,prompt:$("#cfgPrompt").value});if(r.ok){toast(a.saved);SM_CFG={...SM_CFG,prompt:$("#cfgPrompt").value};refreshMe()}else toast(t("e_gen")+(r.plan?" ("+r.plan+")":""))}}
+async function renderStats(){const a=AD[L]||AD.en,el=$("#admStats2");if(!el)return;el.innerHTML=`<b>${a.stats}</b> …`;
+  const r=await api("/admin/stats");const ms=r.months||[];if(!ms.length){el.innerHTML=`<b>${a.stats}</b><p class="note">${a.none}</p>`;return}
+  const top=o=>Object.entries(o||{}).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,v])=>`${esc(k)} ${v}`).join(" · ")||"–";
+  el.innerHTML=`<b>${a.stats}</b><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px"><tr><th>${a.month}</th><th>${a.stories}</th><th>${a.images}</th><th>${a.cost}</th><th>${a.langs}</th><th>${a.cats}</th><th>${a.styles}</th></tr>${ms.map(m=>`<tr><td dir="ltr">${m.month}</td><td>${m.stories||0}</td><td>${m.images||0}</td><td>${money(Math.round((m.stories||0)*0.6+(m.images||0)*0.06))}</td><td>${top(m.lang)}</td><td>${top(m.cat)}</td><td>${top(m.style)}</td></tr>`).join("")}</table></div><p class="note">${a.note}</p>`}
