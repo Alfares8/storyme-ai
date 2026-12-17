@@ -63,7 +63,7 @@
   <div class="band hero"><div class="wrap">
     <div>
       <h1 data-i="heroH">اجعل طفلك بطل قصته الخاصة.</h1>
-      <p data-i="heroP">اصنع كتب قصص سحرية مخصصة يكون طفلك بطلها، يكتبها الذكاء الاصطناعي ومليئة بالرسومات.</p>
+      <p data-i="heroP">كتب قصص مصوّرة يكون طفلك بطلها، باسمه وشكله وهواياته. الذكاء الاصطناعي يكتب القصة ويرسم صورها.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">أنشئ أول قصة</a><a class="btn alt" href="#explore" data-i="cta2">اكتشف القصص</a></div>
       <p class="mlinks"><a href="about.html" data-i="aboutL">من نحن</a> · <a href="contact.html" data-i="contactL">تواصل معنا</a></p>
       <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل</p>
@@ -78,13 +78,13 @@
 <script>(function(){const SEASONS=[["newyear","12-10","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];
 function season(){const d=new Date(),y=d.getFullYear(),pad=n=>String(n).padStart(2,"0"),md=pad(d.getMonth()+1)+"-"+pad(d.getDate()),ymd=y+"-"+md;
   for(const [k,a,b] of SEASONS){if(a.length===5){if(md>=a||md<=b)return k}else if(ymd>=a&&ymd<=b)return k}return null}
-var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير، سنة 2027 سعيدة!", "لومي يحتفل معكم! اصنع قصة رأس سنة سحرية يكون طفلك بطلها.", "اصنع قصة رأس السنة", "ليلة رأس سنة سحرية مع ألعاب نارية وقرية مغطاة بالثلج وأمنية للعام الجديد"], "ramadan": ["رمضان كريم!", "لومي يضيء الفانوس. اصنع قصة رمضانية لطيفة عن المشاركة واللطف.", "اصنع قصة رمضانية", "أمسية رمضانية دافئة مع الفوانيس وإفطار مع الجيران ومساعدة الآخرين"], "eid": ["عيد مبارك!", "لومي يحمل الهدايا والبالونات. اصنع قصة عيد مفرحة لطفلك.", "اصنع قصة العيد", "صباح عيد مفرح مع الملابس الجديدة وزيارة العائلة والهدايا وتوزيع الحلويات"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
+var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير، سنة 2027 سعيدة!", "لومي يحتفل معكم! اصنع قصة رأس سنة يكون طفلك بطلها.", "اصنع قصة رأس السنة", "ليلة رأس سنة سحرية مع ألعاب نارية وقرية مغطاة بالثلج وأمنية للعام الجديد"], "ramadan": ["رمضان كريم!", "لومي يضيء الفانوس. اصنع قصة رمضانية لطيفة عن المشاركة واللطف.", "اصنع قصة رمضانية", "أمسية رمضانية دافئة مع الفوانيس وإفطار مع الجيران ومساعدة الآخرين"], "eid": ["عيد مبارك!", "لومي يحمل الهدايا والبالونات. اصنع قصة عيد مفرحة لطفلك.", "اصنع قصة العيد", "صباح عيد مفرح مع الملابس الجديدة وزيارة العائلة والهدايا وتوزيع الحلويات"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
   <div class="band"><div class="wrap">
     <h2 data-i="howT">كيف يعمل</h2>
     <div class="steps">
       <div class="card"><div class="stepArt" data-s="garden"></div><h3 data-i="s1">١ · عرّفنا على طفلك</h3><p class="muted" data-i="s1d">الاسم والعمر والشكل والأشياء المفضلة.</p></div>
       <div class="card"><div class="stepArt" data-s="castle"></div><h3 data-i="s2">٢ · اصنع القصة</h3><p class="muted" data-i="s2d">اختر عالمًا وفكرة ودرسًا، والذكاء الاصطناعي يكتب.</p></div>
-      <div class="card"><div class="stepArt" data-s="bedroom"></div><h3 data-i="s3">٣ · اقرأ واستمع واستمتع</h3><p class="muted" data-i="s3d">قلّب الصفحات واستمع للقصة واحتفظ بها للأبد.</p></div>
+      <div class="card"><div class="stepArt" data-s="bedroom"></div><h3 data-i="s3">٣ · اقرأ واستمع واستمتع</h3><p class="muted" data-i="s3d">قلّب الصفحات واستمع للقصة واحتفظ بها في مكتبتك.</p></div>
     </div>
   </div></div>
 
@@ -248,11 +248,11 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
   </div>
 </div>
 <footer class="band"><div class="wrap">
-  <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">نحوّل خيال كل طفل إلى قصة جميلة تستحق التذكر.</p></div>
+  <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">قصة جديدة قبل النوم كل ليلة، فيها اسم طفلك وأشياؤه المفضلة.</p></div>
   <div><p class="seo" data-i="seoTxt">StoryMe AI يصنع قصص أطفال قبل النوم وكتب أطفال مصورة باسم طفلك – قصص أطفال بالعربية والألمانية والإنجليزية، مع القراءة بالصوت وقصص لتعليم الحروف.</p><p class="flinks"><a href="about.html" data-i="aboutL">من نحن</a> · <a href="blog/" data-i="blogL">المدونة</a> · <a href="contact.html" data-i="contactL">تواصل معنا</a></p><p data-i="foot1">القصص يكتبها الذكاء الاصطناعي. يُفضل أن يقرأها أحد الوالدين أولًا.</p><p data-i="foot2">الخصوصية: اسم الطفل لا يُرسل أبدًا للذكاء الاصطناعي. بدون حساب تبقى القصص في متصفحك، ومع الحساب لا يراها أحد غيرك.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">بيانات الناشر (بالألمانية)</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">الشروط (بالألمانية)</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">الخصوصية (بالألمانية)</a></p><p>© 2026 StoryMe AI</p></div>
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=f8dd7d15"></script>
+<script src="/assets/app.js?v=f227f65c"></script>
 </body>
 </html>

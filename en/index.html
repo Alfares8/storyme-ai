@@ -63,7 +63,7 @@
   <div class="band hero"><div class="wrap">
     <div>
       <h1 data-i="heroH">Turn your child into the hero of their own story.</h1>
-      <p data-i="heroP">Create magical, personalized storybooks featuring your child, powered by AI and filled with illustrations.</p>
+      <p data-i="heroP">Illustrated stories starring your child, with their name, look and hobbies. AI writes the text and draws the pictures.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">Create your first story</a><a class="btn alt" href="#explore" data-i="cta2">Explore stories</a></div>
       <p class="mlinks"><a href="about.html" data-i="aboutL">About us</a> · <a href="contact.html" data-i="contactL">Contact</a></p>
       <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Free sign-up: Starter plan (€4.99) free for a whole month</p>
@@ -78,13 +78,13 @@
 <script>(function(){const SEASONS=[["newyear","12-10","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];
 function season(){const d=new Date(),y=d.getFullYear(),pad=n=>String(n).padStart(2,"0"),md=pad(d.getMonth()+1)+"-"+pad(d.getDate()),ymd=y+"-"+md;
   for(const [k,a,b] of SEASONS){if(a.length===5){if(md>=a||md<=b)return k}else if(ymd>=a&&ymd<=b)return k}return null}
-var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is celebrating! Create a magical New Year story where your child is the hero.", "Create a New Year story", "A magical New Year’s Eve with fireworks, a snowy village and a wish for the new year"], "ramadan": ["Ramadan Kareem!", "Lumi lights the lantern. Create a gentle Ramadan story about sharing and kindness.", "Create a Ramadan story", "A cozy Ramadan evening with lanterns, sharing iftar with neighbours and helping others"], "eid": ["Eid Mubarak!", "Lumi brings gifts and balloons. Create a joyful Eid story for your child.", "Create an Eid story", "A joyful Eid morning with new clothes, visiting family, gifts and sharing sweets"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
+var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is celebrating! Create a New Year story where your child is the hero.", "Create a New Year story", "A magical New Year’s Eve with fireworks, a snowy village and a wish for the new year"], "ramadan": ["Ramadan Kareem!", "Lumi lights the lantern. Create a gentle Ramadan story about sharing and kindness.", "Create a Ramadan story", "A cozy Ramadan evening with lanterns, sharing iftar with neighbours and helping others"], "eid": ["Eid Mubarak!", "Lumi brings gifts and balloons. Create a joyful Eid story for your child.", "Create an Eid story", "A joyful Eid morning with new clothes, visiting family, gifts and sharing sweets"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
   <div class="band"><div class="wrap">
     <h2 data-i="howT">How it works</h2>
     <div class="steps">
       <div class="card"><div class="stepArt" data-s="garden"></div><h3 data-i="s1">1 · Personalize your child</h3><p class="muted" data-i="s1d">Name, age, look and favourite things.</p></div>
       <div class="card"><div class="stepArt" data-s="castle"></div><h3 data-i="s2">2 · Create your story</h3><p class="muted" data-i="s2d">Pick a world, an idea and a lesson. AI writes it.</p></div>
-      <div class="card"><div class="stepArt" data-s="bedroom"></div><h3 data-i="s3">3 · Read, listen, enjoy</h3><p class="muted" data-i="s3d">Turn the pages, hear it read aloud, keep it forever.</p></div>
+      <div class="card"><div class="stepArt" data-s="bedroom"></div><h3 data-i="s3">3 · Read, listen, enjoy</h3><p class="muted" data-i="s3d">Turn the pages, hear it read aloud, keep it in your library.</p></div>
     </div>
   </div></div>
 
@@ -248,11 +248,11 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
   </div>
 </div>
 <footer class="band"><div class="wrap">
-  <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">Turn every child's imagination into a story worth remembering.</p></div>
+  <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">A new bedtime story every night, with your child's name and favourite things.</p></div>
   <div><p class="seo" data-i="seoTxt">StoryMe AI creates personalized bedtime stories and illustrated children's books with your child's name – kids stories in English, German and Arabic, with read-aloud and fun alphabet stories.</p><p class="flinks"><a href="about.html" data-i="aboutL">About us</a> · <a href="blog/" data-i="blogL">Blog</a> · <a href="contact.html" data-i="contactL">Contact</a></p><p data-i="foot1">Stories are written by AI. A parent should read each one first.</p><p data-i="foot2">Privacy: the child's name is never sent to the AI. Without an account, stories stay in your browser; with an account, only you can see them.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Legal notice (German)</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">Terms (German)</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Privacy (German)</a></p><p>© 2026 StoryMe AI</p></div>
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=f8dd7d15"></script>
+<script src="/assets/app.js?v=f227f65c"></script>
 </body>
 </html>

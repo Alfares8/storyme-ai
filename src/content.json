@@ -12,7 +12,7 @@
   "blog": {"title": "المدونة – نصائح القراءة والقصص للأطفال | StoryMe AI", "desc": "نصائح للأهل عن قصص ما قبل النوم والقراءة مع الأطفال وتعلم اللغة.", "h1": "المدونة"},
   "posts": [
    {"slug": "child-hero", "title": "لماذا يحب الأطفال القصص التي يكونون أبطالها؟", "desc": "عندما يسمع الطفل اسمه في القصة يصبح أكثر انتباهًا وثقة. إليك السبب وكيف تستفيد منه.",
-    "body": ["عندما يسمع الطفل اسمه داخل القصة يتغير شيء صغير: تلمع عيناه، يقترب من الكتاب، ويسأل «وبعدين؟». هذا ليس صدفة.",
+    "body": ["عندما يسمع الطفل اسمه داخل القصة يتغير شيء صغير: تلمع عيناه، يقترب من الكتاب، ويسأل «وبعدين؟».",
              "الطفل يتعلم من القصص كيف يتصرف الأبطال: كيف يساعدون أصدقاءهم، كيف يواجهون الخوف، وكيف يعتذرون. وعندما يكون هو البطل، يرى نفسه قادرًا على هذه الأشياء.",
              "القصة الشخصية تساعد أيضًا في المواقف الصعبة: أول يوم في الروضة، أخ جديد في البيت، أو زيارة الطبيب. قصة يكون فيها طفلك شجاعًا في نفس الموقف تجعله أهدأ.",
              "وللأطفال الذين يكبرون بين لغتين، القصة باسمهم بلغتهم الأم تجعل اللغة قريبة ومحبوبة، وليست مجرد واجب.",
@@ -40,7 +40,7 @@
   "blog": {"title": "Blog – Tipps zum Vorlesen und Geschichten für Kinder | StoryMe AI", "desc": "Tipps für Eltern zu Gutenachtgeschichten, Vorlesen und Sprachen lernen.", "h1": "Blog"},
   "posts": [
    {"slug": "child-hero", "title": "Warum Kinder Geschichten lieben, in denen sie selbst der Held sind", "desc": "Wenn ein Kind seinen Namen in der Geschichte hört, hört es aufmerksamer zu und gewinnt Selbstvertrauen. Warum – und wie du das nutzt.",
-    "body": ["Wenn ein Kind seinen eigenen Namen in einer Geschichte hört, passiert etwas Kleines: Die Augen leuchten, es rückt näher ans Buch und fragt: „Und dann?“ Das ist kein Zufall.",
+    "body": ["Wenn ein Kind seinen eigenen Namen in einer Geschichte hört, passiert etwas Kleines: Die Augen leuchten, es rückt näher ans Buch und fragt: „Und dann?“",
              "Kinder lernen aus Geschichten, wie Helden handeln: wie sie Freunden helfen, mit Angst umgehen und sich entschuldigen. Ist das Kind selbst der Held, traut es sich diese Dinge auch zu.",
              "Persönliche Geschichten helfen auch in schwierigen Momenten: der erste Kita-Tag, ein neues Geschwisterchen, ein Arztbesuch. Eine Geschichte, in der dein Kind in genau dieser Lage mutig ist, macht es ruhiger.",
              "Für Kinder, die mit zwei Sprachen aufwachsen, macht eine Geschichte mit ihrem Namen in der Familiensprache diese Sprache nah und beliebt – nicht nur zur Pflicht.",
@@ -68,7 +68,7 @@
   "blog": {"title": "Blog – reading tips and stories for children | StoryMe AI", "desc": "Tips for parents about bedtime stories, reading aloud and learning languages.", "h1": "Blog"},
   "posts": [
    {"slug": "child-hero", "title": "Why children love stories where they are the hero", "desc": "When a child hears their own name in a story, they listen more closely and grow in confidence. Here is why – and how to use it.",
-    "body": ["When a child hears their own name in a story, something small happens: their eyes light up, they move closer to the book and ask, “And then?” That is no accident.",
+    "body": ["When a child hears their own name in a story, something small happens: their eyes light up, they move closer to the book and ask, “And then?”",
              "Children learn from stories how heroes act: how they help friends, face fears and say sorry. When the child is the hero, they believe they can do these things too.",
              "Personal stories also help in hard moments: the first day at nursery, a new baby sibling, a visit to the doctor. A story where your child is brave in exactly that situation makes them calmer.",
              "For children growing up with two languages, a story with their name in the family language makes that language close and loved – not just a duty.",

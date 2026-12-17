@@ -1,0 +1,31 @@
+# Daily LIVE test of the account e-mails: sign-up, e-mail confirmation and "forgot password".
+# Uses a throw-away mailbox and a throw-away account, both deleted at the end.
+# Runs every morning (about 08:17 Berlin time) and can be started by hand (Run workflow).
+# If an e-mail does not arrive, the run turns red ❌ and GitHub e-mails the owner.
+name: StoryMe e-mail test
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+  pull_request:            # when the test itself is changed, run it once to see it works
+    paths: [tests/auth_email.py, .github/workflows/auth-email.yml]
+permissions:
+  contents: read
+concurrency:
+  group: auth-email
+  cancel-in-progress: false
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tests/auth_email.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-email-report
+          path: tests/out/auth-email.md
