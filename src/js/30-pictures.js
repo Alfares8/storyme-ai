@@ -5,6 +5,8 @@ const STYLEP={anime:S3D,cartoon:S3D,
   pastel:"Soft pastel crayon children's book illustration, chalky pastel texture, gentle muted warm colors, cozy and calm, cute characters with big round eyes, rounded simple shapes, professional picture book quality",
   hand:"Hand-drawn colored pencil children's book illustration, visible pencil strokes and sketchy lines, warm cheerful colors on cream paper, cute characters with big round eyes, professional picture book quality"};
 const styleP=s=>STYLEP[s&&s.style]||S3D;
+// Settings from the admin page (filled in by 95-payments.js); declared early because the price box uses it at start.
+let SM_CFG={};
 const IMG_API="https://storyme-img.storyme-ai.workers.dev";let FAST=true;
 /* Payments: PAY_ON is true once the worker has its secrets. ME = {credits,plan,admin,ticket,pay}. TK = picture ticket. */
 let PAY_ON=(()=>{try{return localStorage.getItem("sm_pay")==="1"}catch(e){return false}})(),ME=null,TK=null;
