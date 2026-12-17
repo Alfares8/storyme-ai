@@ -5,6 +5,8 @@ name: StoryMe test
 on:
   push:
     branches: [main]
+  pull_request:          # also before merging, so a problem shows up before it goes live
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "17 5 * * *"   # also once a day

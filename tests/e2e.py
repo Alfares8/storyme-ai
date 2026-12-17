@@ -198,7 +198,18 @@ def journey(browser, dev, opts, lang):
     S("sign up, sign out, wrong password, forgot password, sign in", signup)
 
     def kid():
-        go(page, lang, "kids"); page.fill("#kName", "Mia"); page.click("#kidForm button[type=submit]"); page.wait_for_timeout(500)
+        # Boy or girl first: then the form opens with the options that fit.
+        go(page, lang, "kids")
+        check(page.is_visible("#gPick") and page.is_hidden("#kName"), "boy/girl choice is not shown first")
+        page.click(".gbtn.boy"); page.wait_for_timeout(200)
+        boy_hair = page.eval_on_selector_all("#kHair option", "o=>o.map(x=>x.value)")
+        check(page.eval_on_selector("#kGender", "e=>e.value") == "boy" and "braids" not in boy_hair, "boy page has wrong options")
+        page.click("#gChange"); page.click(".gbtn.girl"); page.wait_for_timeout(200)
+        girl_hair = page.eval_on_selector_all("#kHair option", "o=>o.map(x=>x.value)")
+        check(page.eval_on_selector("#kGender", "e=>e.value") == "girl" and "braids" in girl_hair, "girl page has wrong options")
+        check("scarf" not in boy_hair + girl_hair, "headscarf option is still there")
+        page.click("#likeIdeas .chip"); check(page.input_value("#kLikes") != "", "hobby idea button does not fill the field")
+        page.fill("#kName", "Mia"); page.click("#kidForm button[type=submit]"); page.wait_for_timeout(500)
         check("Mia" in page.inner_text("#kidList"), "child was not saved")
     S("add a child", kid)
 
@@ -238,7 +249,7 @@ def journey(browser, dev, opts, lang):
     S("learning-letters story shows the letters", letters)
 
     def siblings():
-        go(page, lang, "kids"); page.fill("#kName", "Ben"); page.click("#kidForm button[type=submit]"); page.wait_for_timeout(400)
+        go(page, lang, "kids"); page.click(".gbtn.boy"); page.fill("#kName", "Ben"); page.click("#kidForm button[type=submit]"); page.wait_for_timeout(400)
         go(page, lang, "create"); page.locator("#wiz [data-k]", has_text="Mia").first.click(); page.wait_for_timeout(200)
         check(page.is_visible("#wiz [data-w]"), "no 'siblings or friends' choice")
         page.locator("#wiz [data-w]", has_text="Ben").first.click(); page.wait_for_timeout(150)
