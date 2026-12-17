@@ -124,7 +124,8 @@ def head(lang, css_v):
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; upgrade-insecure-requests">
+  <script>if(window.top!==window.self){{try{{if(top.location.origin!==location.origin)throw 0}}catch(e){{top.location.href=location.href}}}}</script>
 <title>{html.escape(m['title'])}</title>
 <meta name="description" content="{html.escape(m['desc'])}">
 <meta name="keywords" content="{html.escape(m['kw'])}">
