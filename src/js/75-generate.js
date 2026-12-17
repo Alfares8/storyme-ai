@@ -85,6 +85,21 @@ function genUI(stage,err){
 function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew"),lb=$("#gLib");if(nw)nw.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null;renderWiz();window.scrollTo(0,0)};if(lb)lb.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null};if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
 function heroesExtra(){return (wiz.with||[]).map(id=>cache.kids.find(x=>x.id===id)).filter(Boolean).slice(0,2)}
+/* Fix words in the wrong script inside the story text. Returns how many such words were left and removed. */
+function fixScript(js,lg,k){
+  const ar=lg==="ar",heroes=[k,...heroesExtra()],names=[NAME,...NAMES2];
+  const lat=x=>(x&&(x.nameLat||(!isAr(x.name||"")?x.name:"")))||"",arn=x=>(x&&(x.nameAr||(isAr(x.name||"")?x.name:"")))||"";
+  const keep=new Set(names.join(" ").split(/\s+/).filter(Boolean));
+  let n=0;
+  const fx=v=>{if(typeof v!=="string")return v;
+    heroes.forEach((h,i)=>{const from=ar?lat(h):arn(h),to=names[i];if(from&&to&&from!==to)v=v.split(from).join(to)});
+    const wrong=ar?/[A-Za-z][A-Za-z'’-]*/g:/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F]*/g;
+    v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
+    v=v.replace(wrong,w=>/^HERO\d?$/.test(w)||keep.has(w)?w:(n++,""));
+    return v.replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
+  js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
+  js.pages.forEach(p=>{p.text=fx(p.text)});
+  return n}
 async function generate(){
   if(wiz.running)return;
   const k=cache.kids.find(x=>x.id===wiz.kid);if(!k)return;
@@ -101,14 +116,15 @@ async function generate(){
     if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
     let js=null,lastErr;
     for(let a=0;a<4&&!js;a++){
-      if(a)await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again
+      if(a&&!(lastErr&&lastErr.message==="wrong script"))await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again (not needed after a wrong-script answer)
       try{
         const raw=await aiJSON(prompt(k,lg,an));
         stage=1;setGen(genUI(1));
         js=validate(raw,wiz.len);
         if(wiz.cat==="letters"){const g=letterGroups(lg,wiz.len);js.pages.forEach((p,i)=>{p.focus=(g[i]||[]).join(" ")})}
-        // Quality check: no words in the wrong script (e.g. an English word in an Arabic story). Up to 2 extra tries.
-        if(a<2){const txt=[js.title,js.subtitle,...js.pages.map(p=>p.text)].join(" ").replace(/HERO\d?/g,"");const bad=lg==="ar"?/[A-Za-z]{3,}/.test(txt.replace(new RegExp([NAME,...NAMES2].filter(Boolean).map(n=>n.replace(/[^\w]/g,"")).filter(Boolean).join("|")||"$^","g"),"")):/[\u0600-\u06FF]{2,}/.test(txt);if(bad){report("story","wrong script, retry "+(a+1));js=null;throw new Error("wrong script")}}
+        // Quality check: words in the wrong script (e.g. an English word in an Arabic story) are fixed here,
+        // without writing the whole story again (that took 2-3 extra calls). Only a story full of them is written again.
+        if(a<2){const left=fixScript(js,lg,k);if(left>6){report("story","wrong script "+left+", retry "+(a+1));js=null;throw new Error("wrong script")}if(left)report("story","fixed script "+left)}
       }catch(e){if(e&&e.code)throw e;lastErr=e;stage=0;setGen(genUI(0))}
     }
     if(!js)throw new Error(t("fail")+" ("+(lastErr?.message||"")+")");
