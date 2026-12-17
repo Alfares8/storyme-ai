@@ -112,14 +112,16 @@ async function expandPages(js,k,lg){
   const plan=js.pages.map((p,i)=>`${i+1}. ${p.text}`).join("\n");
   const who=`HERO is a ${k.age}-year-old ${k.gender==="girl"?"girl":"boy"}`+heroesExtra().map((x,i)=>`, HERO${i+2} is a ${x.age}-year-old ${x.gender==="girl"?"girl":"boy"}`).join("");
   const sys=`You are a warm, funny children's book author writing in ${lname}. Reply with the page text only.`;
+  const SND={ar:["بوم!","ووووش!","طق طق!","هوب!","شششش!","بلوب!","تك تك!","زززز!","دق دق!","واو!","فرررر!","طاخ!"],de:["Bumm!","Wusch!","Klopf klopf!","Hopp!","Psst!","Blubb!","Tick tack!","Summ!","Platsch!","Juhu!","Flatter!","Knack!"],en:["Boom!","Whoosh!","Knock knock!","Hop!","Shhh!","Bloop!","Tick tock!","Buzz!","Splash!","Hooray!","Flutter!","Crack!"]}[lg];
   const one=async(i)=>{
-    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, add something fun or surprising, details the child can imagine (colours, sounds, smells), feelings, natural dialogue in ${q} that does not repeat other pages, and one fun sound word.${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Use this sound word once: ${SND[i%SND.length]}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
       if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim().replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
       const n=t.split(/\s+/).length,old=js.pages[i].text.split(/\s+/).length;
-      const okScript=lg==="ar"?!/[A-Za-z]{4,}/.test(t.replace(/HERO\d?/g,"")):!/[\u0600-\u06FF]/.test(t);
-      if(n>old&&n<260&&okScript&&!/[{}]/.test(t))js.pages[i].text=t;
+      // a few words in the wrong script are cleaned later (fixScript); only a page full of them is dropped
+      const bad=(lg==="ar"?t.replace(/HERO\d?/g,"").match(/[A-Za-z]{3,}/g):t.match(/[\u0600-\u06FF]{2,}/g))||[];
+      if(n>old&&n<260&&bad.length<=4&&!/[{}]/.test(t))js.pages[i].text=t;else report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length);
     }catch(e){}finally{clearTimeout(tm)}};
   await Promise.all(js.pages.map((_,i)=>one(i)));
 }
