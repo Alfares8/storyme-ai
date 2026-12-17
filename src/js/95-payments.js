@@ -1,5 +1,4 @@
 /* ============ Payments, credits, admin ============ */
-let SM_CFG={};
 // Plan prices and extra story instructions set on the admin page (visitors see them too).
 fetch(IMG_API+"/config").then(r=>r.ok?r.json():{}).then(c=>{SM_CFG=c||{};if(typeof renderPay==="function")renderPay()}).catch(()=>{});
 async function api(path,body){
