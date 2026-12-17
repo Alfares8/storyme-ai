@@ -402,7 +402,8 @@ export default {
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
       // Several current models in order: if one is retired or busy, the next one writes the story.
-      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      // Llama 4 Scout first: longer, livelier stories and better Arabic than the small 8b model (which wrote short, repeating pages).
+      const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8"];
       let lastErr = "", quota = 0;
       // Phones (iPhone) cut a silent connection, so the answer is sent as a stream: a space every few
       // seconds while the AI writes, then the finished JSON. The server checks each model's answer and
