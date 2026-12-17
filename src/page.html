@@ -103,10 +103,13 @@
   <div class="two">
     <form class="card" id="kidForm">
       <h3 id="kidFormT" data-i="kidNew">New profile</h3>
+      <div id="gPick" class="gpick"><p class="muted" data-i="gPickP">Choose first.</p><div class="gbtns"><button type="button" class="gbtn boy" data-g="boy"><span aria-hidden="true">👦</span><b data-i="gBoy">Boy</b></button><button type="button" class="gbtn girl" data-g="girl"><span aria-hidden="true">👧</span><b data-i="gGirl">Girl</b></button></div></div>
+      <div class="kbody" hidden>
+      <div class="row"><button type="button" class="alt small" id="gChange" data-i="gChange">Change</button></div>
       <div class="f2">
         <div><label for="kName" data-i="fName">First name or nickname</label><input id="kName" maxlength="24" required></div>
         <div><label for="kAge" data-i="fAge">Age</label><select id="kAge"></select></div>
-        <div><label for="kGender" data-i="fGender">Boy or girl</label><select id="kGender"></select></div>
+        <div hidden><label for="kGender" data-i="fGender">Boy or girl</label><select id="kGender"></select></div>
         <div><label for="kNameLat" data-i="fNameLat">Name in Latin letters</label><input id="kNameLat" maxlength="24" dir="ltr" data-ip="fNameLatPh"></div>
         <div><label for="kSkin" data-i="fSkin">Skin tone</label><select id="kSkin"></select></div>
         <div><label for="kHairC" data-i="fHairC">Hair colour</label><select id="kHairC"></select></div>
@@ -116,7 +119,9 @@
         <div><label for="kLang" data-i="fSLang">Story language</label><select id="kLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
       </div>
       <label for="kLikes" data-i="fLikes">Hobbies and favourite things</label><input id="kLikes" maxlength="120">
+      <div class="likeIdeas" id="likeIdeas"></div>
       <div class="row"><button type="submit" data-i="save">Save</button><button type="button" class="alt" id="kidCancel" data-i="cancel" hidden>Cancel</button></div>
+      </div>
     </form>
     <div>
       <div class="card" style="text-align:center"><div id="kidPreview"></div><p class="note" data-i="prevN">This is how your hero looks on every page.</p></div>

@@ -29,7 +29,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StoryMe"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=601edfbf">
+<link rel="stylesheet" href="/assets/app.css?v=2cfd258a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/en/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.", "keywords": "kids stories, bedtime stories, personalized children's book, story with my child's name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it safe for children?", "acceptedAnswer": {"@type": "Answer", "text": "Stories are written to be gentle and age-appropriate, and every story is checked for structure before it is saved. A parent should still read each story first."}}, {"@type": "Question", "name": "What do you know about my child?", "acceptedAnswer": {"@type": "Answer", "text": "Only a first name or nickname, an age and favourite things. No photos, no surnames. The name is never sent to the AI. You can delete everything yourself at any time."}}, {"@type": "Question", "name": "Can the website and the story be in different languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the site in Arabic and create the story in German, or any mix."}}, {"@type": "Question", "name": "Can I print it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: download the PDF, open it and choose Print."}}, {"@type": "Question", "name": "How do I pay and cancel?", "acceptedAnswer": {"@type": "Answer", "text": "You pay securely with Stripe (card, Apple Pay, Google Pay and more). You can cancel a monthly plan at any time under My account → Manage subscription. It ends at the end of the month."}}, {"@type": "Question", "name": "What happens to my stories?", "acceptedAnswer": {"@type": "Answer", "text": "Your stories stay in your library. Unused stories from a plan stay in your account."}}]}</script>
 </head>
@@ -124,10 +124,13 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
   <div class="two">
     <form class="card" id="kidForm">
       <h3 id="kidFormT" data-i="kidNew">New profile</h3>
+      <div id="gPick" class="gpick"><p class="muted" data-i="gPickP">Choose first – the page then shows the right options.</p><div class="gbtns"><button type="button" class="gbtn boy" data-g="boy"><span aria-hidden="true">👦</span><b data-i="gBoy">Boy</b></button><button type="button" class="gbtn girl" data-g="girl"><span aria-hidden="true">👧</span><b data-i="gGirl">Girl</b></button></div></div>
+      <div class="kbody" hidden>
+      <div class="row"><button type="button" class="alt small" id="gChange" data-i="gChange">Change</button></div>
       <div class="f2">
         <div><label for="kName" data-i="fName">First name or nickname</label><input id="kName" maxlength="24" required></div>
         <div><label for="kAge" data-i="fAge">Age</label><select id="kAge"></select></div>
-        <div><label for="kGender" data-i="fGender">Boy or girl</label><select id="kGender"></select></div>
+        <div hidden><label for="kGender" data-i="fGender">Boy or girl</label><select id="kGender"></select></div>
         <div><label for="kNameLat" data-i="fNameLat">Name in Latin letters (optional)</label><input id="kNameLat" maxlength="24" dir="ltr" data-ip="fNameLatPh"></div>
         <div><label for="kSkin" data-i="fSkin">Skin tone</label><select id="kSkin"></select></div>
         <div><label for="kHairC" data-i="fHairC">Hair colour</label><select id="kHairC"></select></div>
@@ -137,7 +140,9 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
         <div><label for="kLang" data-i="fSLang">Story language</label><select id="kLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
       </div>
       <label for="kLikes" data-i="fLikes">Hobbies and favourite things</label><input id="kLikes" maxlength="120">
+      <div class="likeIdeas" id="likeIdeas"></div>
       <div class="row"><button type="submit" data-i="save">Save</button><button type="button" class="alt" id="kidCancel" data-i="cancel" hidden>Cancel</button></div>
+      </div>
     </form>
     <div>
       <div class="card" style="text-align:center"><div id="kidPreview"></div><p class="note" data-i="prevN">This is how your hero looks on every page.</p></div>
@@ -237,6 +242,6 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=e9af0277"></script>
+<script src="/assets/app.js?v=a2834b84"></script>
 </body>
 </html>

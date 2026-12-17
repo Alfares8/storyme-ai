@@ -15,5 +15,6 @@ function applyLang(){
   $("#kAge").innerHTML=[3,4,5,6,7,8,9,10].map(a=>`<option>${a}</option>`).join("");
   fill("#kGender","gender",keep.gender||"boy");fill("#kSkin","skin",keep.skin||"s2");fill("#kHairC","hairC",keep.hairC||"brown");fill("#kHair","hair",keep.hair||"short");fill("#kShirt","shirt",keep.shirt||"purple");fill("#kAnimal","animal",keep.animal||"dragon");
   if(keep.age)$("#kAge").value=keep.age;else $("#kAge").value="6";
+  if(typeof genderUI==="function")genderUI();
   render();
 }
