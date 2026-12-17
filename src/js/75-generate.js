@@ -122,10 +122,16 @@ async function expandPages(js,k,lg){
       // a few words in the wrong script are cleaned later (fixScript); only a page full of them is dropped
       const bad=(lg==="ar"?t.replace(/HERO\d?/g,"").match(/[A-Za-z]{3,}/g):t.match(/[\u0600-\u06FF]{2,}/g))||[];
       // pages that teach letters/numbers must still contain every word of that page
-      const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim()).filter(Boolean),keepsWords=words.every(w=>t.includes(w));
-      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t))js.pages[i].text=t;else report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length);
-    }catch(e){}finally{clearTimeout(tm)}};
-  await Promise.all(js.pages.map((_,i)=>one(i)));
+      // (most of their words must still be there; the letters themselves are shown on the page card anyway)
+      const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim().replace(/^ال/,"")).filter(Boolean),hits=words.filter(w=>t.includes(w)).length,keepsWords=!words.length||hits>=Math.ceil(words.length*0.6);
+      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)){js.pages[i].text=t;return true}
+      report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length+" words "+hits+"/"+words.length);return false;
+    }catch(e){return false}finally{clearTimeout(tm)}};
+  const done=await Promise.all(js.pages.map((_,i)=>one(i)));
+  // pages that were not written out get one more try (at the same time)
+  await Promise.all(done.map((ok,i)=>ok?null:one(i)));
+  // last guard: a sentence that appears twice on the same page is removed
+  js.pages.forEach(p=>{const seen=new Set();p.text=String(p.text||"").split(/(?<=[.!?؟])\s+/).filter(s=>{const key=s.replace(/[«»"„“”\s]/g,"");if(key.length>12&&seen.has(key))return false;seen.add(key);return true}).join(" ")});
 }
 async function generate(){
   if(wiz.running)return;
