@@ -25,18 +25,21 @@ META = {
         "title": "StoryMe AI – قصص أطفال مخصصة بالذكاء الاصطناعي، طفلك بطل القصة",
         "desc": "اصنع قصة مصورة يكون طفلك بطلها، بالعربية أو الألمانية أو الإنجليزية. رسومات ثلاثية الأبعاد جميلة، قراءة بالصوت، وقصص للأعياد ورمضان. سجّل مجانًا واحصل على 5 قصص.",
         "og": "طفلك بطل القصة. قصص مصورة بالعربية والألمانية والإنجليزية.",
+        "kw": "قصص أطفال, قصص اطفال قبل النوم, قصة باسم طفلك, قصص أطفال بالذكاء الاصطناعي, كتاب أطفال مخصص, قصص مصورة للأطفال, قصص أطفال بالعربي, قصص رمضان للأطفال, تعليم الحروف العربية, قصص أطفال بالألمانية, هدية للأطفال, StoryMe",
         "locale": "ar_AR",
     },
     "de": {
         "title": "StoryMe AI – Personalisierte Kindergeschichten mit KI, dein Kind ist der Held",
         "desc": "Erstelle illustrierte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch oder Englisch. Schöne 3D-Bilder, Vorlesefunktion. Kostenlos registrieren, 5 Geschichten gratis.",
         "og": "Dein Kind ist der Held. Bebilderte Geschichten auf Deutsch, Arabisch und Englisch.",
+        "kw": "Kindergeschichten, Gutenachtgeschichten, personalisiertes Kinderbuch, Geschichte mit Namen des Kindes, KI Kindergeschichten, Kinderbuch selbst erstellen, Vorlesegeschichten, Geschichten zum Vorlesen, Buchstaben lernen, zweisprachige Kindergeschichten, Arabisch Kinder, Geschenk für Kinder, StoryMe",
         "locale": "de_DE",
     },
     "en": {
         "title": "StoryMe AI – Personalized AI Children's Stories Starring Your Child",
         "desc": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.",
         "og": "Your child is the hero. Illustrated stories in English, German and Arabic.",
+        "kw": "kids stories, bedtime stories, personalized children's book, story with my child's name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe",
         "locale": "en_US",
     },
 }
@@ -95,9 +98,12 @@ def jsonld(T, lang):
             "url": f"{SITE}/{lang}/", "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web", "inLanguage": LANGS,
             "description": META[lang]["desc"],
+            "keywords": META[lang]["kw"], "isAccessibleForFree": True,
+            "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10},
+            "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": SITE},
             "offers": [
                 {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"},
-                {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR"},
+                {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"},
                 {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"},
                 {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"},
             ],
@@ -121,6 +127,8 @@ def head(lang, css_v):
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com">
 <title>{html.escape(m['title'])}</title>
 <meta name="description" content="{html.escape(m['desc'])}">
+<meta name="keywords" content="{html.escape(m['kw'])}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{url}">
 {alts}
 <link rel="alternate" hreflang="x-default" href="{SITE}/">

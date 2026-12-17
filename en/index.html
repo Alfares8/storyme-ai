@@ -7,6 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com">
 <title>StoryMe AI – Personalized AI Children&#x27;s Stories Starring Your Child</title>
 <meta name="description" content="Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.">
+<meta name="keywords" content="kids stories, bedtime stories, personalized children&#x27;s book, story with my child&#x27;s name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://storyme.alfares-apps.de/en/">
 <link rel="alternate" hreflang="ar" href="https://storyme.alfares-apps.de/ar/">
 <link rel="alternate" hreflang="de" href="https://storyme.alfares-apps.de/de/">
@@ -27,8 +29,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StoryMe"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=44f68553">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/en/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
+<link rel="stylesheet" href="/assets/app.css?v=601edfbf">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/en/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.", "keywords": "kids stories, bedtime stories, personalized children's book, story with my child's name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it safe for children?", "acceptedAnswer": {"@type": "Answer", "text": "Stories are written to be gentle and age-appropriate, and every story is checked for structure before it is saved. A parent should still read each story first."}}, {"@type": "Question", "name": "What do you know about my child?", "acceptedAnswer": {"@type": "Answer", "text": "Only a first name or nickname, an age and favourite things. No photos, no surnames. The name is never sent to the AI. You can delete everything yourself at any time."}}, {"@type": "Question", "name": "Can the website and the story be in different languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the site in Arabic and create the story in German, or any mix."}}, {"@type": "Question", "name": "Can I print it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: download the PDF, open it and choose Print."}}, {"@type": "Question", "name": "How do I pay and cancel?", "acceptedAnswer": {"@type": "Answer", "text": "You pay securely with Stripe (card, Apple Pay, Google Pay and more). You can cancel a monthly plan at any time under My account → Manage subscription. It ends at the end of the month."}}, {"@type": "Question", "name": "What happens to my stories?", "acceptedAnswer": {"@type": "Answer", "text": "Your stories stay in your library. Unused stories from a plan stay in your account."}}]}</script>
 </head>
 <body>
@@ -47,6 +49,7 @@
     <select id="lang" aria-label="Language" data-ia="aLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </div>
 </div></header>
+<div id="visOffer" hidden style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer">🎁 New visitor offer: on your first sign-up you get the Starter plan (€4.99) free for a whole month – 5 full stories.</span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn">Sign up free</button></div></div>
 
 <main>
 <!-- HOME -->
@@ -230,10 +233,10 @@ var k=season();if(!k)return;var x={"newyear": ["Happy New Year 2027!", "Lumi is 
 </div>
 <footer class="band"><div class="wrap">
   <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">Turn every child's imagination into a story worth remembering.</p></div>
-  <div><p data-i="foot1">Stories are written by AI. A parent should read each one first.</p><p data-i="foot2">Privacy: the child's name is never sent to the AI. Without an account, stories stay in your browser; with an account, only you can see them.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Legal notice (German)</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">Terms (German)</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Privacy (German)</a></p><p>© 2026 StoryMe AI</p></div>
+  <div><p class="seo" data-i="seoTxt">StoryMe AI creates personalized bedtime stories and illustrated children's books with your child's name – kids stories in English, German and Arabic, with read-aloud and fun alphabet stories.</p><p data-i="foot1">Stories are written by AI. A parent should read each one first.</p><p data-i="foot2">Privacy: the child's name is never sent to the AI. Without an account, stories stay in your browser; with an account, only you can see them.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Legal notice (German)</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">Terms (German)</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Privacy (German)</a></p><p>© 2026 StoryMe AI</p></div>
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=2422f073"></script>
+<script src="/assets/app.js?v=e9af0277"></script>
 </body>
 </html>
