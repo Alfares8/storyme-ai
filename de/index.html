@@ -183,7 +183,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
     <p id="accVerify" class="note" hidden><span data-i="notVerified">Deine E-Mail ist noch nicht bestätigt.</span> <button class="ghost" id="accResend" data-i="resend">Erneut senden</button></p>
     <p class="note" data-i="savedCloud">Deine Kinder und Geschichten sind sicher in deinem Konto gespeichert und auf all deinen Geräten verfügbar.</p>
     <div id="humanBox" hidden style="background:#fff7e0;border-radius:16px;padding:14px 16px;display:grid;gap:8px"><b data-i="humanQ">Letzter Schritt: Bestätige, dass du ein Mensch bist – dann bekommst du deine 5 Gratis-Geschichten</b><div id="tsBox"></div></div>
-    <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">Tarif</b>: <span id="accPlanN"></span> · <b data-i="credits">Verbleibende Geschichten</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">Geschichten kaufen</a><button class="alt" id="accPortal" data-i="manage" hidden>Abo verwalten</button><a class="btn alt" href="#admin" id="accAdmin" hidden>Admin</a></div></div>
+    <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">Tarif</b>: <span id="accPlanN"></span> · <b data-i="credits">Verbleibende Geschichten</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">Geschichten kaufen</a><button class="alt" id="accPortal" data-i="manage" hidden>Abo verwalten</button><a class="btn alt" href="#admin" id="accAdmin" hidden data-i="adminL">Verwaltung</a></div></div>
     <div class="row"><button class="alt" id="accPw" data-i="changePw">Passwort ändern</button><button id="accOut" data-i="signOut">Abmelden</button></div>
     <div><button class="alt" id="accExport" type="button" data-i="exportData">⬇️ Meine Daten herunterladen</button><p class="note" data-i="exportP">Alle Kinderprofile und Geschichten als eine Datei (JSON).</p></div>
     <hr style="border:0;border-top:1px solid var(--line);width:100%">
@@ -193,7 +193,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
 
 <section data-view="admin" class="band" hidden><div class="wrap">
   <a class="btn alt backTop" href="#account" id="admBack">←</a>
-  <h2>Admin</h2>
+  <h2 data-i="adminL">Verwaltung</h2>
   <div class="feat" id="admStats"></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px" id="admSettings"></div>
@@ -253,6 +253,6 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
 </div></footer>
 
 <script>window.SM_PAGE_LANG="de"</script>
-<script src="/assets/app.js?v=8bc01200"></script>
+<script src="/assets/app.js?v=f8dd7d15"></script>
 </body>
 </html>
