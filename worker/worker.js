@@ -402,8 +402,7 @@ export default {
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
       // Several current models in order: if one is retired or busy, the next one writes the story.
-      // Llama 4 Scout first: longer, livelier stories and better Arabic than the small 8b model (which wrote short, repeating pages).
-      const MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8"];
+      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
       let lastErr = "", quota = 0;
       // Phones (iPhone) cut a silent connection, so the answer is sent as a stream: a space every few
       // seconds while the AI writes, then the finished JSON. The server checks each model's answer and
@@ -434,13 +433,18 @@ export default {
         })());
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
-      for (const model of MODELS) {
+      // Only for comparing models (owner test): one model from this list can be asked for by name.
+      const TRY = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-3-12b-it", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8"];
+      const list = TRY.includes(body.model) ? [body.model] : MODELS;
+      for (const model of list) {
         try {
-          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
+          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 4000 });
           const r = out && out.response;
+          const oa = out && Array.isArray(out.output) ? (out.output.find((o) => o.type === "message") || {}).content : null;
           const text = typeof out === "string" ? out
             : typeof r === "string" ? r
             : r && typeof r === "object" ? JSON.stringify(r)
+            : oa && oa[0] && oa[0].text ? oa[0].text
             : String((out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || "");
           if (text.trim().length > 20) return json(req, { choices: [{ message: { content: text } }] });
           lastErr = model + ": empty";
