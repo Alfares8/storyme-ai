@@ -24,7 +24,7 @@ function validate(js,n){
 }
 function prompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
-  const ageG=k.age<=4?"ages 3-4: very simple short sentences, gentle words, some repetition, 1-2 sentences per page":k.age<=7?"ages 5-7: simple short paragraphs, clear structure, a little fun dialogue, basic problem solving, 2-4 sentences per page":"ages 8-10: richer vocabulary, a more detailed plot, character growth, 3-5 sentences per page";
+  const ageG=k.age<=4?"ages 3-4: simple sentences and gentle words, 4-5 sentences per page (about 45-60 words)":k.age<=7?"ages 5-7: lively short paragraphs, fun dialogue, a little problem to solve, 5-7 sentences per page (about 70-90 words)":"ages 8-10: richer vocabulary, a more detailed plot with surprises, character growth, 7-9 sentences per page (about 100-130 words)";
   return `You write safe, gentle, warm illustrated children's stories. Write ONE story and answer ONLY with JSON.
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${x.likes}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
@@ -37,8 +37,9 @@ Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly
 Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
-Write like a warm, playful storyteller reading aloud to a child: short sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small repeated phrase the child can say along on several pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).
-Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people.
+Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).
+Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page.
+Make it entertaining: every page brings something NEW (a new place, a surprise, a funny moment, a small problem or how it is solved), with details the child can imagine (colours, sounds, smells) and what the characters feel. Characters talk in natural, different sentences. NEVER repeat a sentence or the same dialogue (no "«Thanks!» said X. «Thanks!» said Y." loops), and never fill a page with only greetings or thanks. Each page must reach the length given in the writing level. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people.
 ${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
 
 For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE short English sentence (at most 20 words) describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture.
@@ -100,6 +101,28 @@ function fixScript(js,lg,k){
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
   js.pages.forEach(p=>{p.text=fx(p.text)});
   return n}
+/* Step 2: every page is written out in full at the same time (one request per page, in parallel).
+   The plan model writes short pages; this makes them longer, livelier and in better language (about 4 s for all pages).
+   If a page fails or comes back strange, the short page stays. */
+async function expandPages(js,k,lg){
+  if(wiz.cat==="letters"||wiz.cat==="numbers")return;   // these pages are built around fixed letters/numbers
+  const lname={ar:"Arabic (Modern Standard, simple, no diacritics)",de:"German",en:"English"}[lg];
+  const len=k.age<=4?"40-55 words, 4-5 simple sentences":k.age<=7?"60-80 words, 5-7 sentences":"90-120 words, 7-9 sentences";
+  const q={ar:"«…»",de:"„…“",en:"“…”"}[lg];
+  const plan=js.pages.map((p,i)=>`${i+1}. ${p.text}`).join("\n");
+  const who=`HERO is a ${k.age}-year-old ${k.gender==="girl"?"girl":"boy"}`+heroesExtra().map((x,i)=>`, HERO${i+2} is a ${x.age}-year-old ${x.gender==="girl"?"girl":"boy"}`).join("");
+  const sys=`You are a warm, funny children's book author writing in ${lname}. Reply with the page text only.`;
+  const one=async(i)=>{
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, add something fun or surprising, details the child can imagine (colours, sounds, smells), feelings, natural dialogue in ${q} that does not repeat other pages, and one fun sound word.${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
+      if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim().replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
+      const n=t.split(/\s+/).length,old=js.pages[i].text.split(/\s+/).length;
+      const okScript=lg==="ar"?!/[A-Za-z]{4,}/.test(t.replace(/HERO\d?/g,"")):!/[\u0600-\u06FF]/.test(t);
+      if(n>old&&n<260&&okScript&&!/[{}]/.test(t))js.pages[i].text=t;
+    }catch(e){}finally{clearTimeout(tm)}};
+  await Promise.all(js.pages.map((_,i)=>one(i)));
+}
 async function generate(){
   if(wiz.running)return;
   const k=cache.kids.find(x=>x.id===wiz.kid);if(!k)return;
@@ -128,6 +151,7 @@ async function generate(){
       }catch(e){if(e&&e.code)throw e;lastErr=e;stage=0;setGen(genUI(0))}
     }
     if(!js)throw new Error(t("fail")+" ("+(lastErr?.message||"")+")");
+    await expandPages(js,k,lg);fixScript(js,lg,k);
     stage=2;setGen(genUI(2));
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;

@@ -433,13 +433,17 @@ export default {
         })());
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
-      for (const model of MODELS) {
+      // One page written out in full (task "page"): the big model writes better language; the small one is the backup.
+      const list = body.task === "page" ? ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"] : MODELS;
+      for (const model of list) {
         try {
-          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
+          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: body.task === "page" ? 900 : 3000 });
           const r = out && out.response;
+          const oa = out && Array.isArray(out.output) ? (out.output.find((o) => o.type === "message") || {}).content : null;
           const text = typeof out === "string" ? out
             : typeof r === "string" ? r
             : r && typeof r === "object" ? JSON.stringify(r)
+            : oa && oa[0] && oa[0].text ? oa[0].text
             : String((out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || "");
           if (text.trim().length > 20) return json(req, { choices: [{ message: { content: text } }] });
           lastErr = model + ": empty";
