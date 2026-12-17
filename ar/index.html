@@ -183,7 +183,7 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
     <p id="accVerify" class="note" hidden><span data-i="notVerified">بريدك لم يُؤكَّد بعد.</span> <button class="ghost" id="accResend" data-i="resend">أرسل مرة أخرى</button></p>
     <p class="note" data-i="savedCloud">أطفالك وقصصك محفوظة بأمان في حسابك، وتظهر على كل أجهزتك.</p>
     <div id="humanBox" hidden style="background:#fff7e0;border-radius:16px;padding:14px 16px;display:grid;gap:8px"><b data-i="humanQ">آخر خطوة: أكّد أنك لست روبوتًا لتحصل على قصصك الخمس المجانية</b><div id="tsBox"></div></div>
-    <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">الباقة</b>: <span id="accPlanN"></span> · <b data-i="credits">القصص المتبقية</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">شراء قصص</a><button class="alt" id="accPortal" data-i="manage" hidden>إدارة الاشتراك</button><a class="btn alt" href="#admin" id="accAdmin" hidden>Admin</a></div></div>
+    <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">الباقة</b>: <span id="accPlanN"></span> · <b data-i="credits">القصص المتبقية</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">شراء قصص</a><button class="alt" id="accPortal" data-i="manage" hidden>إدارة الاشتراك</button><a class="btn alt" href="#admin" id="accAdmin" hidden data-i="adminL">لوحة الإدارة</a></div></div>
     <div class="row"><button class="alt" id="accPw" data-i="changePw">تغيير كلمة السر</button><button id="accOut" data-i="signOut">تسجيل الخروج</button></div>
     <div><button class="alt" id="accExport" type="button" data-i="exportData">⬇️ تحميل بياناتي</button><p class="note" data-i="exportP">كل ملفات الأطفال والقصص في ملف واحد (JSON).</p></div>
     <hr style="border:0;border-top:1px solid var(--line);width:100%">
@@ -193,7 +193,7 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
 
 <section data-view="admin" class="band" hidden><div class="wrap">
   <a class="btn alt backTop" href="#account" id="admBack">←</a>
-  <h2>Admin</h2>
+  <h2 data-i="adminL">لوحة الإدارة</h2>
   <div class="feat" id="admStats"></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px" id="admSettings"></div>
@@ -253,6 +253,6 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=8bc01200"></script>
+<script src="/assets/app.js?v=f8dd7d15"></script>
 </body>
 </html>
