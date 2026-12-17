@@ -22,7 +22,7 @@ function updNum(i){i=i??cur();const n=count()-2;$("#rNum").textContent=i===0?t("
 $("#pages").addEventListener("scroll",()=>{clearTimeout(updNum.h);updNum.h=setTimeout(()=>updNum(),80)});
 $("#rPrev").onclick=()=>goPage(cur()-1);$("#rNext").onclick=()=>goPage(cur()+1);
 $("#reader").addEventListener("keydown",e=>{const f=RS&&RS.lang==="ar"?-1:1;if(e.key==="ArrowRight")goPage(cur()+f);if(e.key==="ArrowLeft")goPage(cur()-f);if(e.key==="Escape")closeReader()});
-function closeReader(){$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
+function closeReader(){if(RS&&!RS.example&&!RS.shared){const m=cur();if(m!==RS.mark){RS.mark=m;put("stories",{...RS}).catch(()=>{})}}$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
 $("#rClose").onclick=closeReader;
 $("#rBig").onclick=()=>{fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px")};
 $("#rSmall").onclick=()=>{fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px")};
