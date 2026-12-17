@@ -1,6 +1,6 @@
 // StoryMe AI service worker: makes the site installable and opens fast / offline.
-// Pages: network first (always fresh), saved copy when offline. Files and pictures: saved copy first.
-const V = "sm-v2", PICS = "sm-pics";
+// Pages: network first, always asks the server again (no old copy from the browser cache), saved copy when offline. Files and pictures: saved copy first.
+const V = "sm-v3", PICS = "sm-pics";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(["/ar/", "/de/", "/en/", "/icon.svg"]).catch(() => {}))); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== PICS).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
@@ -12,7 +12,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (r.method !== "GET" || u.origin !== location.origin) return; // Firebase, payments: untouched
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then((res) => { const c = res.clone(); caches.open(V).then((x) => x.put(r, c)); return res; }).catch(() => caches.match(r).then((m) => m || caches.match("/ar/"))));
+    e.respondWith(fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => { const c = res.clone(); caches.open(V).then((x) => x.put(r, c)); return res; }).catch(() => caches.match(r).then((m) => m || caches.match("/ar/"))));
     return;
   }
   if (/^\/(assets|img|fonts)\//.test(u.pathname) || /\.(svg|png|webp|jpg|woff2)$/.test(u.pathname)) {
