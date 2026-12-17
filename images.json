@@ -298,5 +298,20 @@
   "file": "img/kid-girl-none.jpg",
   "prompt": "Cute 3D cartoon children's book illustration, soft 3D animated movie style, big round expressive eyes, small cute proportions, smooth soft shading, warm magical golden light, glowing fireflies and little butterflies, rich vibrant colors, highly detailed background, professional picture book quality. Portrait of a 6-year-old girl with light skin, long brown hair, wearing a yellow dress, smiling happily, upper body, soft pastel magical background, safe for children, no text, no letters",
   "seed": 119
+ },
+ {
+  "file": "img/style-water.jpg",
+  "prompt": "Soft watercolor children's book illustration, gentle transparent washes of color, visible watercolor paper texture, delicate fine ink outlines, dreamy soft light, cute characters with big round eyes, professional picture book quality. Wide shot. a 6-year-old girl with light skin, long straight black hair with a small pink butterfly clip, wearing a coral pink t-shirt, denim overalls and white sneakers in a sunny garden. Exactly one cute orange fox beside her, safe for children, no text, no letters",
+  "seed": 18
+ },
+ {
+  "file": "img/style-pastel.jpg",
+  "prompt": "Soft pastel crayon children's book illustration, chalky pastel texture, gentle muted warm colors, cozy and calm, cute characters with big round eyes, rounded simple shapes, professional picture book quality. Wide shot. a 6-year-old girl with light skin, long straight black hair with a small pink butterfly clip, wearing a coral pink t-shirt, denim overalls and white sneakers in a sunny garden. Exactly one cute orange fox beside her, safe for children, no text, no letters",
+  "seed": 58
+ },
+ {
+  "file": "img/style-hand.jpg",
+  "prompt": "Hand-drawn colored pencil children's book illustration, visible pencil strokes and sketchy lines, warm cheerful colors on cream paper, cute characters with big round eyes, professional picture book quality. Wide shot. a 6-year-old girl with light skin, long straight black hair with a small pink butterfly clip, wearing a coral pink t-shirt, denim overalls and white sneakers in a sunny garden. Exactly one cute orange fox beside her, safe for children, no text, no letters",
+  "seed": 33
  }
 ]
