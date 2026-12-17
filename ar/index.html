@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://storyme-img.storyme-ai.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://storyme-img.storyme-ai.workers.dev">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=2cfd258a">
+<link rel="stylesheet" href="/assets/app.css?v=1a8da5a5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/ar/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "اصنع قصة مصورة يكون طفلك بطلها، بالعربية أو الألمانية أو الإنجليزية. رسومات ثلاثية الأبعاد جميلة، قراءة بالصوت، وقصص للأعياد ورمضان. سجّل مجانًا واحصل على 5 قصص.", "keywords": "قصص أطفال, قصص اطفال قبل النوم, قصة باسم طفلك, قصص أطفال بالذكاء الاصطناعي, كتاب أطفال مخصص, قصص مصورة للأطفال, قصص أطفال بالعربي, قصص رمضان للأطفال, تعليم الحروف العربية, قصص أطفال بالألمانية, هدية للأطفال, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar", "mainEntity": [{"@type": "Question", "name": "هل هو آمن للأطفال؟", "acceptedAnswer": {"@type": "Answer", "text": "القصص مكتوبة بلطف وتناسب العمر، وتُفحص قبل الحفظ. ومع ذلك يُفضل أن يقرأ أحد الوالدين القصة أولًا."}}, {"@type": "Question", "name": "ماذا تعرفون عن طفلي؟", "acceptedAnswer": {"@type": "Answer", "text": "فقط الاسم الأول أو اسم الدلع والعمر والأشياء المفضلة. لا صور ولا اسم عائلة. الاسم لا يُرسل أبدًا للذكاء الاصطناعي، وتستطيع حذف كل شيء بنفسك في أي وقت."}}, {"@type": "Question", "name": "هل يمكن أن تكون لغة الموقع مختلفة عن لغة القصة؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. استخدم الموقع بالعربي واصنع القصة بالألماني، أو أي خليط."}}, {"@type": "Question", "name": "هل أستطيع طباعتها؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم: حمّل ملف PDF وافتحه ثم اختر طباعة."}}, {"@type": "Question", "name": "كيف أدفع وكيف ألغي؟", "acceptedAnswer": {"@type": "Answer", "text": "تدفع بأمان عبر Stripe (بطاقة، Apple Pay، Google Pay وغيرها). يمكنك إلغاء الاشتراك الشهري في أي وقت من حسابي ← إدارة الاشتراك، وينتهي في آخر الشهر."}}, {"@type": "Question", "name": "ماذا يحدث لقصصي؟", "acceptedAnswer": {"@type": "Answer", "text": "تبقى قصصك في مكتبتك. والقصص غير المستعملة من الباقة تبقى في حسابك."}}]}</script>
 </head>
@@ -46,6 +46,8 @@
     <a href="#library"><i aria-hidden="true">📚</i><span data-i="nLib">مكتبتي</span></a>
     <a href="#kids"><i aria-hidden="true">🧒</i><span data-i="nKids">الأطفال</span></a>
     <a href="#explore"><i aria-hidden="true">🔭</i><span data-i="nExplore">اكتشف</span></a>
+    <a class="xnav" href="about.html"><i aria-hidden="true">ℹ️</i><span data-i="aboutL">من نحن</span></a>
+    <a class="xnav" href="contact.html"><i aria-hidden="true">✉️</i><span data-i="contactL">تواصل معنا</span></a>
   </nav>
   <div class="tools">
     <button id="accBtn" class="alt" data-i="signIn">تسجيل الدخول</button>
@@ -63,6 +65,7 @@
       <h1 data-i="heroH">اجعل طفلك بطل قصته الخاصة.</h1>
       <p data-i="heroP">اصنع كتب قصص سحرية مخصصة يكون طفلك بطلها، يكتبها الذكاء الاصطناعي ومليئة بالرسومات.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">أنشئ أول قصة</a><a class="btn alt" href="#explore" data-i="cta2">اكتشف القصص</a></div>
+      <p class="mlinks"><a href="about.html" data-i="aboutL">من نحن</a> · <a href="contact.html" data-i="contactL">تواصل معنا</a></p>
       <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
