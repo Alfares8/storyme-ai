@@ -433,12 +433,11 @@ export default {
         })());
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
-      // Only for comparing models (owner test): one model from this list can be asked for by name.
-      const TRY = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-3-12b-it", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.1-8b-instruct-fast", "@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8"];
-      const list = TRY.includes(body.model) ? [body.model] : MODELS;
+      // One page written out in full (task "page"): the big model writes better language; the small one is the backup.
+      const list = body.task === "page" ? ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"] : MODELS;
       for (const model of list) {
         try {
-          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 4000 });
+          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: body.task === "page" ? 900 : 3000 });
           const r = out && out.response;
           const oa = out && Array.isArray(out.output) ? (out.output.find((o) => o.type === "message") || {}).content : null;
           const text = typeof out === "string" ? out

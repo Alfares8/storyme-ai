@@ -101,6 +101,28 @@ function fixScript(js,lg,k){
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
   js.pages.forEach(p=>{p.text=fx(p.text)});
   return n}
+/* Step 2: every page is written out in full at the same time (one request per page, in parallel).
+   The plan model writes short pages; this makes them longer, livelier and in better language (about 4 s for all pages).
+   If a page fails or comes back strange, the short page stays. */
+async function expandPages(js,k,lg){
+  if(wiz.cat==="letters"||wiz.cat==="numbers")return;   // these pages are built around fixed letters/numbers
+  const lname={ar:"Arabic (Modern Standard, simple, no diacritics)",de:"German",en:"English"}[lg];
+  const len=k.age<=4?"40-55 words, 4-5 simple sentences":k.age<=7?"60-80 words, 5-7 sentences":"90-120 words, 7-9 sentences";
+  const q={ar:"«…»",de:"„…“",en:"“…”"}[lg];
+  const plan=js.pages.map((p,i)=>`${i+1}. ${p.text}`).join("\n");
+  const who=`HERO is a ${k.age}-year-old ${k.gender==="girl"?"girl":"boy"}`+heroesExtra().map((x,i)=>`, HERO${i+2} is a ${x.age}-year-old ${x.gender==="girl"?"girl":"boy"}`).join("");
+  const sys=`You are a warm, funny children's book author writing in ${lname}. Reply with the page text only.`;
+  const one=async(i)=>{
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, add something fun or surprising, details the child can imagine (colours, sounds, smells), feelings, natural dialogue in ${q} that does not repeat other pages, and one fun sound word.${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
+      if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim().replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
+      const n=t.split(/\s+/).length,old=js.pages[i].text.split(/\s+/).length;
+      const okScript=lg==="ar"?!/[A-Za-z]{4,}/.test(t.replace(/HERO\d?/g,"")):!/[\u0600-\u06FF]/.test(t);
+      if(n>old&&n<260&&okScript&&!/[{}]/.test(t))js.pages[i].text=t;
+    }catch(e){}finally{clearTimeout(tm)}};
+  await Promise.all(js.pages.map((_,i)=>one(i)));
+}
 async function generate(){
   if(wiz.running)return;
   const k=cache.kids.find(x=>x.id===wiz.kid);if(!k)return;
@@ -125,14 +147,11 @@ async function generate(){
         if(wiz.cat==="letters"){const g=letterGroups(lg,wiz.len);js.pages.forEach((p,i)=>{p.focus=(g[i]||[]).join(" ")})}
         // Quality check: words in the wrong script (e.g. an English word in an Arabic story) are fixed here,
         // without writing the whole story again (that took 2-3 extra calls). Only a story full of them is written again.
-        // Quality check: pages too short or the same sentences again and again -> write it once more.
-        if(a<1){const ws=js.pages.map(p=>String(p.text||"").split(/\s+/).filter(Boolean).length),avg=ws.reduce((x,y)=>x+y,0)/ws.length,need=k.age<=4?28:k.age<=7?40:55;
-          const ss=js.pages.map(p=>p.text).join(" ").split(/[.!?؟«»“”„]+/).map(x=>x.trim()).filter(x=>x.length>6),rep=ss.length-new Set(ss).size;
-          if(avg<need||rep>2){report("story","thin story avg "+Math.round(avg)+" rep "+rep+", retry");js=null;throw new Error("wrong script")}}
         if(a<2){const left=fixScript(js,lg,k);if(left>6){report("story","wrong script "+left+", retry "+(a+1));js=null;throw new Error("wrong script")}if(left)report("story","fixed script "+left)}
       }catch(e){if(e&&e.code)throw e;lastErr=e;stage=0;setGen(genUI(0))}
     }
     if(!js)throw new Error(t("fail")+" ("+(lastErr?.message||"")+")");
+    await expandPages(js,k,lg);fixScript(js,lg,k);
     stage=2;setGen(genUI(2));
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
