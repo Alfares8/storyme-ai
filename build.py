@@ -152,6 +152,76 @@ def head(lang, css_v):
 <link rel="stylesheet" href="/assets/app.css?v={css_v}">"""
 
 
+def marketing():
+    """About, Contact and Blog pages in every language (plain fast HTML, indexed by Google). Returns their paths for the sitemap."""
+    C = json.loads(read("src/content.json"))
+    style = """:root{color-scheme:light dark;--bg:light-dark(#FFF7E9,#1d1a2b);--ink:light-dark(#343044,#f4efff);--mut:light-dark(#817C91,#b9b2cc);--pu:#8B78E6;--card:light-dark(#fff,#2a2540)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Inter,Cairo,system-ui,sans-serif}
+header,main,footer{max-width:780px;margin:auto;padding:0 max(5vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-top:18px;padding-bottom:6px}
+header a{color:var(--ink);text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+header .logo{font:900 22px Nunito,sans-serif;margin-inline-end:auto}
+main{padding-bottom:40px}h1{font:900 clamp(30px,5vw,42px)/1.15 Nunito,Cairo,sans-serif;margin:18px 0}
+h2{font:800 22px/1.3 Nunito,Cairo,sans-serif;margin:26px 0 6px}a{color:var(--pu)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--pu);color:#fff;font-weight:800;text-decoration:none;margin:18px 0}
+.post{background:var(--card);border-radius:18px;padding:16px 20px;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.post h2{margin-top:4px}footer{color:var(--mut);font-size:14px;padding-bottom:30px}"""
+    paths = []
+
+    def page(lang, rel, title, desc, h1, body_html, kind="website"):
+        d = "rtl" if lang == "ar" else "ltr"
+        n = C[lang]["nav"]
+        url = f"{SITE}/{lang}/{rel}"
+        alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/{l}/{rel}">' for l in LANGS)
+        depth = "../" * rel.count("/")
+        ld = json.dumps({"@context": "https://schema.org", "@type": "Article" if kind == "article" else "WebPage", "headline" if kind == "article" else "name": title, "inLanguage": lang, "url": url, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": SITE}}, ensure_ascii=False)
+        html_ = f"""<!DOCTYPE html>
+<html lang="{lang}" dir="{d}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{url}">
+{alts}
+<meta property="og:type" content="{'article' if kind == 'article' else 'website'}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/img/og.jpg">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>{style}</style>
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<header><a class="logo" dir="ltr" href="{depth}./">StoryMe <span style="color:#8B78E6">AI</span></a><a href="{depth}about.html">{n['about']}</a><a href="{depth}blog/">{n['blog']}</a><a href="{depth}contact.html">{n['contact']}</a></header>
+<main><h1>{html.escape(h1)}</h1>
+{body_html}
+<a class="cta" href="{depth}./#create">{n['create']}</a>
+</main>
+<footer>© StoryMe AI · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/agb.html">AGB</a></footer>
+</body>
+</html>
+"""
+        write(f"{lang}/{rel}", html_)
+        paths.append(rel)
+
+    P = lambda xs: "".join(f"<p>{html.escape(x)}</p>" for x in xs)
+    for lang in LANGS:
+        c = C[lang]
+        a = c["about"]; page(lang, "about.html", a["title"], a["desc"], a["h1"], P(a["body"]))
+        k = c["contact"]
+        page(lang, "contact.html", k["title"], k["desc"], k["h1"], P(k["body"]) + f'<p><a class="cta" href="mailto:info@alfares-apps.de">✉️ {html.escape(k["mail"])}: info@alfares-apps.de</a></p><h2>{html.escape(k["faq"])}</h2><p><a href="./#faq">{html.escape(k["faqLink"])}</a></p>')
+        b = c["blog"]
+        lst = "".join(f'<article class="post"><h2><a href="{p["slug"]}.html">{html.escape(p["title"])}</a></h2><p>{html.escape(p["desc"])}</p><a href="{p["slug"]}.html">{c["nav"]["read"]} →</a></article>' for p in c["posts"])
+        page(lang, "blog/index.html", b["title"], b["desc"], b["h1"], lst)
+        for p in c["posts"]:
+            page(lang, f'blog/{p["slug"]}.html', p["title"] + " | StoryMe AI", p["desc"], p["title"], P(p["body"]), "article")
+    return sorted(set(paths))
+
+
 def main():
     T = texts()
     # styles: fonts first (absolute urls), then app css
@@ -207,9 +277,10 @@ def main():
 """
     write("index.html", root)
 
+    extra = marketing()
     urls = "\n".join(
-        f'  <url><loc>{SITE}/{l}/</loc>' + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{SITE}/{a}/"/>' for a in LANGS) + "</url>"
-        for l in LANGS)
+        f'  <url><loc>{SITE}/{l}/{r}</loc>' + "".join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{SITE}/{a}/{r}"/>' for a in LANGS) + "</url>"
+        for r in [""] + [x.replace("index.html", "") for x in extra] for l in LANGS)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>{SITE}/</loc></url>\n{urls}\n</urlset>\n')
     print("built", {"css": len(css), "js": len(js), "v": js_v})
 
