@@ -40,6 +40,10 @@ $("#accBtn").onclick=()=>{if(USER)location.hash="#account";else openAuth("in")};
 $("#accOut").onclick=async()=>{await AUTH.signOut();toast(t("signedOut"));location.hash="#home"};
 $("#accPw").onclick=async()=>{try{AUTH.languageCode=L;await AUTH.sendPasswordResetEmail(USER.email);toast(t("resetSent"))}catch(err){toast(errMsg(err))}};
 $("#accResend").onclick=async()=>{try{AUTH.languageCode=L;await USER.sendEmailVerification();toast(t("verifySent"))}catch(err){toast(errMsg(err))}};
+// GDPR: the parent can take all data with them as one file.
+$("#accExport").onclick=()=>{
+  const data={exported:new Date().toISOString(),site:"storyme.alfares-apps.de",account:{email:USER?USER.email:null,plan:ME?ME.plan||null:null,credits:ME?ME.credits:null},children:cache.kids||[],stories:(cache.stories||[]).map(({tk,...s})=>s)};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="storyme-data.json";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
 $("#accDel").onclick=async()=>{
   if(!USER||!(await ask(t("delAccQ"),t("delAcc"))))return;
   try{

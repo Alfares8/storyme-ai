@@ -1,6 +1,7 @@
 /* ============ Router ============ */
 const VIEWS=["home","explore","kids","create","library","account","admin"];
 function route(){
+  const sh=(location.hash.match(/^#s=([a-z0-9]{8,24})$/)||[])[1];if(sh){location.hash="#home";setTimeout(()=>openShared(sh),300);return}
   let v=(location.hash||"#home").slice(1).split("?")[0];const anchor=v==="pricing";if(!VIEWS.includes(v))v="home";
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));

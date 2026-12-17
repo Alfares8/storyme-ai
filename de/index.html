@@ -180,6 +180,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
     <div id="humanBox" hidden style="background:#fff7e0;border-radius:16px;padding:14px 16px;display:grid;gap:8px"><b data-i="humanQ">Letzter Schritt: Bestätige, dass du ein Mensch bist – dann bekommst du deine 5 Gratis-Geschichten</b><div id="tsBox"></div></div>
     <div id="accPlan" hidden style="display:grid;gap:8px;background:var(--lav);border-radius:16px;padding:14px 16px"><div><b data-i="planL">Tarif</b>: <span id="accPlanN"></span> · <b data-i="credits">Verbleibende Geschichten</b>: <span id="accCred"></span></div><div class="row"><a class="btn" href="#pricing" data-i="buyMore">Geschichten kaufen</a><button class="alt" id="accPortal" data-i="manage" hidden>Abo verwalten</button><a class="btn alt" href="#admin" id="accAdmin" hidden>Admin</a></div></div>
     <div class="row"><button class="alt" id="accPw" data-i="changePw">Passwort ändern</button><button id="accOut" data-i="signOut">Abmelden</button></div>
+    <div><button class="alt" id="accExport" type="button" data-i="exportData">⬇️ Meine Daten herunterladen</button><p class="note" data-i="exportP">Alle Kinderprofile und Geschichten als eine Datei (JSON).</p></div>
     <hr style="border:0;border-top:1px solid var(--line);width:100%">
     <div><b data-i="dangerT">Konto löschen</b><p class="note" data-i="delAccP">Damit werden dein Konto, alle Kinderprofile und alle Geschichten dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</p><button class="alt" id="accDel" style="color:#c0334d" data-i="delAcc">Konto und alle Daten löschen</button></div>
   </div>
@@ -190,6 +191,8 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
   <h2>Admin</h2>
   <div class="feat" id="admStats"></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admSubsT">Plans</b><div id="admSubs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px"></div><b id="admPayT" style="display:block;margin-top:16px">Payments</b><table id="admPays" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
+  <div class="card" style="margin-top:18px;display:grid;gap:8px" id="admSettings"></div>
+  <div class="card" style="margin-top:18px" id="admStats2"></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><table id="admUsers" style="width:100%;border-collapse:collapse;font-size:14px"></table></div>
   <div class="card" style="margin-top:18px;overflow-x:auto"><b id="admLogT">Problems (48 h)</b><table id="admLogs" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
   <div class="card" style="margin-top:18px;display:grid;gap:8px"><b>Links</b><div class="row"><a class="btn" href="https://mail.ovh.net/" target="_blank" rel="noopener">📧 E-Mails (info@)</a><a class="btn alt" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe</a><a class="btn alt" href="https://console.firebase.google.com/project/storyme-ai-2746a/authentication/users" target="_blank" rel="noopener">Firebase</a><a class="btn alt" href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai" target="_blank" rel="noopener">Cloudflare AI</a></div><p class="note" id="admPlans"></p></div>
@@ -222,6 +225,7 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
     <button class="alt ropt" id="rNight" data-i="night">Nacht</button>
     <button class="alt ropt" id="rMark" data-i="mark">Lesezeichen</button>
     <button class="alt" id="rPdf" type="button">📄 PDF</button>
+    <button class="alt" id="rShare" type="button" data-i="share">🔗 Teilen</button>
   </div>
   <div id="pages" tabindex="0"></div>
   <div class="rfoot"><button id="rPrev" aria-label="Previous" data-ia="aPrev">‹</button><b id="rNum"></b><button id="rNext" aria-label="Next" data-ia="aNext">›</button><small id="picNote" class="muted" dir="auto"></small></div>
@@ -240,10 +244,10 @@ var k=season();if(!k)return;var x={"newyear": ["Frohes neues Jahr 2027!", "Lumi 
 </div>
 <footer class="band"><div class="wrap">
   <div><div class="logo" style="color:#fff">Story<b>Me</b>&nbsp;AI</div><p data-i="mission">Wir machen aus der Fantasie jedes Kindes eine Geschichte, die bleibt.</p></div>
-  <div><p class="seo" data-i="seoTxt">StoryMe AI erstellt personalisierte Gutenachtgeschichten und bebilderte Kinderbücher mit dem Namen deines Kindes – Kindergeschichten auf Deutsch, Englisch und Arabisch, mit Vorlesefunktion und Buchstaben-Geschichten.</p><p data-i="foot1">Geschichten werden von KI geschrieben. Eltern sollten sie zuerst lesen.</p><p data-i="foot2">Datenschutz: Der Name des Kindes wird nie an die KI gesendet. Ohne Konto bleiben Geschichten in deinem Browser, mit Konto siehst nur du sie.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Impressum</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">AGB</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Datenschutz</a></p><p>© 2026 StoryMe AI</p></div>
+  <div><p class="seo" data-i="seoTxt">StoryMe AI erstellt personalisierte Gutenachtgeschichten und bebilderte Kinderbücher mit dem Namen deines Kindes – Kindergeschichten auf Deutsch, Englisch und Arabisch, mit Vorlesefunktion und Buchstaben-Geschichten.</p><p class="flinks"><a href="about.html" data-i="aboutL">Über uns</a> · <a href="blog/" data-i="blogL">Blog</a> · <a href="contact.html" data-i="contactL">Kontakt</a></p><p data-i="foot1">Geschichten werden von KI geschrieben. Eltern sollten sie zuerst lesen.</p><p data-i="foot2">Datenschutz: Der Name des Kindes wird nie an die KI gesendet. Ohne Konto bleiben Geschichten in deinem Browser, mit Konto siehst nur du sie.</p><p><button class="btn" id="instBtn" type="button" style="margin-bottom:8px">📲 <span id="instBtnT">Install the app</span></button></p><p><a href="/impressum.html" rel="nofollow" data-i="lImp">Impressum</a> · <a href="/agb.html" rel="nofollow" data-i="lAgb">AGB</a> · <a href="/datenschutz.html" rel="nofollow" data-i="lPriv">Datenschutz</a></p><p>© 2026 StoryMe AI</p></div>
 </div></footer>
 
 <script>window.SM_PAGE_LANG="de"</script>
-<script src="/assets/app.js?v=7e733910"></script>
+<script src="/assets/app.js?v=21b3158f"></script>
 </body>
 </html>
