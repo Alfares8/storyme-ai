@@ -115,7 +115,7 @@ def main():
 
         # 1. weak password must be refused
         s, j = fb("signUp", {"email": box.addr, "password": "123", "returnSecureToken": True})
-        check("Sign-up", "weak password is refused", s == 400 and "WEAK_PASSWORD" in fb_err(j), fb_err(j)[:40])
+        check("Sign-up", "weak password is refused", s == 400 and any(k in fb_err(j) for k in ("WEAK_PASSWORD", "PASSWORD_DOES_NOT_MEET")), fb_err(j)[:40])
 
         # 2. real sign-up
         s, j = fb("signUp", {"email": box.addr, "password": password, "returnSecureToken": True})
