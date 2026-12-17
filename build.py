@@ -146,6 +146,8 @@ def head(lang, css_v):
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="StoryMe"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://storyme-img.storyme-ai.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://storyme-img.storyme-ai.workers.dev">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
 <link rel="stylesheet" href="/assets/app.css?v={css_v}">"""
 

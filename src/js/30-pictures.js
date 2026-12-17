@@ -12,7 +12,8 @@ function heroDesc(k){if(!k)return"a cheerful child";const girl=k.gender==="girl"
 const aiURL=(p,seed,tk)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`+(tk?`&t=${tk}`:"");
 function aimg(prompt,seed,fallback,w,h,tk){tk=tk||TK;if(PAY_ON&&!tk)return fallback;const p=prompt+", safe for children, no text, no letters";return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(p,seed,tk))}"></span>`}
 const deco=(p,seed,fb)=>fb;
-const stat=(name,fb)=>`<span class="ai wait">${fb}<img alt="" src="/img/${name}.webp" loading="lazy" decoding="async" width="768" height="768" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`;
+// Small cards get a 400 px (img/s/) or 560 px (img/m/) copy when that is enough for the screen; big pictures (reader, hero) keep 768 px.
+const stat=(name,fb,big)=>`<span class="ai wait">${fb}<img alt="" src="/img/${name}.webp"${big?"":` srcset="/img/s/${name}.webp 400w, /img/m/${name}.webp 560w, /img/${name}.webp 768w" sizes="(max-width:700px) 46vw, 300px"`} loading="lazy" decoding="async" width="768" height="768" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`;
 const Q=[];let active=0;
 /* When the free daily picture allowance is used up, keep the drawings and try again later (every 10 min). */
 function outUntil(){try{return +sessionStorage.getItem("sm_out")||0}catch(e){return 0}}
