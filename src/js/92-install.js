@@ -52,3 +52,19 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("#instSheet").hidden=true})
 $("#instGo").addEventListener("click",async()=>{if(!INST_EVT)return;INST_EVT.prompt();await INST_EVT.userChoice.catch(()=>{});INST_EVT=null;$("#instSheet").hidden=true});
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 instUI();$("#lang").addEventListener("change",instUI);
+
+/* Auto update: installed apps and long-open tabs keep the old page. Check for a new version when the app comes back to the front,
+   every 15 minutes and 5 s after start. Reload by itself when nothing is in progress; otherwise show a small "update" button. */
+(function(){const me=(document.querySelector('script[src*="app.js?v="]')||{}).src||"";const cur=me.split("v=")[1];if(!cur)return;let busy=false;
+  const lang=document.documentElement.lang||"ar";
+  const quiet=()=>{const rd=document.getElementById("reader");return !(rd&&!rd.hidden)&&!/^#(create|admin)/.test(location.hash)};
+  const btn=()=>{if(document.getElementById("updBtn"))return;const b=document.createElement("button");b.id="updBtn";b.type="button";b.textContent=t("updT");
+    Object.assign(b.style,{position:"fixed",zIndex:60,left:"50%",transform:"translateX(-50%)",bottom:"calc(96px + env(safe-area-inset-bottom))",background:"#7c6cf0",color:"#fff",border:0,borderRadius:"999px",padding:"10px 18px",font:"700 15px inherit",boxShadow:"0 6px 20px rgba(0,0,0,.3)"});
+    b.onclick=()=>location.reload();document.body.appendChild(b)};
+  async function chk(){if(busy||!navigator.onLine)return;busy=true;try{
+    const h=await (await fetch("/"+lang+"/?u="+Date.now(),{cache:"no-store"})).text();const m=h.match(/app\.js\?v=([a-z0-9]+)/);
+    if(m&&m[1]!==cur){try{const r=await navigator.serviceWorker?.getRegistration();r&&r.update()}catch(e){}
+      let tried="";try{tried=sessionStorage.getItem("sm_upd")||""}catch(e){}
+      if(quiet()&&tried!==m[1]){try{sessionStorage.setItem("sm_upd",m[1])}catch(e){}location.reload()}else btn()}
+  }catch(e){}busy=false}
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setInterval(chk,15*60*1000);setTimeout(chk,5000)})();
