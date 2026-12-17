@@ -27,7 +27,7 @@ function renderWiz(){
   const last=wiz.step===4;
   // Back button at the top too, so it is visible without scrolling.
   if(wiz.step>0)h=`<button class="ghost backTop" id="wBack2">${document.dir==="rtl"?"→":"←"} ${t("back")}</button>`+h;
-  h+=`<div class="nav2"><button class="alt" id="wBack" ${wiz.step===0?"disabled":""}>${t("back")}</button><button id="wNext" ${(wiz.step===0&&!k)?"disabled":""}>${last?t("create"):t("next")}</button></div>`;
+  h+=`<div class="nav2"><button class="alt" id="wBack">${t("back")}</button><button id="wNext" ${(wiz.step===0&&!k)?"disabled":""}>${last?t("create"):t("next")}</button></div>`;
   W.innerHTML=h;
 }
 function saveStep(){if(wiz.step===2){wiz.idea=$("#wIdea").value.trim();wiz.extra=$("#wExtra").value.trim()}if(wiz.step===3&&$("#wName"))wiz.storyName=$("#wName").value.trim()}
@@ -37,6 +37,7 @@ $("#wiz").addEventListener("click",e=>{
   if(d.w){const a=wiz.with||[];wiz.with=a.includes(d.w)?a.filter(x=>x!==d.w):a.length<2?[...a,d.w]:a}
   else if(d.k){wiz.kid=d.k;wiz.nameLang=null;wiz.with=(wiz.with||[]).filter(x=>x!==d.k)}else if(d.c)wiz.cat=d.c;else if(d.m){saveStep();wiz.moral=d.m}else if(d.a){saveStep();wiz.animal=d.a}else if(d.l){saveStep();wiz.lang=d.l}else if(d.n)wiz.len=+d.n;else if(d.s)wiz.style=d.s;
   else if(b.id==="addKid"){wiz.returnTo=1;location.hash="#kids";return}
+  else if((b.id==="wBack"||b.id==="wBack2")&&wiz.step===0){saveStep();let inSite=false;try{inSite=!!sessionStorage.getItem("sm_nav")}catch(e){}if(inSite)history.back();else location.hash="#home"}
   else if(b.id==="wBack"||b.id==="wBack2"){saveStep();wiz.step=Math.max(0,wiz.step-1);window.scrollTo(0,0)}
   else if(b.id==="wNext"){saveStep();if(wiz.step===3&&!wiz.storyName){$("#wName").focus();toast(t("nameNeed"));return}if(wiz.step===4){generate();return}wiz.step++;window.scrollTo(0,0)}
   renderWiz();
