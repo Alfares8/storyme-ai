@@ -41,7 +41,7 @@ const picType = (b) => (isWebp(b) ? "image/webp" : "image/jpeg");
 // Variable (plain text): TURNSTILE_SITEKEY  the public Turnstile site key shown to the browser
 // While FB_SA is missing the worker behaves like before (pictures for the website only).
 
-const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de", "https://claude.ai"];
+const ALLOWED = ["https://alfares8.github.io", "https://storyme.alfares-apps.de"];
 const SITE = "https://storyme.alfares-apps.de";
 const PROJECT = "storyme-ai-2746a";
 const ADMIN_UIDS = ["JLb5RCSuOHWQJWSH2XiHetXhxwk2"];
@@ -58,6 +58,8 @@ const welcome = (a) => {
 const PIC_DAY = 40;      // free accounts: new pictures per day (about 3 full stories)
 const PIC_DAY_PAID = 150; // paying accounts: many full stories per day (only an abuse guard)
 const STORY_PICS = 36;   // per story: cover + up to 10 pages, plus two full redraws – a paid story is never cut short
+const TEXT_DAY = 80;       // free accounts: story-writing calls per day (about 5 stories)
+const TEXT_DAY_PAID = 300; // paying accounts: abuse guard only
 const STORY_HOURS = 48;  // a story ticket works this long
 const avail = (a) => (a.credits || 0) + ((a.bonusUntil || 0) > Date.now() ? (a.bonus || 0) : 0);
 // Prices in cents (EUR). credits = stories per month (subscriptions) or per purchase.
@@ -120,7 +122,7 @@ async function verifyIdToken(token) {
   const head = JSON.parse(new TextDecoder().decode(fromB64u(h)));
   const body = JSON.parse(new TextDecoder().decode(fromB64u(p)));
   const now = Date.now() / 1000;
-  if (body.aud !== PROJECT || body.iss !== "https://securetoken.google.com/" + PROJECT || body.exp < now || !body.sub) throw new Error("token");
+  if (head.alg !== "RS256" || body.aud !== PROJECT || body.iss !== "https://securetoken.google.com/" + PROJECT || body.exp < now || !body.sub || (body.iat || 0) > now + 300) throw new Error("token");
   if (!JWKS || Date.now() - JWKS_AT > 3600e3) {
     JWKS = (await (await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")).json()).keys;
     JWKS_AT = Date.now();
@@ -425,6 +427,12 @@ export default {
       if (env.FB_SA) {
         const tk = await readTicket(env, url.searchParams.get("t"));
         if (!tk) return json(req, { error: "ticket" }, 402);
+        // Fair use: story writing per account and day (a 10-page story needs about 15 calls).
+        if (env.IMGS && tk.u && !ADMIN_UIDS.includes(tk.u)) {
+          const xKey = `x:${tk.u}:${new Date().toISOString().slice(0, 10)}`, xN = +(await env.IMGS.get(xKey)) || 0;
+          if (xN >= (tk.p ? TEXT_DAY_PAID : TEXT_DAY)) { ctx.waitUntil(logErr(env, { k: "limit", m: "text day limit", u: tk.u })); return json(req, { error: "limit" }, 429); }
+          ctx.waitUntil(env.IMGS.put(xKey, String(xN + 1), { expirationTtl: 2 * 86400 }).catch(() => {}));
+        }
       }
       let body;
       try { body = await req.json(); } catch (e) { return json(req, { error: "bad" }, 400); }
@@ -487,6 +495,12 @@ export default {
     if (url.pathname === "/log" && req.method === "POST") {
       const o = req.headers.get("Origin") || "";
       if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403 });
+      const ip = req.headers.get("CF-Connecting-IP") || "?";
+      if (env.IMGS) {
+        const lKey = `l:${ip}:${new Date().toISOString().slice(0, 13)}`, lN = +(await env.IMGS.get(lKey)) || 0;
+        if (lN >= 30) return new Response(null, { status: 204, headers: cors(req) }); // too many reports from one visitor this hour: ignore quietly
+        ctx.waitUntil(env.IMGS.put(lKey, String(lN + 1), { expirationTtl: 7200 }).catch(() => {}));
+      }
       const b = await req.text();
       if (b.length < 4000) { try { const j = JSON.parse(b); ctx.waitUntil(logErr(env, { k: String(j.k || "?"), m: String(j.m || ""), p: String(j.p || ""), ua: String(j.ua || ""), app: !!j.app })); } catch (e) {} }
       return new Response(null, { status: 204, headers: cors(req) });
@@ -593,7 +607,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         if (!s || !Array.isArray(s.pages) || !s.pages.length) return json(req, { error: "story" }, 400);
         // Only what the reader needs; no account data.
         const pick = (o, k) => Object.fromEntries(k.filter((x) => o && o[x] != null).map((x) => [x, o[x]]));
-        const copy = { ...pick(s, ["id", "title", "subtitle", "lang", "cat", "style", "animal", "seed", "tk", "moral", "cover_img", "created"]),
+        const copy = { ...pick(s, ["id", "title", "subtitle", "lang", "cat", "style", "animal", "seed", "moral", "cover_img", "created"]),
           kid: pick(s.kid, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"]),
           kids2: (s.kids2 || []).slice(0, 3).map((k) => pick(k, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"])),
           pages: s.pages.slice(0, 16).map((p) => pick(p, ["text", "img", "scene", "time", "mood", "pose", "animal", "focus", "focusWord"])) };

@@ -15,7 +15,7 @@ function heroDesc(k){if(!k)return"a cheerful child";const girl=k.gender==="girl"
   const base=`a ${k.age||6}-year-old ${girl?"girl":"boy"} with ${SKIN[k.skin]||"light"} skin`;
   const hair=`${HAIR[k.hair==="scarf"?"long":k.hair]||"short"} ${hc} hair`;
   return girl?`${base}, ${hair} with a small pink butterfly clip, wearing a ${sh} t-shirt, denim overalls and white sneakers`:`${base}, ${hair}, wearing a ${sh} t-shirt, blue denim shorts, brown boots and a small brown backpack`}
-const aiURL=(p,seed,tk)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`+(tk?`&t=${tk}`:"");
+const aiURL=(p,seed,tk)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`+(tk&&tk!=="shared"?`&t=${tk}`:"");
 function aimg(prompt,seed,fallback,w,h,tk){tk=tk||TK;if(PAY_ON&&!tk)return fallback;const p=prompt+", safe for children, no text, no letters";return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(p,seed,tk))}"></span>`}
 const deco=(p,seed,fb)=>fb;
 // Small cards get a 400 px (img/s/) or 560 px (img/m/) copy when that is enough for the screen; big pictures (reader, hero) keep 768 px.

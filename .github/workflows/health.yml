@@ -1,0 +1,30 @@
+# Daily health check of the LIVE site: is everything working for customers?
+# Runs every morning (about 07:43 Berlin time) and can be started by hand (Run workflow).
+# The report is shown on the run page. If something is broken the run turns red ❌
+# and GitHub e-mails the owner.
+name: StoryMe health check
+on:
+  schedule:
+    - cron: "43 6 * * *"
+  workflow_dispatch:
+  pull_request:            # when the checker itself is changed, run it once to see it works
+    paths: [tests/health.py, .github/workflows/health.yml]
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/health.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-report
+          path: tests/out/health.md

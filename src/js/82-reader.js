@@ -3,7 +3,7 @@ let RS=null,fs=21;
 // Learning stories: the exact letter / number is shown by the page itself (AI pictures cannot write letters correctly).
 function focusCard(p,lang){if(!p.focus)return "";return `<span lang="${esc(lang)}" style="position:absolute;top:12px;inset-inline-start:12px;z-index:2;min-width:84px;padding:8px 14px;border-radius:20px;background:#fff;color:#2b2640;box-shadow:0 6px 18px rgba(0,0,0,.25);text-align:center;font:900 ${p.focus.length>3?34:52}px/1.6 Cairo,Nunito,sans-serif;max-width:70%">${esc(p.focus)}${p.focusWord?`<small style="display:block;font-size:16px;font-weight:700;color:#7a6bd6">${esc(p.focusWord)}</small>`:""}</span>`}
 function pageArt(s,p,i){if(p.focus)return `<span style="position:relative;display:block">${pageArt0(s,p,i)}${focusCard(p,s.lang)}</span>`;return pageArt0(s,p,i)}
-function pageArt0(s,p,i){const fb=art({scene:p.scene,time:p.time,seed:(s.seed||s.id)+i,kid:s.kid,animal:p.animal===false?"none":s.animal,style:"cartoon",pose:p.pose,label:p.text});return s.example?stat(`${s.id}-${i}`,fb,1):p.img?aimg(picPrompt(s,p.img),sSeed(s)+i+1,fb,0,0,s.tk):fb}
+function pageArt0(s,p,i){const fb=art({scene:p.scene,time:p.time,seed:(s.seed||s.id)+i,kid:s.kid,animal:p.animal===false?"none":s.animal,style:"cartoon",pose:p.pose,label:p.text});return s.example?stat(`${s.id}-${i}`,fb,1):p.img?aimg(picPrompt(s,p.img),sSeed(s)+i+1,fb,0,0,s.shared?"shared":s.tk):fb}
 function openReader(s){
   if(!s)return;RS=s;const rtl=s.lang==="ar";
   $("#rTitle").textContent=s.title;$("#rTitle").dir=rtl?"rtl":"ltr";
