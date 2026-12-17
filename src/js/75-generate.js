@@ -29,7 +29,7 @@ function prompt(k,lg,an){
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${x.likes}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
-${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ". In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
+${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Introduce every letter in a DIFFERENT playful way (finding an object, a sound, a little game, a rhyme, a guess) and never repeat the same sentence pattern (not "this is the letter X, it is in the word Y" again and again). Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ". In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
@@ -105,21 +105,25 @@ function fixScript(js,lg,k){
    The plan model writes short pages; this makes them longer, livelier and in better language (about 4 s for all pages).
    If a page fails or comes back strange, the short page stays. */
 async function expandPages(js,k,lg){
-  if(wiz.cat==="letters"||wiz.cat==="numbers")return;   // these pages are built around fixed letters/numbers
   const lname={ar:"Arabic (Modern Standard, simple, no diacritics)",de:"German",en:"English"}[lg];
   const len=k.age<=4?"40-55 words, 4-5 simple sentences":k.age<=7?"60-80 words, 5-7 sentences":"90-120 words, 7-9 sentences";
   const q={ar:"«…»",de:"„…“",en:"“…”"}[lg];
   const plan=js.pages.map((p,i)=>`${i+1}. ${p.text}`).join("\n");
   const who=`HERO is a ${k.age}-year-old ${k.gender==="girl"?"girl":"boy"}`+heroesExtra().map((x,i)=>`, HERO${i+2} is a ${x.age}-year-old ${x.gender==="girl"?"girl":"boy"}`).join("");
   const sys=`You are a warm, funny children's book author writing in ${lname}. Reply with the page text only.`;
+  const SND={ar:["بوم!","ووووش!","طق طق!","هوب!","شششش!","بلوب!","تك تك!","زززز!","دق دق!","واو!","فرررر!","طاخ!"],de:["Bumm!","Wusch!","Klopf klopf!","Hopp!","Psst!","Blubb!","Tick tack!","Summ!","Platsch!","Juhu!","Flatter!","Knack!"],en:["Boom!","Whoosh!","Knock knock!","Hop!","Shhh!","Bloop!","Tick tock!","Buzz!","Splash!","Hooray!","Flutter!","Crack!"]}[lg];
   const one=async(i)=>{
-    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, add something fun or surprising, details the child can imagine (colours, sounds, smells), feelings, natural dialogue in ${q} that does not repeat other pages, and one fun sound word.${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
+    const pg=js.pages[i],teach=pg.focus?` This page teaches: ${pg.focus}${pg.focus_word?" (words: "+pg.focus_word+")":""}. Mention every one of these and its word, each in a DIFFERENT playful way (a game, a sound, finding something, a guess), never the same sentence pattern twice.`:"";
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Use this sound word once: ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
       if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim().replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
       const n=t.split(/\s+/).length,old=js.pages[i].text.split(/\s+/).length;
-      const okScript=lg==="ar"?!/[A-Za-z]{4,}/.test(t.replace(/HERO\d?/g,"")):!/[\u0600-\u06FF]/.test(t);
-      if(n>old&&n<260&&okScript&&!/[{}]/.test(t))js.pages[i].text=t;
+      // a few words in the wrong script are cleaned later (fixScript); only a page full of them is dropped
+      const bad=(lg==="ar"?t.replace(/HERO\d?/g,"").match(/[A-Za-z]{3,}/g):t.match(/[\u0600-\u06FF]{2,}/g))||[];
+      // pages that teach letters/numbers must still contain every word of that page
+      const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim()).filter(Boolean),keepsWords=words.every(w=>t.includes(w));
+      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t))js.pages[i].text=t;else report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length);
     }catch(e){}finally{clearTimeout(tm)}};
   await Promise.all(js.pages.map((_,i)=>one(i)));
 }
