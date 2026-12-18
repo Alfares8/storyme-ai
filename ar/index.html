@@ -75,10 +75,10 @@
     <div id="festArt"></div>
     <div><h2 id="festT"></h2><p id="festP"></p><a class="btn" href="#create" id="festBtn"></a></div>
   </div></div>
-<script>(function(){const SEASONS=[["newyear","12-10","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];
+<script>(function(){const SEASONS=[["christmas","12-01","12-26"],["newyear","12-27","01-07"],["ramadan","2027-02-06","2027-03-08"],["eid","2027-03-09","2027-03-13"],["eid","2027-05-15","2027-05-20"],["ramadan","2028-01-26","2028-02-25"],["eid","2028-02-26","2028-03-01"],["eid","2028-05-04","2028-05-08"]];
 function season(){const d=new Date(),y=d.getFullYear(),pad=n=>String(n).padStart(2,"0"),md=pad(d.getMonth()+1)+"-"+pad(d.getDate()),ymd=y+"-"+md;
-  for(const [k,a,b] of SEASONS){if(a.length===5){if(md>=a||md<=b)return k}else if(ymd>=a&&ymd<=b)return k}return null}
-var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير، سنة 2027 سعيدة!", "لومي يحتفل معكم! اصنع قصة رأس سنة يكون طفلك بطلها.", "اصنع قصة رأس السنة", "ليلة رأس سنة سحرية مع ألعاب نارية وقرية مغطاة بالثلج وأمنية للعام الجديد"], "ramadan": ["رمضان كريم!", "لومي يضيء الفانوس. اصنع قصة رمضانية لطيفة عن المشاركة واللطف.", "اصنع قصة رمضانية", "أمسية رمضانية دافئة مع الفوانيس وإفطار مع الجيران ومساعدة الآخرين"], "eid": ["عيد مبارك!", "لومي يحمل الهدايا والبالونات. اصنع قصة عيد مفرحة لطفلك.", "اصنع قصة العيد", "صباح عيد مفرح مع الملابس الجديدة وزيارة العائلة والهدايا وتوزيع الحلويات"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
+  for(const [k,a,b] of SEASONS){if(a.length===5){if(a<=b?(md>=a&&md<=b):(md>=a||md<=b))return k}else if(ymd>=a&&ymd<=b)return k}return null}
+var k=season();if(!k)return;var x={"christmas": ["عيد ميلاد مجيد!", "لومي يغلّف الهدايا. اصنع قصة عيد ميلاد دافئة يكون طفلك بطلها.", "اصنع قصة عيد الميلاد", "ليلة عيد ميلاد دافئة في قرية مغطاة بالثلج، مع الأضواء والحلويات وهدية صغيرة لصديق"], "newyear": ["كل عام وأنتم بخير، سنة 2027 سعيدة!", "لومي يحتفل معكم! اصنع قصة رأس سنة يكون طفلك بطلها.", "اصنع قصة رأس السنة", "ليلة رأس سنة سحرية مع ألعاب نارية وقرية مغطاة بالثلج وأمنية للعام الجديد"], "ramadan": ["رمضان كريم!", "لومي يضيء الفانوس. اصنع قصة رمضانية لطيفة عن المشاركة واللطف.", "اصنع قصة رمضانية", "أمسية رمضانية دافئة مع الفوانيس وإفطار مع الجيران ومساعدة الآخرين"], "eid": ["عيد مبارك!", "لومي يحمل الهدايا والبالونات. اصنع قصة عيد مفرحة لطفلك.", "اصنع قصة العيد", "صباح عيد مفرح مع الملابس الجديدة وزيارة العائلة والهدايا وتوزيع الحلويات"]}[k];var f=document.getElementById('fest');f.hidden=false;document.getElementById('festT').textContent=x[0];document.getElementById('festP').textContent=x[1];var b=document.getElementById('festBtn');b.textContent=x[2];b.dataset.idea=x[3];var a=document.getElementById('festArt');a.dataset.k=k;a.innerHTML='<span class="ai pre"><img alt="" src="/img/mascot-'+k+'.webp" width="768" height="768" class="ok" decoding="async"></span>'})()</script>
   <div class="band"><div class="wrap">
     <h2 data-i="howT">كيف يعمل</h2>
     <div class="steps">
@@ -253,6 +253,6 @@ var k=season();if(!k)return;var x={"newyear": ["كل عام وأنتم بخير�
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=f227f65c"></script>
+<script src="/assets/app.js?v=6dac50a1"></script>
 </body>
 </html>
