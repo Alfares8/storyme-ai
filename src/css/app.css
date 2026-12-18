@@ -122,7 +122,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 .rbar button{padding:8px 12px;font-size:14px}
 #pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--bg)}
 #pages::-webkit-scrollbar{display:none}
-.pg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(12px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;color:var(--ink)}
+.pg{flex:0 0 100%;min-width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(12px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;color:var(--ink)}
 .pg .tx{font-size:var(--fs,21px);line-height:1.7;font-family:Nunito,Cairo,sans-serif;font-weight:600}
 .pg .tx[dir=rtl]{font-family:Cairo,sans-serif}
 .pg.cover{text-align:center}

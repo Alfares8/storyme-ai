@@ -104,6 +104,8 @@ function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
 function heroesExtra(){return (wiz.with||[]).map(id=>cache.kids.find(x=>x.id===id)).filter(Boolean).slice(0,2)}
 /* Fix words in the wrong script inside the story text. Returns how many such words were left and removed. */
+// letters of scripts no story uses (Chinese, Japanese, Korean, Cyrillic, Hebrew, Hindi, Thai): the model sometimes slips one in ("ي跳")
+const FOREIGN=/[\u0400-\u04FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/;
 function fixScript(js,lg,k){
   const ar=lg==="ar",heroes=[k,...heroesExtra()],names=[NAME,...NAMES2];
   const lat=x=>(x&&(x.nameLat||(!isAr(x.name||"")?x.name:"")))||"",arn=x=>(x&&(x.nameAr||(isAr(x.name||"")?x.name:"")))||"";
@@ -113,6 +115,7 @@ function fixScript(js,lg,k){
     heroes.forEach((h,i)=>{const from=ar?lat(h):arn(h),to=names[i];if(from&&to&&from!==to)v=v.split(from).join(to)});
     const wrong=ar?/[A-Za-z][A-Za-z'’-]*/g:/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F]*/g;
     v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
+    v=v.replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),()=>(n++,""));
     v=v.replace(wrong,w=>/^HERO\d?$/.test(w)||keep.has(w)?w:(n++,""));
     return v.replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
@@ -141,7 +144,7 @@ async function expandPages(js,k,lg){
       // pages that teach letters/numbers must still contain every word of that page
       // (most of their words must still be there; the letters themselves are shown on the page card anyway)
       const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim().replace(/^ال/,"")).filter(Boolean),hits=words.filter(w=>t.includes(w)).length,keepsWords=!words.length||hits>=Math.ceil(words.length*0.6);
-      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)){js.pages[i].text=t;return true}
+      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)&&!FOREIGN.test(t)){js.pages[i].text=t;return true}
       report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length+" words "+hits+"/"+words.length);return false;
     }catch(e){return false}finally{clearTimeout(tm)}};
   const done=await Promise.all(js.pages.map((_,i)=>one(i)));

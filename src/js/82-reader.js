@@ -19,13 +19,18 @@ function cur(){const p=$("#pages");return Math.round(Math.abs(p.scrollLeft)/p.cl
 function count(){return $("#pages").children.length}
 function goPage(i,behavior){const p=$("#pages");i=Math.max(0,Math.min(count()-1,i));p.children[i].scrollIntoView({behavior:behavior||"smooth",block:"nearest",inline:"start"});updNum(i)}
 function updNum(i){i=i??cur();const n=count()-2;$("#rNum").textContent=i===0?t("coverL"):i>n?t("theEnd"):`${i} / ${n}`;const pg=$("#pages").children[i];if(pg){prio(pg.querySelector("img[data-src]"));const nx=$("#pages").children[i+1];if(nx)prio(nx.querySelector("img[data-src]"))}}
-$("#pages").addEventListener("scroll",()=>{clearTimeout(updNum.h);updNum.h=setTimeout(()=>updNum(),80)});
+// Safari (iPad/iPhone), above all with Arabic (right to left), after rotating or A+/A-, can stop between two pages
+// (half picture, text cut off): when scrolling has stopped, the page is snapped back into place.
+function reSnap(){const p=$("#pages");if(!p||!p.clientWidth||p.closest("[hidden]"))return;const off=Math.abs(p.scrollLeft)%p.clientWidth;if(off>2&&p.clientWidth-off>2)goPage(cur(),"auto")}
+$("#pages").addEventListener("scroll",()=>{clearTimeout(updNum.h);updNum.h=setTimeout(()=>{updNum();reSnap()},140)});
+addEventListener("resize",()=>{clearTimeout(reSnap.h);reSnap.h=setTimeout(()=>goPage(reSnap.i??cur(),"auto"),200)});
+$("#pages").addEventListener("scroll",()=>{reSnap.i=cur()},{passive:true});
 $("#rPrev").onclick=()=>goPage(cur()-1);$("#rNext").onclick=()=>goPage(cur()+1);
 $("#reader").addEventListener("keydown",e=>{const f=RS&&RS.lang==="ar"?-1:1;if(e.key==="ArrowRight")goPage(cur()+f);if(e.key==="ArrowLeft")goPage(cur()-f);if(e.key==="Escape")closeReader()});
 function closeReader(){if(RS&&!RS.example&&!RS.shared){const m=cur();if(m!==RS.mark){RS.mark=m;put("stories",{...RS}).catch(()=>{})}}$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
 $("#rClose").onclick=closeReader;
-$("#rBig").onclick=()=>{fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px")};
-$("#rSmall").onclick=()=>{fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px")};
+$("#rBig").onclick=()=>{const i=cur();fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px");goPage(i,"auto")};
+$("#rSmall").onclick=()=>{const i=cur();fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px");goPage(i,"auto")};
 $("#rNight").onclick=()=>{const r=$("#reader");r.classList.toggle("night");$("#rNight").classList.toggle("on",r.classList.contains("night"))};
 $("#rMore").onclick=()=>{const r=$("#reader");r.classList.toggle("more");$("#rMore").setAttribute("aria-expanded",r.classList.contains("more"))};
 $("#rPdf").onclick=()=>{if(RS)download(RS)};
