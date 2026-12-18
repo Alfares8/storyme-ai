@@ -104,6 +104,8 @@ function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
 function heroesExtra(){return (wiz.with||[]).map(id=>cache.kids.find(x=>x.id===id)).filter(Boolean).slice(0,2)}
 /* Fix words in the wrong script inside the story text. Returns how many such words were left and removed. */
+// letters of scripts no story uses (Chinese, Japanese, Korean, Cyrillic, Hebrew, Hindi, Thai): the model sometimes slips one in ("ي跳")
+const FOREIGN=/[\u0400-\u04FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/;
 function fixScript(js,lg,k){
   const ar=lg==="ar",heroes=[k,...heroesExtra()],names=[NAME,...NAMES2];
   const lat=x=>(x&&(x.nameLat||(!isAr(x.name||"")?x.name:"")))||"",arn=x=>(x&&(x.nameAr||(isAr(x.name||"")?x.name:"")))||"";
@@ -113,6 +115,7 @@ function fixScript(js,lg,k){
     heroes.forEach((h,i)=>{const from=ar?lat(h):arn(h),to=names[i];if(from&&to&&from!==to)v=v.split(from).join(to)});
     const wrong=ar?/[A-Za-z][A-Za-z'’-]*/g:/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F]*/g;
     v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
+    v=v.replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),()=>(n++,""));
     v=v.replace(wrong,w=>/^HERO\d?$/.test(w)||keep.has(w)?w:(n++,""));
     return v.replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
@@ -131,7 +134,7 @@ async function expandPages(js,k,lg){
   const SND={ar:["بوم!","ووووش!","طق طق!","هوب!","شششش!","بلوب!","تك تك!","زززز!","دق دق!","واو!","فرررر!","طاخ!"],de:["Bumm!","Wusch!","Klopf klopf!","Hopp!","Psst!","Blubb!","Tick tack!","Summ!","Platsch!","Juhu!","Flatter!","Knack!"],en:["Boom!","Whoosh!","Knock knock!","Hop!","Shhh!","Bloop!","Tick tock!","Buzz!","Splash!","Hooray!","Flutter!","Crack!"]}[lg];
   const one=async(i)=>{
     const pg=js.pages[i],teach=pg.focus?` This page teaches: ${pg.focus}${pg.focus_word?" (words: "+pg.focus_word+")":""}. Mention every one of these and its word, each in a DIFFERENT playful way (a game, a sound, finding something, a guess), never the same sentence pattern twice.`:"";
-    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}. Keep what happens on this page and the same names, do not add any new character or name that is not already in the plan, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Put everything characters say in ${q}.${lg==="de"?" Use correct German grammar, articles and genders.":""} Use this sound word once: ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}.${(pg.img||pg.image)?` The picture of this page shows: "${String(pg.img||pg.image).replace(/, original character designs.*$/,"")}". Your text must fit this picture: everything important you describe (animals, objects, places, actions) must be something the picture shows; do not add new animals, objects or places that are not in the picture.`:""} Keep what happens on this page and the same names, do not add any new character or name that is not already in the plan, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Put everything characters say in ${q}.${lg==="de"?" Use correct German grammar, articles and genders.":""} If it fits naturally, use this sound word once as an exclamation on its own (never as a noun inside a sentence): ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
       if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim().replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
@@ -141,7 +144,7 @@ async function expandPages(js,k,lg){
       // pages that teach letters/numbers must still contain every word of that page
       // (most of their words must still be there; the letters themselves are shown on the page card anyway)
       const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim().replace(/^ال/,"")).filter(Boolean),hits=words.filter(w=>t.includes(w)).length,keepsWords=!words.length||hits>=Math.ceil(words.length*0.6);
-      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)){js.pages[i].text=t;return true}
+      if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)&&!FOREIGN.test(t)){js.pages[i].text=t;return true}
       report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length+" words "+hits+"/"+words.length);return false;
     }catch(e){return false}finally{clearTimeout(tm)}};
   const done=await Promise.all(js.pages.map((_,i)=>one(i)));
