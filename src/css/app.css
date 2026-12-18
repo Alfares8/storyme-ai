@@ -128,7 +128,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 .pg.cover{text-align:center}
 .pg.cover h1{font-size:clamp(30px,5vw,48px)}
 @media(max-width:760px){.pg{grid-template-columns:1fr;align-content:start}}
-.pg .ai{max-width:min(100%,calc((100dvh - 170px)*4/3));width:100%;margin:auto}
+.pg .ai{max-width:min(100%,calc(100dvh - 170px));width:100%;margin:auto;aspect-ratio:1/1}.pg .ai>svg{width:100%;height:100%}
 .rfoot{direction:ltr;flex-wrap:wrap;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;border-top:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rfoot b{min-width:70px;text-align:center}
 .rbar .on{background:var(--ye);color:#343044}
