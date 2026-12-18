@@ -492,6 +492,21 @@ export default {
       ctx.waitUntil(logErr(env, { k: "ai", m: "text " + lastErr }));
       return json(req, { error: quota ? "quota" : "busy" }, 429);
     }
+    // Anonymous visit count (no IP, no cookie): one hit per browser tab session.
+    if (url.pathname === "/hit" && req.method === "POST") {
+      const o = req.headers.get("Origin") || "";
+      if (!ALLOWED.includes(o) || !env.IMGS) return new Response(null, { status: 204, headers: cors(req) });
+      let b = {}; try { b = await req.json(); } catch (e) { b = {}; }
+      const clean = (v, d) => String(v || d).toLowerCase().replace(/[^a-z0-9.\-]/g, "").slice(0, 40) || d;
+      const key = "visits:" + new Date().toISOString().slice(0, 10);
+      ctx.waitUntil((async () => {
+        let s = {}; try { s = JSON.parse((await env.IMGS.get(key)) || "{}"); } catch (e) { s = {}; }
+        s.n = (s.n || 0) + 1;
+        for (const [f, v] of [["ref", clean(b.r, "direkt")], ["lang", clean(b.l, "?")]]) { s[f] = s[f] || {}; if (Object.keys(s[f]).length < 40 || s[f][v]) s[f][v] = (s[f][v] || 0) + 1; }
+        await env.IMGS.put(key, JSON.stringify(s), { expirationTtl: 60 * 60 * 24 * 120 });
+      })());
+      return new Response(null, { status: 204, headers: cors(req) });
+    }
     if (url.pathname === "/log" && req.method === "POST") {
       const o = req.headers.get("Origin") || "";
       if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403 });
@@ -658,7 +673,13 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
           let s = null; try { s = JSON.parse((await env.IMGS.get("stats:" + m)) || "null"); } catch (e) { s = null; }
           if (s) out.push({ month: m, ...s });
         }
-        return json(req, { months: out });
+        const days = [];
+        for (let i = 0; i < 14; i++) {
+          const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+          let v = null; try { v = JSON.parse((await env.IMGS.get("visits:" + d)) || "null"); } catch (e) { v = null; }
+          days.push({ day: d, ...(v || { n: 0 }) });
+        }
+        return json(req, { months: out, days });
       }
       if (url.pathname === "/admin/grant" && req.method === "POST") {
         if (!admin) return json(req, { error: "forbidden" }, 403);
