@@ -25,6 +25,8 @@ function validate(js,n){
 /* Pictures of new stories: no famous (copyrighted) characters. Removes their names and asks for original designs. */
 const IP_NAMES=/\b(Finn|Jake|Elsa|Anna|Olaf|Rudolph|Rudolf|Peppa|Mickey|Minnie|Pikachu|Shrek|Simba|Nemo|Dora|Bluey|Spider-?Man|Batman|Superman|Mario|Sonic|Paw Patrol|Chase|Marshall|Grinch|Frozen|Disney|Pixar)\b/gi;
 function ipSafe(v){v=String(v||"").replace(IP_NAMES,"a friend").replace(/\s{2,}/g," ").trim();return v?v+", original character designs, not resembling any famous cartoon character":v}
+/* Dialogue quotes in the story language; removes a stray "…" before a quote (the model copied it from the instructions). */
+function fixQ(t,lg){t=String(t||"").replace(/…\s*(?=["„“«])/g,"");const o={de:["„","“"],ar:["«","»"],en:["“","”"]}[lg]||["“","”"];return t.replace(/"([^"\n]{1,300})"/g,o[0]+"$1"+o[1])}
 function prompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
   const ageG=k.age<=4?"ages 3-4: simple sentences and gentle words, 4-5 sentences per page (about 45-60 words)":k.age<=7?"ages 5-7: lively short paragraphs, fun dialogue, a little problem to solve, 5-7 sentences per page (about 70-90 words)":"ages 8-10: richer vocabulary, a more detailed plot with surprises, character growth, 7-9 sentences per page (about 100-130 words)";
@@ -40,7 +42,7 @@ Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly
 Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.${SM_CFG.prompt?`\nExtra instructions from the StoryMe editor (follow them if they are safe): ${SM_CFG.prompt}`:""}
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
-Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «…», German „…“, English “…”).${lg==="de"?" Use correct German grammar, articles and genders (e.g. das Rentier, ein kleines Rentier, der Drache).":""}
+Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «like this», German „so wie hier“, English “like this”).${lg==="de"?" Use correct German grammar, articles and genders (e.g. das Rentier, ein kleines Rentier, der Drache).":""}
 Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page.
 Make it entertaining: every page brings something NEW (a new place, a surprise, a funny moment, a small problem or how it is solved), with details the child can imagine (colours, sounds, smells) and what the characters feel. Characters talk in natural, different sentences. NEVER repeat a sentence or the same dialogue (no "«Thanks!» said X. «Thanks!» said Y." loops), and never fill a page with only greetings or thanks. Each page must reach the length given in the writing level. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people. Every character is your own new invention: never use the names, looks or worlds of characters from films, TV, books or games (for example Finn, Jake, Elsa, Anna, Olaf, Rudolph, Peppa, Paw Patrol), and never describe such a look in "image".
 ${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
@@ -110,7 +112,7 @@ function fixScript(js,lg,k){
 async function expandPages(js,k,lg){
   const lname={ar:"Arabic (Modern Standard, simple, no diacritics)",de:"German",en:"English"}[lg];
   const len=k.age<=4?"40-55 words, 4-5 simple sentences":k.age<=7?"60-80 words, 5-7 sentences":"90-120 words, 7-9 sentences";
-  const q={ar:"«…»",de:"„…“",en:"“…”"}[lg];
+  const q={ar:"«Arabic quotes»",de:"„German quotes“",en:"“English quotes”"}[lg];
   const plan=js.pages.map((p,i)=>`${i+1}. ${p.text}`).join("\n");
   const who=`HERO is a ${k.age}-year-old ${k.gender==="girl"?"girl":"boy"}`+heroesExtra().map((x,i)=>`, HERO${i+2} is a ${x.age}-year-old ${x.gender==="girl"?"girl":"boy"}`).join("");
   const sys=`You are a warm, funny children's book author writing in ${lname}. Reply with the page text only.`;
@@ -169,7 +171,7 @@ async function generate(){
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
     if(PAY_ON){const r=await api("/start",{lang:lg,cat:wiz.cat,style:wiz.style,pages:wiz.len});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
-    const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    js.pages.forEach(p=>{p.text=fixQ(p.text,lg)});const story={tk,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
     if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));
