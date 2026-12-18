@@ -26,7 +26,19 @@ function validate(js,n){
 const IP_NAMES=/\b(Finn|Jake|Elsa|Anna|Olaf|Rudolph|Rudolf|Peppa|Mickey|Minnie|Pikachu|Shrek|Simba|Nemo|Dora|Bluey|Spider-?Man|Batman|Superman|Mario|Sonic|Paw Patrol|Chase|Marshall|Grinch|Frozen|Disney|Pixar)\b/gi;
 function ipSafe(v){v=String(v||"").replace(IP_NAMES,"a friend").replace(/\s{2,}/g," ").trim();return v?v+", original character designs, not resembling any famous cartoon character":v}
 /* Dialogue quotes in the story language; removes a stray "…" before a quote (the model copied it from the instructions). */
-function fixQ(t,lg){t=String(t||"").replace(/…\s*(?=["„“«])/g,"");const o={de:["„","“"],ar:["«","»"],en:["“","”"]}[lg]||["“","”"];return t.replace(/"([^"\n]{1,300})"/g,o[0]+"$1"+o[1])}
+function fixQ(t,lg){t=String(t||"").replace(/…\s*(?=["„“«])/g,"");const o={de:["„","“"],ar:["«","»"],en:["“","”"]}[lg]||["“","”"];t=t.replace(/"([^"\n]{1,300})"/g,o[0]+"$1"+o[1]);
+  // one quote style per language: also turn «x» / „x“ / “x” of the wrong language into the right one
+  return t.replace(/[«„“]([^«»„“”\n]{1,300})[»“”]/g,o[0]+"$1"+o[1])}
+// Famous names the model still invents in the story text get own names (unless the parent wrote them),
+// and names inside picture sentences become the character's fixed look (the picture model does not know names).
+const ALT_NAMES=["Lumo","Pino","Taro","Kimo","Nilo","Rio"];
+const reEsc=v=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function castFix(js){const parent=[wiz.idea,wiz.extra].join(" "),map={};let n=0;
+  const ren=v=>typeof v==="string"?v.replace(IP_NAMES,m=>new RegExp("\\b"+reEsc(m)+"\\b","i").test(parent)?m:(map[m.toLowerCase()]=map[m.toLowerCase()]||ALT_NAMES[n++%ALT_NAMES.length])):v;
+  ["title","subtitle","description","moral","companion_name"].forEach(k=>js[k]=ren(js[k]));js.pages.forEach(p=>p.text=ren(p.text));(js.cast||[]).forEach(c=>c.name=ren(c.name));
+  const named=(js.cast||[]).filter(c=>c.name&&c.name.length>1&&/^[\p{L} '-]+$/u.test(c.name));
+  const sw=v=>{if(!v)return v;named.forEach(c=>{v=v.replace(new RegExp("(^|[^\\p{L}])"+reEsc(c.name)+"(?![\\p{L}])","gu"),"$1"+c.look)});if(js.companion_name&&js.companion_name.length>1)v=v.replace(new RegExp("(^|[^\\p{L}])"+reEsc(js.companion_name)+"(?![\\p{L}])","gu"),"$1the animal friend");return v};
+  js.pages.forEach(p=>p.img=sw(p.img));js.cover_img=sw(js.cover_img)}
 function prompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
   const ageG=k.age<=4?"ages 3-4: simple sentences and gentle words, 4-5 sentences per page (about 45-60 words)":k.age<=7?"ages 5-7: lively short paragraphs, fun dialogue, a little problem to solve, 5-7 sentences per page (about 70-90 words)":"ages 8-10: richer vocabulary, a more detailed plot with surprises, character growth, 7-9 sentences per page (about 100-130 words)";
@@ -171,7 +183,7 @@ async function generate(){
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
     if(PAY_ON){const r=await api("/start",{lang:lg,cat:wiz.cat,style:wiz.style,pages:wiz.len});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
-    js.pages.forEach(p=>{p.text=fixQ(p.text,lg)});const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    castFix(js);js.pages.forEach(p=>{p.text=fixQ(p.text,lg)});const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
     if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));
