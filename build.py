@@ -268,7 +268,7 @@ def main():
 <html lang="en">
 <head>
 {head(None, css_v)}
-<script>(function(){{var l;try{{l=localStorage.getItem("sm_lang")}}catch(e){{}}if(!/^(ar|de|en)$/.test(l||"")){{l=(navigator.language||"ar").slice(0,2);if(!/^(ar|de|en)$/.test(l))l="ar"}}location.replace("/"+l+"/"+location.hash)}})()</script>
+<script>(function(){{var l;try{{l=localStorage.getItem("sm_lang")}}catch(e){{}}if(!/^(ar|de|en)$/.test(l||"")){{l=(navigator.language||"ar").slice(0,2);if(!/^(ar|de|en)$/.test(l))l="ar"}}location.replace("/"+l+"/"+location.search+location.hash)}})()</script>
 </head>
 <body style="font-family:sans-serif;background:#1e1a2d;color:#fff;text-align:center;padding:40px">
 <h1>StoryMe AI</h1>
