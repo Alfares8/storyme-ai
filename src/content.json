@@ -1,86 +1,305 @@
 {
  "ar": {
-  "nav": {"home": "الرئيسية", "about": "من نحن", "contact": "تواصل معنا", "blog": "المدونة", "create": "✨ أنشئ قصة مجانًا", "read": "اقرأ المقال"},
-  "about": {"title": "من نحن – StoryMe AI", "desc": "StoryMe AI يصنع قصصًا مصورة يكون طفلك بطلها، بالعربية والألمانية والإنجليزية.", "h1": "من نحن",
-   "body": ["StoryMe AI فكرة بسيطة: كل طفل يستحق قصة يكون هو بطلها. نكتب للأطفال قصصًا مصورة باسمهم وشكلهم وهواياتهم، بالعربية والألمانية والإنجليزية.",
-            "بدأ المشروع في هانوفر في ألمانيا، من عائلة تعيش بين لغتين، وتعرف كم هو صعب أن تجد قصصًا جميلة بلغة الطفل الأم.",
-            "نهتم بثلاثة أشياء: قصص آمنة ولطيفة مناسبة لعمر الطفل، وخصوصية العائلة (نطلب الاسم الأول فقط، بدون صور ولا اسم عائلة)، ولغة صحيحة يحب الأهل قراءتها بصوت عالٍ.",
-            "القصص يكتبها الذكاء الاصطناعي، لذلك ننصح أن يقرأ أحد الوالدين كل قصة أولًا. نعمل كل يوم لنجعل القصص أطول وأظرف وأجمل."]},
-  "contact": {"title": "تواصل معنا – StoryMe AI", "desc": "أسئلة أو اقتراحات أو مشكلة؟ راسلنا على البريد الإلكتروني ونرد خلال يومين.", "h1": "تواصل معنا",
-   "body": ["عندك سؤال أو فكرة لقصة أو وجدت خطأ؟ يسعدنا أن نسمع منك.", "نرد عادة خلال يومين عمل، بالعربية أو الألمانية أو الإنجليزية."],
-   "mail": "راسلنا على البريد", "faq": "أسئلة متكررة", "faqLink": "اقرأ الأسئلة المتكررة"},
-  "blog": {"title": "المدونة – نصائح القراءة والقصص للأطفال | StoryMe AI", "desc": "نصائح للأهل عن قصص ما قبل النوم والقراءة مع الأطفال وتعلم اللغة.", "h1": "المدونة"},
+  "nav": {
+   "home": "الرئيسية",
+   "about": "من نحن",
+   "contact": "تواصل معنا",
+   "blog": "المدونة",
+   "create": "✨ أنشئ قصة مجانًا",
+   "read": "اقرأ المقال"
+  },
+  "about": {
+   "title": "من نحن – StoryMe AI",
+   "desc": "StoryMe AI يصنع قصصًا مصورة يكون طفلك بطلها، بالعربية والألمانية والإنجليزية.",
+   "h1": "من نحن",
+   "body": [
+    "StoryMe AI فكرة بسيطة: كل طفل يستحق قصة يكون هو بطلها. نكتب للأطفال قصصًا مصورة باسمهم وشكلهم وهواياتهم، بالعربية والألمانية والإنجليزية.",
+    "بدأ المشروع في هانوفر في ألمانيا، من عائلة تعيش بين لغتين، وتعرف كم هو صعب أن تجد قصصًا جميلة بلغة الطفل الأم.",
+    "نهتم بثلاثة أشياء: قصص آمنة ولطيفة مناسبة لعمر الطفل، وخصوصية العائلة (نطلب الاسم الأول فقط، بدون صور ولا اسم عائلة)، ولغة صحيحة يحب الأهل قراءتها بصوت عالٍ.",
+    "القصص يكتبها الذكاء الاصطناعي، لذلك ننصح أن يقرأ أحد الوالدين كل قصة أولًا. نعمل كل يوم لنجعل القصص أطول وأظرف وأجمل."
+   ]
+  },
+  "contact": {
+   "title": "تواصل معنا – StoryMe AI",
+   "desc": "أسئلة أو اقتراحات أو مشكلة؟ راسلنا على البريد الإلكتروني ونرد خلال يومين.",
+   "h1": "تواصل معنا",
+   "body": [
+    "عندك سؤال أو فكرة لقصة أو وجدت خطأ؟ يسعدنا أن نسمع منك.",
+    "نرد عادة خلال يومين عمل، بالعربية أو الألمانية أو الإنجليزية."
+   ],
+   "mail": "راسلنا على البريد",
+   "faq": "أسئلة متكررة",
+   "faqLink": "اقرأ الأسئلة المتكررة"
+  },
+  "blog": {
+   "title": "المدونة – نصائح القراءة والقصص للأطفال | StoryMe AI",
+   "desc": "نصائح للأهل عن قصص ما قبل النوم والقراءة مع الأطفال وتعلم اللغة.",
+   "h1": "المدونة"
+  },
   "posts": [
-   {"slug": "child-hero", "title": "لماذا يحب الأطفال القصص التي يكونون أبطالها؟", "desc": "عندما يسمع الطفل اسمه في القصة يصبح أكثر انتباهًا وثقة. إليك السبب وكيف تستفيد منه.",
-    "body": ["عندما يسمع الطفل اسمه داخل القصة يتغير شيء صغير: تلمع عيناه، يقترب من الكتاب، ويسأل «وبعدين؟».",
-             "الطفل يتعلم من القصص كيف يتصرف الأبطال: كيف يساعدون أصدقاءهم، كيف يواجهون الخوف، وكيف يعتذرون. وعندما يكون هو البطل، يرى نفسه قادرًا على هذه الأشياء.",
-             "القصة الشخصية تساعد أيضًا في المواقف الصعبة: أول يوم في الروضة، أخ جديد في البيت، أو زيارة الطبيب. قصة يكون فيها طفلك شجاعًا في نفس الموقف تجعله أهدأ.",
-             "وللأطفال الذين يكبرون بين لغتين، القصة باسمهم بلغتهم الأم تجعل اللغة قريبة ومحبوبة، وليست مجرد واجب.",
-             "نصيحة: اقرأ القصة بصوتك، وتوقف أحيانًا واسأل طفلك «ماذا تظن سيفعل البطل الآن؟». هكذا تصبح القصة حوارًا بينكما."]},
-   {"slug": "bedtime-tips", "title": "٧ نصائح لوقت قصة هادئ قبل النوم", "desc": "طقوس بسيطة تجعل قصة ما قبل النوم لحظة هادئة يحبها طفلك وتساعده على النوم.",
-    "body": ["١. نفس الوقت كل يوم: الطفل يحب أن يعرف ماذا سيحدث. قصة في نفس الساعة تخبر جسمه أن وقت النوم اقترب.",
-             "٢. ضوء خافت: أطفئ الأضواء القوية واترك ضوءًا دافئًا. يمكنك استخدام الوضع الليلي في القارئ.",
-             "٣. قصة قصيرة ولطيفة: قبل النوم اختر قصة هادئة بدون مغامرات مخيفة. قصص «وقت النوم» مناسبة جدًا.",
-             "٤. صوت هادئ: اقرأ ببطء، وخفّض صوتك في آخر صفحات القصة.",
-             "٥. دع طفلك يختار: اسأله أي قصة يريد. الاختيار يعطيه إحساسًا بالأمان.",
-             "٦. تكرار جميل: الأطفال يحبون سماع نفس القصة مرات كثيرة. هذا طبيعي ويساعدهم على تعلم الكلمات.",
-             "٧. كلمة طيبة في النهاية: بعد آخر صفحة قل له شيئًا جميلًا عن يومه. هكذا ينام وهو مرتاح."]}
+   {
+    "slug": "gutenachtgeschichte-mit-namen",
+    "title": "قصة قبل النوم باسم طفلك: كيف تعمل",
+    "desc": "قصة يكون طفلك بطلها باسمه وشكله وهواياته، جاهزة خلال دقيقة تقريباً. جرّبها مجاناً.",
+    "body": [
+     "الأطفال يصغون بشكل مختلف عندما يسمعون أسماءهم في القصة. مع StoryMe AI تصنع قصة كهذه خلال دقيقة تقريباً.",
+     "الطريقة: تنشئ ملفاً لطفلك (الاسم، العمر، لون الشعر، الأشياء المفضلة، حيوانه المفضل). ثم تختار عالماً مثل الفضاء أو تحت البحر أو قصة نوم، وإن أردت رسالة مثل الشجاعة أو الصداقة.",
+     "يكتب الذكاء الاصطناعي القصة بلغتك ويرسم لكل صفحة صورة يظهر فيها طفلك. يمكنك الاستماع إليها بصوت، أو حفظها PDF، أو طباعتها.",
+     "كل قصة جديدة. وإذا أراد طفلك مغامرة أخرى غداً تحصل على قصة مختلفة، أو على جزء ثانٍ من القصة نفسها.",
+     "عند التسجيل المجاني يكون الشهر الأول مجاناً: 5 قصص كاملة للاستماع وبصيغة PDF."
+    ]
+   },
+   {
+    "slug": "gutenachtgeschichten-arabisch-deutsch",
+    "title": "قصص قبل النوم بالعربية والألمانية للأطفال ثنائيي اللغة",
+    "desc": "للعائلات التي تربي أطفالها بلغتين: قصص بالعربية أو الألمانية أو الإنجليزية أو بأي لغة، وطفلك هو البطل.",
+    "body": [
+     "كثير من العائلات في ألمانيا تتكلم العربية في البيت، والأطفال بعد الروضة يجيبون بالألمانية أكثر فأكثر. قصة قبل النوم بلغة العائلة تبقي العربية قريبة من الطفل دون أن تشعره أنها درس.",
+     "مع StoryMe AI تختار لغة القصة بنفسك: العربية أو الألمانية أو الإنجليزية أو غيرها. ويمكنك قراءة الموقع بالعربية والقصة بالألمانية، أو العكس.",
+     "نصيحة من عائلات ثنائية اللغة: اقرأ القصة نفسها مرة بالعربية وفي الليلة التالية بالألمانية. الطفل يعرف الأحداث، فينتبه أكثر للكلمات.",
+     "القصص العربية تُعرض من اليمين إلى اليسار، وصوت القراءة يتكلم العربية، والأسماء تُكتب بحروف عربية."
+    ]
+   },
+   {
+    "slug": "ist-storyme-sicher",
+    "title": "هل StoryMe AI آمن؟ الخصوصية والمحتوى والذكاء الاصطناعي بكلام بسيط",
+    "desc": "ماذا يحدث لبيانات طفلك، وكيف نحرص على محتوى مناسب للأطفال، وماذا يفعل الذكاء الاصطناعي، بصراحة واختصار.",
+    "body": [
+     "اسم طفلك لا يُرسل إلى الذكاء الاصطناعي. القصة تُكتب بكلمة مؤقتة، والاسم يوضع في متصفحك فقط.",
+     "ملفات الأطفال والقصص محفوظة في حسابك. لا يراها غيرك، ويمكنك حذف حسابك مع كل البيانات بنفسك في أي وقت.",
+     "لا إعلانات ولا تتبع. نعدّ فقط عدد الزيارات في اليوم بشكل مجهول، دون عنوان IP ودون ملفات شخصية.",
+     "القصص مكتوبة للأطفال: لا عنف، ولا خوف أكثر من تشويق خفيف، ولا علامات تجارية ولا شخصيات أفلام أو كرتون معروفة. الصور والنصوص مصنوعة بالذكاء الاصطناعي، لذلك قد لا تطابق صورة ما القصة تماماً أحياناً. الأفضل أن تقرأ القصة الجديدة بنفسك مرة قبل أن تقرأها لطفلك.",
+     "StoryMe AI مشروع صغير من هانوفر. لأي سؤال راسلنا على info@alfares-apps.de، وكل التفاصيل في سياسة الخصوصية."
+    ]
+   },
+   {
+    "slug": "child-hero",
+    "title": "لماذا يحب الأطفال القصص التي يكونون أبطالها؟",
+    "desc": "عندما يسمع الطفل اسمه في القصة يصبح أكثر انتباهًا وثقة. إليك السبب وكيف تستفيد منه.",
+    "body": [
+     "عندما يسمع الطفل اسمه داخل القصة يتغير شيء صغير: تلمع عيناه، يقترب من الكتاب، ويسأل «وبعدين؟».",
+     "الطفل يتعلم من القصص كيف يتصرف الأبطال: كيف يساعدون أصدقاءهم، كيف يواجهون الخوف، وكيف يعتذرون. وعندما يكون هو البطل، يرى نفسه قادرًا على هذه الأشياء.",
+     "القصة الشخصية تساعد أيضًا في المواقف الصعبة: أول يوم في الروضة، أخ جديد في البيت، أو زيارة الطبيب. قصة يكون فيها طفلك شجاعًا في نفس الموقف تجعله أهدأ.",
+     "وللأطفال الذين يكبرون بين لغتين، القصة باسمهم بلغتهم الأم تجعل اللغة قريبة ومحبوبة، وليست مجرد واجب.",
+     "نصيحة: اقرأ القصة بصوتك، وتوقف أحيانًا واسأل طفلك «ماذا تظن سيفعل البطل الآن؟». هكذا تصبح القصة حوارًا بينكما."
+    ]
+   },
+   {
+    "slug": "bedtime-tips",
+    "title": "٧ نصائح لوقت قصة هادئ قبل النوم",
+    "desc": "طقوس بسيطة تجعل قصة ما قبل النوم لحظة هادئة يحبها طفلك وتساعده على النوم.",
+    "body": [
+     "١. نفس الوقت كل يوم: الطفل يحب أن يعرف ماذا سيحدث. قصة في نفس الساعة تخبر جسمه أن وقت النوم اقترب.",
+     "٢. ضوء خافت: أطفئ الأضواء القوية واترك ضوءًا دافئًا. يمكنك استخدام الوضع الليلي في القارئ.",
+     "٣. قصة قصيرة ولطيفة: قبل النوم اختر قصة هادئة بدون مغامرات مخيفة. قصص «وقت النوم» مناسبة جدًا.",
+     "٤. صوت هادئ: اقرأ ببطء، وخفّض صوتك في آخر صفحات القصة.",
+     "٥. دع طفلك يختار: اسأله أي قصة يريد. الاختيار يعطيه إحساسًا بالأمان.",
+     "٦. تكرار جميل: الأطفال يحبون سماع نفس القصة مرات كثيرة. هذا طبيعي ويساعدهم على تعلم الكلمات.",
+     "٧. كلمة طيبة في النهاية: بعد آخر صفحة قل له شيئًا جميلًا عن يومه. هكذا ينام وهو مرتاح."
+    ]
+   }
   ]
  },
  "de": {
-  "nav": {"home": "Start", "about": "Über uns", "contact": "Kontakt", "blog": "Blog", "create": "✨ Kostenlos Geschichte erstellen", "read": "Artikel lesen"},
-  "about": {"title": "Über uns – StoryMe AI", "desc": "StoryMe AI erstellt bebilderte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch und Englisch.", "h1": "Über uns",
-   "body": ["StoryMe AI hat eine einfache Idee: Jedes Kind verdient eine Geschichte, in der es selbst der Held ist. Wir schreiben bebilderte Kindergeschichten mit dem Namen, dem Aussehen und den Hobbys deines Kindes – auf Deutsch, Arabisch und Englisch.",
-            "Das Projekt ist in Hannover entstanden, in einer Familie, die zwischen zwei Sprachen lebt und weiß, wie schwer es ist, schöne Geschichten in der Muttersprache des Kindes zu finden.",
-            "Drei Dinge sind uns wichtig: sichere, liebevolle Geschichten passend zum Alter, die Privatsphäre der Familie (nur der Vorname, keine Fotos, kein Nachname) und eine Sprache, die Eltern gern vorlesen.",
-            "Die Geschichten schreibt eine KI. Deshalb empfehlen wir, dass ein Elternteil jede Geschichte zuerst liest. Wir arbeiten jeden Tag daran, die Geschichten länger, lustiger und schöner zu machen."]},
-  "contact": {"title": "Kontakt – StoryMe AI", "desc": "Fragen, Ideen oder ein Problem? Schreib uns eine E-Mail – wir antworten innerhalb von zwei Tagen.", "h1": "Kontakt",
-   "body": ["Du hast eine Frage, eine Idee für eine Geschichte oder einen Fehler gefunden? Wir freuen uns von dir zu hören.", "Wir antworten meist innerhalb von zwei Werktagen, auf Deutsch, Arabisch oder Englisch."],
-   "mail": "E-Mail schreiben", "faq": "Häufige Fragen", "faqLink": "Zu den häufigen Fragen"},
-  "blog": {"title": "Blog – Tipps zum Vorlesen und Geschichten für Kinder | StoryMe AI", "desc": "Tipps für Eltern zu Gutenachtgeschichten, Vorlesen und Sprachen lernen.", "h1": "Blog"},
+  "nav": {
+   "home": "Start",
+   "about": "Über uns",
+   "contact": "Kontakt",
+   "blog": "Blog",
+   "create": "✨ Kostenlos Geschichte erstellen",
+   "read": "Artikel lesen"
+  },
+  "about": {
+   "title": "Über uns – StoryMe AI",
+   "desc": "StoryMe AI erstellt bebilderte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch und Englisch.",
+   "h1": "Über uns",
+   "body": [
+    "StoryMe AI hat eine einfache Idee: Jedes Kind verdient eine Geschichte, in der es selbst der Held ist. Wir schreiben bebilderte Kindergeschichten mit dem Namen, dem Aussehen und den Hobbys deines Kindes – auf Deutsch, Arabisch und Englisch.",
+    "Das Projekt ist in Hannover entstanden, in einer Familie, die zwischen zwei Sprachen lebt und weiß, wie schwer es ist, schöne Geschichten in der Muttersprache des Kindes zu finden.",
+    "Drei Dinge sind uns wichtig: sichere, liebevolle Geschichten passend zum Alter, die Privatsphäre der Familie (nur der Vorname, keine Fotos, kein Nachname) und eine Sprache, die Eltern gern vorlesen.",
+    "Die Geschichten schreibt eine KI. Deshalb empfehlen wir, dass ein Elternteil jede Geschichte zuerst liest. Wir arbeiten jeden Tag daran, die Geschichten länger, lustiger und schöner zu machen."
+   ]
+  },
+  "contact": {
+   "title": "Kontakt – StoryMe AI",
+   "desc": "Fragen, Ideen oder ein Problem? Schreib uns eine E-Mail – wir antworten innerhalb von zwei Tagen.",
+   "h1": "Kontakt",
+   "body": [
+    "Du hast eine Frage, eine Idee für eine Geschichte oder einen Fehler gefunden? Wir freuen uns von dir zu hören.",
+    "Wir antworten meist innerhalb von zwei Werktagen, auf Deutsch, Arabisch oder Englisch."
+   ],
+   "mail": "E-Mail schreiben",
+   "faq": "Häufige Fragen",
+   "faqLink": "Zu den häufigen Fragen"
+  },
+  "blog": {
+   "title": "Blog – Tipps zum Vorlesen und Geschichten für Kinder | StoryMe AI",
+   "desc": "Tipps für Eltern zu Gutenachtgeschichten, Vorlesen und Sprachen lernen.",
+   "h1": "Blog"
+  },
   "posts": [
-   {"slug": "child-hero", "title": "Warum Kinder Geschichten lieben, in denen sie selbst der Held sind", "desc": "Wenn ein Kind seinen Namen in der Geschichte hört, hört es aufmerksamer zu und gewinnt Selbstvertrauen. Warum – und wie du das nutzt.",
-    "body": ["Wenn ein Kind seinen eigenen Namen in einer Geschichte hört, passiert etwas Kleines: Die Augen leuchten, es rückt näher ans Buch und fragt: „Und dann?“",
-             "Kinder lernen aus Geschichten, wie Helden handeln: wie sie Freunden helfen, mit Angst umgehen und sich entschuldigen. Ist das Kind selbst der Held, traut es sich diese Dinge auch zu.",
-             "Persönliche Geschichten helfen auch in schwierigen Momenten: der erste Kita-Tag, ein neues Geschwisterchen, ein Arztbesuch. Eine Geschichte, in der dein Kind in genau dieser Lage mutig ist, macht es ruhiger.",
-             "Für Kinder, die mit zwei Sprachen aufwachsen, macht eine Geschichte mit ihrem Namen in der Familiensprache diese Sprache nah und beliebt – nicht nur zur Pflicht.",
-             "Tipp: Lies die Geschichte selbst vor, halte ab und zu an und frage: „Was glaubst du, was der Held jetzt macht?“ So wird die Geschichte zu eurem Gespräch."]},
-   {"slug": "bedtime-tips", "title": "7 Tipps für eine ruhige Gutenachtgeschichte", "desc": "Einfache Rituale, die die Gutenachtgeschichte zu einem ruhigen Moment machen, den dein Kind liebt.",
-    "body": ["1. Jeden Tag zur gleichen Zeit: Kinder mögen es zu wissen, was kommt. Eine Geschichte zur gleichen Uhrzeit sagt dem Körper, dass Schlafenszeit naht.",
-             "2. Gedämpftes Licht: Mach helles Licht aus und lass warmes Licht an. Im Lesemodus gibt es dafür den Nachtmodus.",
-             "3. Kurz und sanft: Wähle vor dem Schlafen eine ruhige Geschichte ohne gruselige Abenteuer. Die Kategorie „Gute Nacht“ passt sehr gut.",
-             "4. Ruhige Stimme: Lies langsam und werde auf den letzten Seiten leiser.",
-             "5. Lass dein Kind wählen: Frag, welche Geschichte es hören möchte. Die Wahl gibt Sicherheit.",
-             "6. Schöne Wiederholung: Kinder hören dieselbe Geschichte gern oft. Das ist normal und hilft beim Wörterlernen.",
-             "7. Ein liebes Wort zum Schluss: Sag nach der letzten Seite etwas Schönes über den Tag. So schläft dein Kind entspannt ein."]}
+   {
+    "slug": "gutenachtgeschichte-mit-namen",
+    "title": "Gutenachtgeschichte mit dem Namen deines Kindes – so geht's",
+    "desc": "Eine Geschichte, in der dein Kind mit eigenem Namen, Aussehen und Hobbys der Held ist. In einer Minute erstellt, kostenlos ausprobieren.",
+    "body": [
+     "Kinder hören anders zu, wenn ihr eigener Name in der Geschichte vorkommt. Mit StoryMe AI erstellst du so eine Geschichte in etwa einer Minute.",
+     "So funktioniert es: Du legst ein Kinderprofil an (Vorname, Alter, Haarfarbe, Lieblingsdinge, ein Lieblingstier). Dann wählst du eine Welt, zum Beispiel Weltraum, Unter dem Meer oder Gute Nacht, und auf Wunsch eine Botschaft wie Mut oder Freundschaft.",
+     "Die KI schreibt die Geschichte in deiner Sprache und malt zu jeder Seite ein Bild, auf dem dein Kind zu sehen ist. Du kannst sie vorlesen lassen, als PDF speichern oder ausdrucken.",
+     "Jede Geschichte ist neu. Wenn dein Kind morgen wieder Lust auf ein Abenteuer hat, entsteht eine andere Geschichte, auf Wunsch auch eine Fortsetzung.",
+     "Wenn du dich kostenlos registrierst, ist der erste Monat gratis: 5 ganze Geschichten zum Vorlesen und als PDF."
+    ]
+   },
+   {
+    "slug": "gutenachtgeschichten-arabisch-deutsch",
+    "title": "Gutenachtgeschichten auf Arabisch und Deutsch für zweisprachige Kinder",
+    "desc": "Für Familien, die zweisprachig erziehen: Geschichten auf Arabisch, Deutsch, Englisch oder in jeder anderen Sprache, mit deinem Kind als Held.",
+    "body": [
+     "Viele Familien in Deutschland sprechen zu Hause Arabisch, und die Kinder antworten nach der Kita immer öfter auf Deutsch. Eine Gutenachtgeschichte in der Familiensprache hält die Sprache lebendig, ohne dass es nach Lernen klingt.",
+     "Mit StoryMe AI wählst du die Sprache der Geschichte selbst: Arabisch, Deutsch, Englisch oder eine andere. Die Seite selbst kannst du auf Arabisch lesen, während die Geschichte auf Deutsch ist, oder umgekehrt.",
+     "Ein Tipp aus zweisprachigen Familien: Lies dieselbe Geschichte einmal auf Arabisch und am nächsten Abend auf Deutsch. Das Kind kennt den Inhalt schon und achtet mehr auf die Wörter.",
+     "Arabische Geschichten werden von rechts nach links angezeigt, die Vorlesestimme spricht Arabisch. Namen werden in der Schrift der Geschichte geschrieben, also auf Arabisch in arabischen Buchstaben."
+    ]
+   },
+   {
+    "slug": "ist-storyme-sicher",
+    "title": "Ist StoryMe AI sicher? Datenschutz, Inhalte und KI einfach erklärt",
+    "desc": "Was mit den Daten deines Kindes passiert, wie wir kindgerechte Inhalte sicherstellen und was die KI macht – ehrlich und kurz erklärt.",
+    "body": [
+     "Der Name deines Kindes wird nicht an die KI gesendet. Die Geschichte wird mit einem Platzhalter geschrieben, der Name wird erst in deinem Browser eingesetzt.",
+     "Kinderprofile und Geschichten sind in deinem Konto gespeichert. Nur du kannst sie sehen, und du kannst dein Konto mit allen Daten jederzeit selbst löschen.",
+     "Keine Werbung, kein Tracking, keine Cookies für Werbung. Wir zählen nur anonym, wie viele Besuche es pro Tag gibt, ohne IP-Adresse und ohne Profile.",
+     "Die Geschichten sind für Kinder gedacht: keine Gewalt, keine Angst über leichte Spannung hinaus, keine Marken und keine bekannten Film- oder Comicfiguren. Bilder und Texte werden mit KI erstellt, deshalb kann ein Bild manchmal nicht ganz zur Geschichte passen. Lies neue Geschichten am besten einmal selbst, bevor du sie deinem Kind vorliest.",
+     "StoryMe AI ist ein kleines Projekt aus Hannover. Bei Fragen schreib uns an info@alfares-apps.de. Alle Details stehen in der Datenschutzerklärung."
+    ]
+   },
+   {
+    "slug": "child-hero",
+    "title": "Warum Kinder Geschichten lieben, in denen sie selbst der Held sind",
+    "desc": "Wenn ein Kind seinen Namen in der Geschichte hört, hört es aufmerksamer zu und gewinnt Selbstvertrauen. Warum – und wie du das nutzt.",
+    "body": [
+     "Wenn ein Kind seinen eigenen Namen in einer Geschichte hört, passiert etwas Kleines: Die Augen leuchten, es rückt näher ans Buch und fragt: „Und dann?“",
+     "Kinder lernen aus Geschichten, wie Helden handeln: wie sie Freunden helfen, mit Angst umgehen und sich entschuldigen. Ist das Kind selbst der Held, traut es sich diese Dinge auch zu.",
+     "Persönliche Geschichten helfen auch in schwierigen Momenten: der erste Kita-Tag, ein neues Geschwisterchen, ein Arztbesuch. Eine Geschichte, in der dein Kind in genau dieser Lage mutig ist, macht es ruhiger.",
+     "Für Kinder, die mit zwei Sprachen aufwachsen, macht eine Geschichte mit ihrem Namen in der Familiensprache diese Sprache nah und beliebt – nicht nur zur Pflicht.",
+     "Tipp: Lies die Geschichte selbst vor, halte ab und zu an und frage: „Was glaubst du, was der Held jetzt macht?“ So wird die Geschichte zu eurem Gespräch."
+    ]
+   },
+   {
+    "slug": "bedtime-tips",
+    "title": "7 Tipps für eine ruhige Gutenachtgeschichte",
+    "desc": "Einfache Rituale, die die Gutenachtgeschichte zu einem ruhigen Moment machen, den dein Kind liebt.",
+    "body": [
+     "1. Jeden Tag zur gleichen Zeit: Kinder mögen es zu wissen, was kommt. Eine Geschichte zur gleichen Uhrzeit sagt dem Körper, dass Schlafenszeit naht.",
+     "2. Gedämpftes Licht: Mach helles Licht aus und lass warmes Licht an. Im Lesemodus gibt es dafür den Nachtmodus.",
+     "3. Kurz und sanft: Wähle vor dem Schlafen eine ruhige Geschichte ohne gruselige Abenteuer. Die Kategorie „Gute Nacht“ passt sehr gut.",
+     "4. Ruhige Stimme: Lies langsam und werde auf den letzten Seiten leiser.",
+     "5. Lass dein Kind wählen: Frag, welche Geschichte es hören möchte. Die Wahl gibt Sicherheit.",
+     "6. Schöne Wiederholung: Kinder hören dieselbe Geschichte gern oft. Das ist normal und hilft beim Wörterlernen.",
+     "7. Ein liebes Wort zum Schluss: Sag nach der letzten Seite etwas Schönes über den Tag. So schläft dein Kind entspannt ein."
+    ]
+   }
   ]
  },
  "en": {
-  "nav": {"home": "Home", "about": "About us", "contact": "Contact", "blog": "Blog", "create": "✨ Create a story for free", "read": "Read article"},
-  "about": {"title": "About us – StoryMe AI", "desc": "StoryMe AI creates illustrated stories where your child is the hero – in English, German and Arabic.", "h1": "About us",
-   "body": ["StoryMe AI has a simple idea: every child deserves a story where they are the hero. We write illustrated children's stories with your child's name, look and hobbies – in English, German and Arabic.",
-            "The project started in Hannover, Germany, in a family that lives between two languages and knows how hard it is to find beautiful stories in a child's home language.",
-            "Three things matter to us: safe, gentle stories that fit the child's age, the family's privacy (first name only, no photos, no last name), and language parents love to read aloud.",
-            "The stories are written by AI, so we recommend that a parent reads each story first. We work every day to make the stories longer, funnier and more beautiful."]},
-  "contact": {"title": "Contact – StoryMe AI", "desc": "Questions, ideas or a problem? Send us an email – we answer within two days.", "h1": "Contact",
-   "body": ["Do you have a question, an idea for a story or did you find a mistake? We are happy to hear from you.", "We usually answer within two working days, in English, German or Arabic."],
-   "mail": "Send an email", "faq": "Frequent questions", "faqLink": "Read the frequent questions"},
-  "blog": {"title": "Blog – reading tips and stories for children | StoryMe AI", "desc": "Tips for parents about bedtime stories, reading aloud and learning languages.", "h1": "Blog"},
+  "nav": {
+   "home": "Home",
+   "about": "About us",
+   "contact": "Contact",
+   "blog": "Blog",
+   "create": "✨ Create a story for free",
+   "read": "Read article"
+  },
+  "about": {
+   "title": "About us – StoryMe AI",
+   "desc": "StoryMe AI creates illustrated stories where your child is the hero – in English, German and Arabic.",
+   "h1": "About us",
+   "body": [
+    "StoryMe AI has a simple idea: every child deserves a story where they are the hero. We write illustrated children's stories with your child's name, look and hobbies – in English, German and Arabic.",
+    "The project started in Hannover, Germany, in a family that lives between two languages and knows how hard it is to find beautiful stories in a child's home language.",
+    "Three things matter to us: safe, gentle stories that fit the child's age, the family's privacy (first name only, no photos, no last name), and language parents love to read aloud.",
+    "The stories are written by AI, so we recommend that a parent reads each story first. We work every day to make the stories longer, funnier and more beautiful."
+   ]
+  },
+  "contact": {
+   "title": "Contact – StoryMe AI",
+   "desc": "Questions, ideas or a problem? Send us an email – we answer within two days.",
+   "h1": "Contact",
+   "body": [
+    "Do you have a question, an idea for a story or did you find a mistake? We are happy to hear from you.",
+    "We usually answer within two working days, in English, German or Arabic."
+   ],
+   "mail": "Send an email",
+   "faq": "Frequent questions",
+   "faqLink": "Read the frequent questions"
+  },
+  "blog": {
+   "title": "Blog – reading tips and stories for children | StoryMe AI",
+   "desc": "Tips for parents about bedtime stories, reading aloud and learning languages.",
+   "h1": "Blog"
+  },
   "posts": [
-   {"slug": "child-hero", "title": "Why children love stories where they are the hero", "desc": "When a child hears their own name in a story, they listen more closely and grow in confidence. Here is why – and how to use it.",
-    "body": ["When a child hears their own name in a story, something small happens: their eyes light up, they move closer to the book and ask, “And then?”",
-             "Children learn from stories how heroes act: how they help friends, face fears and say sorry. When the child is the hero, they believe they can do these things too.",
-             "Personal stories also help in hard moments: the first day at nursery, a new baby sibling, a visit to the doctor. A story where your child is brave in exactly that situation makes them calmer.",
-             "For children growing up with two languages, a story with their name in the family language makes that language close and loved – not just a duty.",
-             "Tip: read the story aloud yourself, pause now and then and ask, “What do you think the hero will do now?” The story becomes a conversation between you."]},
-   {"slug": "bedtime-tips", "title": "7 tips for a calm bedtime story", "desc": "Simple rituals that turn the bedtime story into a calm moment your child loves.",
-    "body": ["1. Same time every day: children like to know what comes next. A story at the same hour tells the body that bedtime is near.",
-             "2. Soft light: switch off bright lights and keep a warm lamp on. The reader also has a night mode.",
-             "3. Short and gentle: before sleep, choose a calm story without scary adventures. The “Bedtime” category fits well.",
-             "4. Quiet voice: read slowly and get softer on the last pages.",
-             "5. Let your child choose: ask which story they want to hear. Choosing gives a feeling of safety.",
-             "6. Lovely repetition: children like hearing the same story many times. That is normal and helps them learn words.",
-             "7. A kind word at the end: after the last page, say something nice about their day. They fall asleep feeling relaxed."]}
+   {
+    "slug": "gutenachtgeschichte-mit-namen",
+    "title": "A bedtime story with your child's name: how it works",
+    "desc": "A story where your child is the hero, with their own name, looks and hobbies. Ready in about a minute. Try it free.",
+    "body": [
+     "Children listen differently when they hear their own name in a story. With StoryMe AI you can make one in about a minute.",
+     "How it works: create a child profile (first name, age, hair colour, favourite things, a favourite animal). Then pick a world such as space, under the sea or bedtime, and if you like a message such as courage or friendship.",
+     "The AI writes the story in your language and paints a picture for every page that shows your child. You can have it read aloud, save it as a PDF or print it.",
+     "Every story is new. If your child wants another adventure tomorrow, you get a different story, or a sequel to the last one.",
+     "Sign up for free and your first month is on us: 5 full stories to read aloud and save as PDF."
+    ]
+   },
+   {
+    "slug": "gutenachtgeschichten-arabisch-deutsch",
+    "title": "Bedtime stories in Arabic, German and English for bilingual kids",
+    "desc": "For families raising children with two languages: stories in Arabic, German, English or any other language, with your child as the hero.",
+    "body": [
+     "Many families speak one language at home while the children speak another at nursery or school. A bedtime story in the family language keeps it close without feeling like homework.",
+     "With StoryMe AI you choose the language of each story yourself: Arabic, German, English or another one. You can use the site in one language and read the story in another.",
+     "A tip from bilingual families: read the same story in one language tonight and in the other tomorrow. Your child already knows what happens and pays more attention to the words.",
+     "Arabic stories are shown right to left, the read-aloud voice speaks Arabic, and names are written in the story's own script."
+    ]
+   },
+   {
+    "slug": "ist-storyme-sicher",
+    "title": "Is StoryMe AI safe? Privacy, content and AI explained simply",
+    "desc": "What happens to your child's data, how we keep stories child-friendly and what the AI does, explained briefly and honestly.",
+    "body": [
+     "Your child's name is never sent to the AI. The story is written with a placeholder, and the name is filled in inside your browser.",
+     "Child profiles and stories are stored in your account. Only you can see them, and you can delete your account with all its data yourself at any time.",
+     "No ads and no tracking. We only count visits per day anonymously, without IP addresses or profiles.",
+     "Stories are written for children: no violence, nothing scarier than mild suspense, no brands and no well-known film or cartoon characters. Pictures and text are made with AI, so a picture may sometimes not match the story exactly. It's a good idea to read a new story yourself once before reading it to your child.",
+     "StoryMe AI is a small project from Hannover. If you have questions, write to info@alfares-apps.de. All details are in the privacy policy."
+    ]
+   },
+   {
+    "slug": "child-hero",
+    "title": "Why children love stories where they are the hero",
+    "desc": "When a child hears their own name in a story, they listen more closely and grow in confidence. Here is why – and how to use it.",
+    "body": [
+     "When a child hears their own name in a story, something small happens: their eyes light up, they move closer to the book and ask, “And then?”",
+     "Children learn from stories how heroes act: how they help friends, face fears and say sorry. When the child is the hero, they believe they can do these things too.",
+     "Personal stories also help in hard moments: the first day at nursery, a new baby sibling, a visit to the doctor. A story where your child is brave in exactly that situation makes them calmer.",
+     "For children growing up with two languages, a story with their name in the family language makes that language close and loved – not just a duty.",
+     "Tip: read the story aloud yourself, pause now and then and ask, “What do you think the hero will do now?” The story becomes a conversation between you."
+    ]
+   },
+   {
+    "slug": "bedtime-tips",
+    "title": "7 tips for a calm bedtime story",
+    "desc": "Simple rituals that turn the bedtime story into a calm moment your child loves.",
+    "body": [
+     "1. Same time every day: children like to know what comes next. A story at the same hour tells the body that bedtime is near.",
+     "2. Soft light: switch off bright lights and keep a warm lamp on. The reader also has a night mode.",
+     "3. Short and gentle: before sleep, choose a calm story without scary adventures. The “Bedtime” category fits well.",
+     "4. Quiet voice: read slowly and get softer on the last pages.",
+     "5. Let your child choose: ask which story they want to hear. Choosing gives a feeling of safety.",
+     "6. Lovely repetition: children like hearing the same story many times. That is normal and helps them learn words.",
+     "7. A kind word at the end: after the last page, say something nice about their day. They fall asleep feeling relaxed."
+    ]
+   }
   ]
  }
 }
