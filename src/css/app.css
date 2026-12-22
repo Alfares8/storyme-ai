@@ -196,9 +196,10 @@ footer .seo{opacity:.85;font-size:.9em;max-width:640px}
 .mlinks a{text-decoration:underline}
 @media (max-width:1180px){nav.tabs a.xnav{display:none}.mlinks{display:block}}
 
-/* Reader page picture: its height comes from real content (a square spacer), not only from aspect-ratio.
-   iPhone Safari sized the grid row too small, so the picture covered the first lines of the text. */
-.pg .ai{aspect-ratio:auto;height:auto;flex:none}
-.pg .ai::before{content:"";display:block;padding-top:100%}
-.pg>.ai,.pg>span>.ai{position:relative;z-index:0}
-.pg .tx{position:relative;z-index:1;margin-top:0}
+/* Reader page: picture on top, text below, in a simple column.
+   The old grid sized its first row smaller than the square picture (Safari and Chrome on phones),
+   so the picture covered the first lines of the text. */
+.pg:not(.cover){display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.pg:not(.cover)>*{flex:none;width:100%}
+.pg .ai{flex:none;width:100%;margin:0 auto}
+.pg .tx{align-self:stretch}
