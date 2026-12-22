@@ -17,7 +17,7 @@ function openReader(s){
 }
 function cur(){const p=$("#pages");return Math.round(Math.abs(p.scrollLeft)/p.clientWidth)}
 function count(){return $("#pages").children.length}
-function goPage(i,behavior){const p=$("#pages");i=Math.max(0,Math.min(count()-1,i));p.children[i].scrollIntoView({behavior:behavior||"smooth",block:"nearest",inline:"start"});updNum(i)}
+function goPage(i,behavior){const p=$("#pages");if(!p||!p.children.length||$("#reader").hidden)return;i=Math.max(0,Math.min(count()-1,i||0));const pg=p.children[i];if(!pg)return;pg.scrollIntoView({behavior:behavior||"smooth",block:"nearest",inline:"start"});updNum(i)}
 function updNum(i){i=i??cur();const n=count()-2;$("#rNum").textContent=i===0?t("coverL"):i>n?t("theEnd"):`${i} / ${n}`;const pg=$("#pages").children[i];if(pg){prio(pg.querySelector("img[data-src]"));const nx=$("#pages").children[i+1];if(nx)prio(nx.querySelector("img[data-src]"))}}
 // Safari (iPad/iPhone), above all with Arabic (right to left), after rotating or A+/A-, can stop between two pages
 // (half picture, text cut off): when scrolling has stopped, the page is snapped back into place.

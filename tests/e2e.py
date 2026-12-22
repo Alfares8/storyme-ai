@@ -231,6 +231,9 @@ def journey(browser, dev, opts, lang):
     def reader():
         page.click("#gRead"); page.wait_for_timeout(800); check(page.is_visible("#reader"), "reader did not open")
         page.click("#rNext"); page.wait_for_timeout(500); check("1" in page.inner_text("#rNum"), "next page did not work")
+        # every page: the text starts below the picture (iPhone Safari once let the picture cover the first lines)
+        lap = page.evaluate("""[...document.querySelectorAll('#pages .pg')].map((pg,i)=>{const a=pg.querySelector('.ai'),t=pg.querySelector('.tx');if(!a||!t)return null;const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.width>q.width*0.95&&q.top<r.bottom-2&&q.left<r.right-2&&q.right>r.left+2)return i+': text '+Math.round(r.bottom-q.top)+'px under picture';if(r.height<r.width*0.9)return i+': picture not square '+Math.round(r.width)+'x'+Math.round(r.height);return null}).filter(Boolean)""")
+        check(not lap, f"reader layout: {lap[:3]}")
         txt = page.inner_text("#pages .pg:nth-child(2) .tx"); check("HERO" not in txt and "Mia" in txt, f"child name not filled in: {txt[:60]}")
         page.click("#rListen")
         # wait for the highlight instead of a fixed 150 ms: slow CI machines (2 cores, iPhone engine) can be later than that

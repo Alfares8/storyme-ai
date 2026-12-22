@@ -1,0 +1,5 @@
+# Hooks used (StoryMe)
+- 2026-12-18 · Lina-Reel · "Will dein Kind abends nicht ins Bett?" (Typ 1)
+- 2026-12-19 15:00 · Ben (17 s, IG DhIfXqFA6wT) · "Stell dir vor: Heute Abend ist dein Kind der Held" (Typ 2)
+- 2026-12-20 (geplant) · Hook-Video · "Dein Kind verlernt Arabisch? Probier das." (Typ 1)
+- 2026-12-21 (geplant) · Yusuf · "Warte, bis er seinen Namen hört …" (Typ 3)

@@ -4,7 +4,7 @@ let NAME="",NAMES2=[];
 const ALPHA={ar:"أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",de:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",en:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"};
 function letterGroups(lg,n){const a=(ALPHA[lg]||ALPHA.en).split(" "),g=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((a.length-k)/(n-i));g.push(a.slice(k,k+c));k+=c}return g}
 // HERO2/HERO3 first, so "HERO" inside them is not replaced too early
-const heroName=v=>v.replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/هيرو/g,"HERO").replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
+const heroName=v=>v.replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/\bHero(\d?)\b/g,"HERO$1").replace(/هيرو/g,"HERO").replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
 const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
 const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
 function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
@@ -28,7 +28,13 @@ function ipSafe(v){v=String(v||"").replace(IP_NAMES,"a friend").replace(/\s{2,}/
 /* Dialogue quotes in the story language; removes a stray "…" before a quote (the model copied it from the instructions). */
 function fixQ(t,lg){t=String(t||"").replace(/…\s*(?=["„“«])/g,"");const o={de:["„","“"],ar:["«","»"],en:["“","”"]}[lg]||["“","”"];t=t.replace(/"([^"\n]{1,300})"/g,o[0]+"$1"+o[1]);
   // one quote style per language: also turn «x» / „x“ / “x” of the wrong language into the right one
-  return t.replace(/[«„“]([^«»„“”\n]{1,300})[»“”]/g,o[0]+"$1"+o[1])}
+  t=t.replace(/[«„“]([^«»„“”\n]{1,300})[»“”]/g,o[0]+"$1"+o[1]);
+  // a straight quote left alone: before a word it opens, after a word it closes
+  t=t.replace(/(^|[\s(])"(?=\S)/g,"$1"+o[0]).replace(/"/g,o[1]);
+  // an opened quote that is never closed is closed at the end of its sentence
+  const op=(t.split(o[0]).length-1),cl=(t.split(o[1]).length-1);if(op>cl&&o[0]!==o[1])t=t.replace(new RegExp(o[0]+"([^"+o[1]+"]*?)([.!?؟…])(?=\\s|$)(?![^"+o[0]+"]*"+o[1]+")"),(m,a,b)=>o[0]+a+b+o[1]);
+  if((t.split(o[0]).length-1)>(t.split(o[1]).length-1)&&o[0]!==o[1])t=t.replace(/\s*$/,o[1]);
+  return t}
 // Famous names the model still invents in the story text get own names (unless the parent wrote them),
 // and names inside picture sentences become the character's fixed look (the picture model does not know names).
 const ALT_NAMES=["Lumo","Pino","Taro","Kimo","Nilo","Rio"];
@@ -51,7 +57,7 @@ ${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the categ
 ${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
-Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
+Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. In German always write the umlauts and ß correctly (Bäckerin, schön, groß), never "Backerin" or "schon" for "schön". No English words such as "ever", "okay" or "cool" in German or Arabic text. Use only one kind of quotation marks and always close them. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.${SM_CFG.prompt?`\nExtra instructions from the StoryMe editor (follow them if they are safe): ${SM_CFG.prompt}`:""}
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
 Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «like this», German „so wie hier“, English “like this”).${lg==="de"?" Use correct German grammar, articles and genders (e.g. das Rentier, ein kleines Rentier, der Drache).":""}
@@ -117,6 +123,7 @@ function fixScript(js,lg,k){
     v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
     v=v.replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),()=>(n++,""));
     v=v.replace(wrong,w=>/^HERO\d?$/.test(w)||keep.has(w)?w:(n++,""));
+    if(lg==="de")v=v.replace(/\b(ever)\b/g,()=>(n++,"aller Zeiten")).replace(/\b(okay|yeah|yes|cool|wow)\b(?=[\s!.,])/gi,w=>(n++,{okay:"gut",yeah:"ja",yes:"ja",cool:"toll",wow:"oh"}[w.toLowerCase()]));
     return v.replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
   js.pages.forEach(p=>{p.text=fx(p.text)});
