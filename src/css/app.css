@@ -195,3 +195,11 @@ footer .seo{opacity:.85;font-size:.9em;max-width:640px}
 .mlinks{display:none;margin:14px 0 0;font-weight:600}
 .mlinks a{text-decoration:underline}
 @media (max-width:1180px){nav.tabs a.xnav{display:none}.mlinks{display:block}}
+
+/* Reader page: picture on top, text below, in a simple column.
+   The old grid sized its first row smaller than the square picture (Safari and Chrome on phones),
+   so the picture covered the first lines of the text. */
+.pg:not(.cover){display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.pg:not(.cover)>*{flex:none;width:100%}
+.pg .ai{flex:none;width:100%;margin:0 auto}
+.pg .tx{align-self:stretch}

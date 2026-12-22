@@ -5,7 +5,7 @@ function route(){
   let v=(location.hash||"#home").slice(1).split("?")[0];const anchor=v==="pricing";if(!VIEWS.includes(v))v="home";
   document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
-  render();if(anchor)setTimeout(()=>$("#pricing").scrollIntoView({behavior:"smooth"}),60);else window.scrollTo(0,0);
+  render();if(anchor)setTimeout(()=>{const e=$("#pricing");if(e)e.scrollIntoView({behavior:"smooth"})},60);else window.scrollTo(0,0);
   if(/paid=1/.test(location.hash)){toast(t("paidOk"));try{history.replaceState(null,"",location.pathname+"#account")}catch(e){}setTimeout(refreshMe,2500);setTimeout(refreshMe,8000)}
 }
 // Holiday seasons (Islamic dates are estimates and can shift by a day)

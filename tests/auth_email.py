@@ -58,8 +58,30 @@ def mask(e):
     return u[:2] + "***@" + d
 
 
+# Free throw-away mailbox services with the same API. Sometimes one is down for a while:
+# then the next one is tried, each a few times.
+PROVIDERS = ["https://api.mail.tm", "https://api.mail.gw"]
+SKIPPED = []
+
+
 class Box:
     def __init__(self):
+        global MT
+        last = None
+        for base in PROVIDERS:
+            for attempt in range(3):
+                try:
+                    MT = base
+                    self._open()
+                    if self.tok:
+                        return
+                except Exception as e:
+                    last = e
+                time.sleep(15)
+        raise RuntimeError(f"no mailbox service reachable ({last})")
+
+    def _open(self):
+        self.id = None; self.tok = None
         s, j = req(MT + "/domains")
         dom = j["hydra:member"][0]["domain"]
         self.addr = "sm" + secrets.token_hex(6) + "@" + dom
@@ -109,7 +131,8 @@ def main():
             box = Box()
             check("Mailbox", "temporary test mailbox created", box.tok, mask(box.addr))
         except Exception as e:
-            check("Mailbox", "temporary test mailbox created", False, "mail.tm not reachable: " + str(e)[:80])
+            # an outside test service being down is not a fault of StoryMe: the run is marked "not checked", not red
+            SKIPPED.append("test mailbox services (mail.tm, mail.gw) not reachable: " + str(e)[:80])
             return
         password = pw()
 
@@ -182,6 +205,16 @@ def main():
 
 
 def report():
+    if SKIPPED and not results:
+        out = (f"## StoryMe e-mail test – {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\n"
+               "### ⚠️ Not checked this time\n" + SKIPPED[0] + "\nThe site itself was not tested; the next run tries again.")
+        os.makedirs("tests/out", exist_ok=True)
+        open("tests/out/auth-email.md", "w", encoding="utf-8").write(out)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(out + "\n")
+        print("::warning::" + SKIPPED[0])
+        print(out)
+        return
     ok = all(r[2] for r in results)
     n = sum(r[2] for r in results)
     lines = [f"## StoryMe e-mail test – {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}",
