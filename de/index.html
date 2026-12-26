@@ -35,7 +35,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-latin-900-normal.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.css?v=4684d247">
+<link rel="stylesheet" href="/assets/app.css?v=9166c42c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/de/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Erstelle illustrierte Geschichten, in denen dein Kind der Held ist – auf Deutsch, Arabisch oder Englisch. Schöne 3D-Bilder, Vorlesefunktion. Kostenlos registrieren, 5 Geschichten gratis.", "keywords": "Kindergeschichten, Gutenachtgeschichten, personalisiertes Kinderbuch, Geschichte mit Namen des Kindes, KI Kindergeschichten, Kinderbuch selbst erstellen, Vorlesegeschichten, Geschichten zum Vorlesen, Buchstaben lernen, zweisprachige Kindergeschichten, Arabisch Kinder, Geschenk für Kinder, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Ist es sicher für Kinder?", "acceptedAnswer": {"@type": "Answer", "text": "Die Geschichten sind sanft und altersgerecht geschrieben und werden vor dem Speichern geprüft. Eltern sollten jede Geschichte trotzdem zuerst lesen."}}, {"@type": "Question", "name": "Was wisst ihr über mein Kind?", "acceptedAnswer": {"@type": "Answer", "text": "Nur Vorname oder Spitzname, Alter und Lieblingsdinge. Keine Fotos, keine Nachnamen. Der Name wird nie an die KI geschickt. Du kannst jederzeit alles selbst löschen."}}, {"@type": "Question", "name": "Können Website und Geschichte verschiedene Sprachen haben?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Nutze die Seite auf Arabisch und erstelle die Geschichte auf Deutsch, oder beliebig gemischt."}}, {"@type": "Question", "name": "Kann ich es drucken?", "acceptedAnswer": {"@type": "Answer", "text": "Ja: PDF herunterladen, öffnen und Drucken wählen."}}, {"@type": "Question", "name": "Wie bezahle und kündige ich?", "acceptedAnswer": {"@type": "Answer", "text": "Du bezahlst sicher über Stripe (Karte, Apple Pay, Google Pay und mehr). Ein Monatsabo kannst du jederzeit unter Mein Konto → Abo verwalten kündigen. Es endet zum Monatsende."}}, {"@type": "Question", "name": "Was passiert mit meinen Geschichten?", "acceptedAnswer": {"@type": "Answer", "text": "Deine Geschichten bleiben in deiner Bibliothek. Nicht genutzte Geschichten aus einem Tarif bleiben in deinem Konto."}}]}</script>
 </head>
@@ -224,6 +224,7 @@ var k=season();if(!k)return;var x={"christmas": ["Frohe Weihnachten!", "Lumi pac
 
 <!-- READER -->
 <div id="reader" hidden role="dialog" aria-modal="true">
+  <div class="rbrand" id="rBrand"></div>
   <div class="rbar">
     <button class="ghost" id="rClose" data-i="close">Schließen</button>
     <span class="t" id="rTitle"></span>
@@ -241,7 +242,7 @@ var k=season();if(!k)return;var x={"christmas": ["Frohe Weihnachten!", "Lumi pac
 </div>
 
 <!-- dialog -->
-<div id="dlg" hidden><div class="card"><p id="dlgT"></p><div class="row"><button id="dlgOk"></button><button class="alt" id="dlgNo" data-i="cancel">Abbrechen</button></div></div></div>
+<div id="dlg" hidden><div class="card"><p id="dlgT" style="overflow-wrap:anywhere"></p><div class="row"><button id="dlgOk"></button><button class="alt" id="dlgNo" data-i="cancel">Abbrechen</button></div></div></div>
 <div id="toast" hidden role="status"></div>
 
 <div id="instSheet" hidden role="dialog" aria-modal="true" aria-labelledby="instT" style="position:fixed;inset:0;z-index:60;background:rgba(20,16,32,.55);display:grid;place-items:end center;padding:12px">
@@ -257,6 +258,6 @@ var k=season();if(!k)return;var x={"christmas": ["Frohe Weihnachten!", "Lumi pac
 </div></footer>
 
 <script>window.SM_PAGE_LANG="de"</script>
-<script src="/assets/app.js?v=e1a04a56"></script>
+<script src="/assets/app.js?v=e95b6a68"></script>
 </body>
 </html>

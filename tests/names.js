@@ -6,8 +6,8 @@
 const fs=require("fs"),rd=f=>fs.readFileSync("src/js/"+f,"utf8"),s=rd("75-generate.js"),st=rd("40-storage.js");let bad=0,good=0;
 const eq=(a,b,m)=>{const ok=a===b;if(ok)good++;else{bad++;console.log("❌",m,"\n   got  "+a+"\n   want "+b)}};
 const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("not found: "+a);return src.slice(i,j)};
-const code=rd("58-names.js")+cut(s,"// HERO2/HERO3 first","function prompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
-const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor,standIns,maskNames,unmaskNames,agreeAr,genderRule}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
+const code=rd("58-names.js")+cut(s,"// The whole alphabet is always taught","function storyPrompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
+const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor,forName,lesson,letterPairs,LETTER_WORDS,standIns,maskNames,unmaskNames,agreeAr,genderRule}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
 
 for(const [n,sib,lg,text,want] of [
  ["Anna","Mia","de",'HERO lachte. HEROs Hund bellte. "Hallo Hero!"',"Anna lachte. Annas Hund bellte. „Hallo Anna!“"],
@@ -69,6 +69,28 @@ eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.gender
  want("one boy with blond hair and a red shirt and one old man with a white beard and a blue sweater walking","the child and one old man with a white beard and a blue sweater walking",[{name:"Opa",look:"an old man with a white beard and a blue sweater"}],"an invented look of the hero is dropped");
  want("The child with a white chef's hat bakes.","The child with a white chef's hat bakes.",[],"what the hero wears in the story stays");
  want("A little girl with red hair waves.","A little girl with red hair waves.",[{name:"Ida",look:"a little girl with red hair"}],"another character is not the hero")}
+
+{ // learning stories: every letter is there once, in order, and its word really starts with it
+ const o=mk("Lena",[],[]),norm=x=>x.toLowerCase().replace(/[أإآ]/g,"ا");
+ for(const lg of ["ar","de","en"]){const all=o.LETTER_WORDS[lg].split("|").map(x=>x.split(":"));
+  eq(all.filter(([l,w])=>w.split(",").some(x=>!norm(x).startsWith(norm(l)))).map(x=>x[0]).join(),"",lg+": all words start with their letter");
+  for(const n of [5,8,10]){const L=o.lesson("letters",lg,n);eq(L.length+" "+L.map(x=>x.focus).join(" "),n+" "+all.map(x=>x[0]).join(" "),lg+": all letters on "+n+" pages");eq(L.every(x=>x.focusWord.split(" · ").length===x.focus.split(" ").length),true,lg+": one word per letter")}}
+ eq(/^أ مثل \S+، ب مثل .*\.$/.test(o.lesson("letters","ar",5)[0].line)&&/^A wie \S+, B wie /.test(o.lesson("letters","de",5)[0].line)&&/^A is for \S+, B is for /.test(o.lesson("letters","en",5)[0].line),true,"the letters are named at the end of the page");
+ eq(o.lesson("numbers","ar",5).map(x=>x.focus+x.focusWord).join(" "),"١واحد ٢اثنان ٣ثلاثة ٤أربعة ٥خمسة","numbers in Arabic");
+ eq(o.lesson("adventure","ar",5),null,"no lesson in other stories");
+ eq(o.letterPairs("رأت شجرة (ج) كبيرة (ح) وبطة (ب) والأرنب (أ). Ein Apfel (A) und ein Haus (B)."),"رأت شجرة كبيرة وبطة (ب) والأرنب (أ). Ein Apfel (A) und ein Haus.","a wrong letter in brackets is taken out")}
+eq(["آنا","الحسن","الياس","Mia"].map(n=>mk("",[],[]).forName("قصة لـ",n)).join("|")+"|"+mk("",[],[]).forName("Eine Geschichte für","Mia"),"قصة لآنا|قصة للحسن|قصة لالياس|قصة لـ Mia|Eine Geschichte für Mia","story for ...");
+eq(fixAr("سنحول هذا الفوضى إلى لعبة. في هذا اللحظة رأت هذا الولد وهذا الكعكة.",1),"سنحول هذه الفوضى إلى لعبة. في هذه اللحظة رأت هذا الولد وهذه الكعكة.","هذا before a feminine word");
+
+{ // the words for the pictures: everybody is described once, inside the scene
+ const P=rd("30-pictures.js"),X=rd("60-examples.js"),f=new Function('const OPT={shirt:{pink:["Pink"],green:["Green"]},hairC:{brown:["Brown"],black:["Black"]}};'+cut(P,"const SKIN=","const aiURL")+'const styleP=()=>"S";'+cut(X,"function scenePrompt(","/* Picture k of a story")+";return scenePrompt")();
+ const g={gender:"girl",age:5,skin:"s2",hair:"long",hairC:"brown",shirt:"pink"},b={gender:"boy",age:7,skin:"s3",hair:"short",hairC:"black",shirt:"green"},n=(t,re)=>(t.match(re)||[]).length;
+ const a=f({kid:g,animal:"cat"},"The child and an elderly woman with silver hair bake while the child laughs, original character designs, not resembling any famous cartoon character");
+ eq([n(a,/5-year-old girl/g),n(a,/elderly woman/g),n(a,/the child/gi),n(a,/original character/gi),a.includes("while the girl laughs"),a.includes("only one girl and one woman")].join(),"1,1,0,1,true,true","girl and grandmother");
+ const c=f({kid:g,kids2:[b],animal:"none"},"the child and the second child run");eq([n(c,/5-year-old girl/g),n(c,/7-year-old boy/g),c.includes("only one boy and one girl")].join(),"1,1,true","two children");
+ eq(/only/.test(f({kid:g,animal:"none"},"the child plays with friends")),false,"no number of people when it is not known");
+ const e=f({kid:b,animal:"dragon",companion_look:"a small turquoise dragon"},"the animal friend sleeps on the child's bed");eq(e.includes("one small turquoise dragon sleeps on the boy's bed. The boy is a 7-year-old boy with"),true,"the child's bed");
+ eq(f({kid:b,animal:"none"},"A quiet lake").includes("A quiet lake, together with one 7-year-old boy"),true,"the hero is in every picture")}
 
 // older stories, as they are shown
 const old=(x)=>o.tidyStory({id:"1",title:x.title||"T",lang:x.lang,cat:x.cat,kid:{name:x.name,gender:x.gender},kids2:x.kids2,pages:[{text:x.text}]});

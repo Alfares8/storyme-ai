@@ -27,7 +27,9 @@ function pdfSheet(blob,name,P){
     else setTimeout(done,1500)});
   (el.querySelector("[data-x=share]")||el.querySelector("[data-x=save]")).focus();
 }
-async function toDataURL(u){const res=await fetch(u);if(!res.ok)throw new Error("picture "+res.status);const b=await res.blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+async function toDataURL(u){
+  // an older copy in the browser may be unreadable: then the picture is asked for once more under a new address
+  const res=await fetch(u).catch(()=>fetch(u+"&c=1"));if(!res.ok)throw new Error("picture "+res.status);const b=await res.blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
 // Picture of a page as an <img> with a data: URL (or the drawing if the picture is not ready).
 async function pdfPic(html){
   const box=document.createElement("div");box.innerHTML=html;
@@ -50,10 +52,11 @@ async function download(s){
   const fr=document.createElement("iframe");fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;fr.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;border:0;z-index:-1`;document.body.append(fr);
   const fd=fr.contentDocument;fd.open();fd.write(`<!DOCTYPE html><html><head><meta charset="utf-8">${[...document.querySelectorAll('link[rel="stylesheet"],style')].map(x=>x.outerHTML).join("")}</head><body style="margin:0;background:#FFF7E9"><div id="st"></div></body></html>`);fd.close();
   const stage=fd.getElementById("st");
-  const sheet=(pic,body)=>`<div dir="${dir}" style="width:${W}px;height:${H}px;box-sizing:border-box;padding:42px;background:#FFF7E9;color:#2b2640;font-family:${font};display:flex;gap:36px;align-items:center;flex-direction:${rtl?"row-reverse":"row"}"><div style="flex:0 0 560px;height:560px;position:relative">${pic}</div><div style="flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center">${body}</div></div>`;
+  const top=`<div dir="ltr" style="position:absolute;top:26px;left:42px;right:42px;display:flex;justify-content:space-between;align-items:center;flex-direction:${rtl?"row-reverse":"row"};font:900 22px/1 Nunito,sans-serif;color:#2b2640"><div style="display:flex;align-items:center;gap:9px">${brandLogo(34)}</div><div style="font-size:18px;font-weight:700;color:#7a6bd6">${SITE_HOST}</div></div>`;
+  const sheet=(pic,body)=>`<div dir="${dir}" style="width:${W}px;height:${H}px;position:relative;box-sizing:border-box;padding:42px;background:#FFF7E9;color:#2b2640;font-family:${font};display:flex;gap:36px;align-items:center;flex-direction:${rtl?"row-reverse":"row"}">${top}<div style="flex:0 0 560px;height:560px;position:relative">${pic}</div><div style="flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center">${body}</div></div>`;
   const pics=await Promise.all([pdfPic(cover(s,1)),...s.pages.map((p,i)=>pdfPic(pageArt0(s,p,i)))]);
   const pages=[];
-  pages.push(sheet(pics[0],`<h1 style="font:900 46px/1.25 ${font};margin:0;text-align:center">${esc(s.title)}</h1>${s.subtitle?`<p style="font-size:22px;color:#7a6bd6;text-align:center;margin:0">${esc(s.subtitle)}</p>`:""}<p style="font-size:22px;text-align:center;margin:0">${esc(tl.by)} ${esc(s.kid?.name||"")}</p><p style="font-size:14px;text-align:center;color:#8b85a0;margin-top:30px">StoryMe AI · storyme.alfares-apps.de</p>`));
+  pages.push(sheet(pics[0],`<h1 style="font:900 46px/1.25 ${font};margin:0;text-align:center">${esc(s.title)}</h1>${s.subtitle?`<p style="font-size:22px;color:#7a6bd6;text-align:center;margin:0">${esc(s.subtitle)}</p>`:""}<p style="font-size:22px;text-align:center;margin:0">${esc(forName(tl.by,s.kid?.name))}</p>`));
   for(let i=0;i<s.pages.length;i++){const p=s.pages[i];
     let pic=pics[i+1];
     if(p.focus)pic+=`<span style="position:absolute;top:16px;${rtl?"right":"left"}:16px;min-width:110px;padding:10px 18px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);font:900 ${p.focus.length>3?44:70}px/1.5 ${font};max-width:70%">${esc(p.focus)}${p.focusWord?`<small style="display:block;font-size:22px;color:#7a6bd6">${esc(p.focusWord)}</small>`:""}</span>`;

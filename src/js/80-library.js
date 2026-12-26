@@ -15,7 +15,7 @@ document.addEventListener("click",async e=>{
   if(d.cat){wiz.cat=d.cat;wiz.step=cache.kids.length?0:0;wiz.gen=null;return}
   if(d.read)openReader(find(d.read));
   if(d.fav){const s=find(d.fav);await put("stories",{...s,fav:!s.fav});renderLib()}
-  if(d.rd){const s=find(d.rd);await put("stories",{...s,seed:uid()});renderLib();toast(t("redrawn"))}
+  if(d.rd){const s=find(d.rd);await put("stories",{...s,seed:uid(),pp:picWords(s)});renderLib();toast(t("redrawn"))}
   if(d.del){if(await ask(t("delQ"),t("del"))){await remove("stories",d.del);renderLib()}}
   if(d.cont){const s=find(d.cont);Object.assign(wiz,{prev:{id:s.id,series:s.series||s.id,part:s.part||1,summary:s.summary||s.description||s.title},kid:s.kidId,cat:s.cat,lang:s.lang,style:s.style,animal:s.animal,moral:s.moralKey||(OPT.moral[s.moral]?s.moral:"kindness"),with:(s.kids2||[]).map(x=>x.id).filter(id=>cache.kids.find(k=>k.id===id)),idea:"",extra:"",step:2,gen:null});if(!cache.kids.find(x=>x.id===s.kidId)){const k={id:s.kidId||uid(),created:Date.now(),...s.kid,animal:s.animal,lang:s.lang,likes:""};await put("kids",k);wiz.kid=k.id}location.hash="#create"}
   if(d.dl)download(find(d.dl));

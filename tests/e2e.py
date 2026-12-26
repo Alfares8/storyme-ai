@@ -71,6 +71,7 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
 class Fakes:
     def __init__(self):
         self.acc, self.calls, self.sent = {}, [], []
+        self.shared = []
         self.pic, self.seen = None, {}  # pic(url, how often asked) -> (status, text) to let a picture fail
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
@@ -98,6 +99,7 @@ class Fakes:
         if path == "/": self.calls.append("img"); return route.fulfill(status=200, content_type="image/png", body=PNG, headers=hdr)
         if path == "/log": self.calls.append("log:" + (req.post_data or "")[:200]); return route.fulfill(status=204, headers=hdr)
         self.calls.append(path)
+        if path == "/share" and req.method == "GET": return J(json.loads(self.shared[-1])["story"])
         if not uid: return J({"error": "auth"}, 401)
         a = self.acc.setdefault(uid, {"credits": 10, "bonus": 0, "plan": "free", "email": uid[2:], "created": int(time.time() * 1000), "stories": 0})
         if path == "/me":
@@ -107,6 +109,7 @@ class Fakes:
             if a["credits"] < 1: return J({"error": "credits", "credits": 0}, 402)
             a["credits"] -= 1; a["stories"] += 1; return J({"credits": a["credits"], "ticket": "ST"})
         if path == "/checkout": return J({"url": "https://checkout.stripe.test/" + json.loads(req.post_data)["plan"]})
+        if path == "/share": self.shared.append(req.post_data or "{}"); return J({"id": "SHARED1"})
         if path == "/claim": return J({"ok": True})
         if path == "/admin/grant": return J({"ok": True})
         return J({"error": "nf"}, 404)
@@ -293,6 +296,7 @@ def journey(browser, dev, opts, lang):
         make("letters", 5); page.click("#gRead"); page.wait_for_timeout(800)
         cards = page.eval_on_selector_all("#pages span[lang]", "e=>e.map(x=>x.textContent)")
         check(len(cards) >= 5 and cards[0].startswith(LETTERS[lang][0]), f"letter cards missing/wrong: {cards[:3]}")
+        line = page.text_content("#pages .pg:nth-child(2) .tx"); check({"ar": " مثل ", "de": " wie ", "en": " is for "}[lang] in line, f"the letters are not named in the text: {line[-80:]}")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("learning-letters story shows the letters", letters)
 
@@ -309,7 +313,7 @@ def journey(browser, dev, opts, lang):
         txt = page.inner_text("#pages .pg:nth-child(2) .tx")
         check("HERO" not in txt and NM in txt and BN in txt, f"both heroes not in the text: {txt[:80]}")
         src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
-        check("second child" in src, "picture does not describe the second child")
+        check(re.search(r"one \d+-year-old girl.*one \d+-year-old boy", src), f"picture does not describe both children: {src[300:700]}")
         if lang == "ar": check("وجدت " + NM in page.text_content("#pages .pg:nth-child(4) .tx"), "wrong verb for a girl")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("two heroes (siblings) in one story", siblings)
@@ -320,6 +324,28 @@ def journey(browser, dev, opts, lang):
         page.click("#libGrid [data-dl]"); page.wait_for_selector("#pdfSheet", timeout=60000)
         page.click("#pdfSheet [data-x=close]"); page.wait_for_timeout(300)
     S("library + PDF from library", library)
+
+    def share():
+        # a phone or browser that allows neither the share menu nor copying: the link is shown in a small window
+        go(page, lang, "library"); page.click("#libGrid [data-read]"); page.wait_for_timeout(400)
+        page.evaluate("Object.defineProperty(navigator,'share',{value:undefined,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('no'))},configurable:true})")
+        page.click("#rShare"); page.wait_for_timeout(900)
+        check(page.is_visible("#dlg") and "#s=SHARED1" in page.inner_text("#dlgT"), "share link not shown")
+        check(page.evaluate("getSelection().toString()").strip().endswith("#s=SHARED1"), "share link is not marked for copying")
+        page.click("#dlgOk"); check(not page.is_visible("#dlg"), "share window does not close")
+        body = json.loads(fk.shared[-1])["story"]
+        check(len(body.get("pp") or []) == len(body["pages"]) + 1, "the shared story has no picture words")
+        page.click("#rClose")
+        # the other side: grandma opens the link in her own browser, reloads the page, closes the story
+        gm = page.context.new_page(); gm.goto(f"{BASE}/{lang}/#s=shared1abc"); gm.wait_for_timeout(1800)
+        try:
+            check(gm.is_visible("#reader") and gm.evaluate("location.hash") == "#s=shared1abc", "a shared link does not open the story or loses its address")
+            check(gm.evaluate("[...document.querySelectorAll('#pages img[data-src]')].length>3&&[...document.querySelectorAll('#pages img[data-src]')].every(i=>!i.dataset.src.includes('&t='))"), "a shared story has no pictures or carries a ticket")
+            check("storyme.alfares-apps.de" in gm.inner_text("#rBrand") and gm.is_visible("#rBrand svg"), "no logo and address on top of the story")
+            gm.reload(); gm.wait_for_timeout(1800); check(gm.is_visible("#reader"), "after a reload the shared story is gone")
+            gm.click("#rClose"); check(gm.evaluate("location.hash") == "#home", "address after closing a shared story")
+        finally: gm.close()
+    S("share a story", share)
 
     def pictures():
         # new pictures for a story ("redraw"), while the server misbehaves in three ways

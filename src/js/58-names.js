@@ -16,6 +16,8 @@ function soundAr(w){
   for(let i=0;i<s.length;){const t2=two.find(([k])=>s.startsWith(k,i));if(t2){out+=(i===0&&/^[aeiou]/.test(t2[0])?({"و":"أو","ي":"إي","اي":"أي","او":"أو","وي":"أوي","ا":"آ"}[t2[1]]||t2[1]):t2[1]);i+=t2[0].length;continue}
     const c=s[i];out+=i===0&&/[aeiou]/.test(c)?{a:"أ",e:"إي",i:"إي",o:"أو",u:"أو"}[c]:c==="e"&&i===s.length-1?"":c==="c"&&/[ei]/.test(s[i+1]||"")?"س":one[c]||"";i++}
   return out}
+/* "Story for ...": in Arabic the "for" is written together with an Arabic name (قصة لآنا, قصة للحسن), but not with a Latin one (قصة لـ Mia). */
+function forName(by,name){name=String(name||"");if(!/ـ$/.test(by)||!isAr(name))return by+" "+name;return by.slice(0,-1)+(/^ال(?!ي)/.test(name)?"ل"+name.slice(2):name)}
 /* Every spelling of a name in both letters ("Anna" gives آنا and Ana too), so that none of them is sent to the AI. */
 function spellings(name){name=String(name||"").trim();if(!name)return[];const out=[spell(name,"ar",1),spell(name,"de")],a=arKey(name),l=latKey(name);
   NAMES_AR.split("|").forEach(e=>{const [x,y]=e.split(":"),ls=y.split(",");if(arKey(x)===a||ls.some(z=>latKey(z)===l))out.push(x,...ls)});return out.filter(Boolean)}

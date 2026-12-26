@@ -35,7 +35,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-400-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-600-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-latin-900-normal.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.css?v=4684d247">
+<link rel="stylesheet" href="/assets/app.css?v=9166c42c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/en/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.", "keywords": "kids stories, bedtime stories, personalized children's book, story with my child's name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it safe for children?", "acceptedAnswer": {"@type": "Answer", "text": "Stories are written to be gentle and age-appropriate, and every story is checked for structure before it is saved. A parent should still read each story first."}}, {"@type": "Question", "name": "What do you know about my child?", "acceptedAnswer": {"@type": "Answer", "text": "Only a first name or nickname, an age and favourite things. No photos, no surnames. The name is never sent to the AI. You can delete everything yourself at any time."}}, {"@type": "Question", "name": "Can the website and the story be in different languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the site in Arabic and create the story in German, or any mix."}}, {"@type": "Question", "name": "Can I print it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: download the PDF, open it and choose Print."}}, {"@type": "Question", "name": "How do I pay and cancel?", "acceptedAnswer": {"@type": "Answer", "text": "You pay securely with Stripe (card, Apple Pay, Google Pay and more). You can cancel a monthly plan at any time under My account → Manage subscription. It ends at the end of the month."}}, {"@type": "Question", "name": "What happens to my stories?", "acceptedAnswer": {"@type": "Answer", "text": "Your stories stay in your library. Unused stories from a plan stay in your account."}}]}</script>
 </head>
@@ -224,6 +224,7 @@ var k=season();if(!k)return;var x={"christmas": ["Merry Christmas!", "Lumi is wr
 
 <!-- READER -->
 <div id="reader" hidden role="dialog" aria-modal="true">
+  <div class="rbrand" id="rBrand"></div>
   <div class="rbar">
     <button class="ghost" id="rClose" data-i="close">Close</button>
     <span class="t" id="rTitle"></span>
@@ -241,7 +242,7 @@ var k=season();if(!k)return;var x={"christmas": ["Merry Christmas!", "Lumi is wr
 </div>
 
 <!-- dialog -->
-<div id="dlg" hidden><div class="card"><p id="dlgT"></p><div class="row"><button id="dlgOk"></button><button class="alt" id="dlgNo" data-i="cancel">Cancel</button></div></div></div>
+<div id="dlg" hidden><div class="card"><p id="dlgT" style="overflow-wrap:anywhere"></p><div class="row"><button id="dlgOk"></button><button class="alt" id="dlgNo" data-i="cancel">Cancel</button></div></div></div>
 <div id="toast" hidden role="status"></div>
 
 <div id="instSheet" hidden role="dialog" aria-modal="true" aria-labelledby="instT" style="position:fixed;inset:0;z-index:60;background:rgba(20,16,32,.55);display:grid;place-items:end center;padding:12px">
@@ -257,6 +258,6 @@ var k=season();if(!k)return;var x={"christmas": ["Merry Christmas!", "Lumi is wr
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=e1a04a56"></script>
+<script src="/assets/app.js?v=e95b6a68"></script>
 </body>
 </html>
