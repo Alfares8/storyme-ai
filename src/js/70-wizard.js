@@ -18,7 +18,7 @@ function renderWiz(){
     h=`<h3>${t("w3")}</h3><label for="wIdea">${t("idea")}</label><textarea id="wIdea" rows="3" maxlength="400" placeholder="${esc(t("ideaPh"))}">${esc(wiz.idea)}</textarea><label for="wExtra">${t("extra")}</label><input id="wExtra" maxlength="200" value="${esc(wiz.extra)}"><label>${t("moral")}</label><div class="chips">${Object.keys(OPT.moral).map(m=>`<button data-m="${m}" class="${m===wiz.moral?"on":""}">${esc(o("moral",m))}</button>`).join("")}</div><label>${t("companion")}</label><div class="chips">${Object.keys(OPT.animal).map(a=>`<button data-a="${a}" class="${a===(wiz.animal||k?.animal)?"on":""}">${esc(o("animal",a))}</button>`).join("")}</div>`;
   }else if(wiz.step===3){
     const lg=wiz.lang||k?.lang||L;
-    if(wiz.nameLang!==lg){wiz.storyName=nameFor(k,lg);wiz.nameLang=lg}
+    if(wiz.nameLang!==lg){wiz.storyName=nameFor(k,lg)||spell(k?.name,lg,1);wiz.nameLang=lg}
     h=`<h3>${t("w4")}</h3><label>${t("lang")}</label><div class="chips">${[["ar","العربية"],["de","Deutsch"],["en","English"]].map(([c,n])=>`<button data-l="${c}" class="${c===lg?"on":""}">${n}</button>`).join("")}</div><label for="wName">${t("nameIn")}</label><input id="wName" maxlength="24" dir="${lg==="ar"?"rtl":"ltr"}" value="${esc(wiz.storyName||"")}" placeholder="${esc(lg==="ar"?"آدم":"Adam")}"><p class="note">${t("nameHint")}</p><label>${t("len")}</label><div class="chips">${LENS.map(n=>`<button data-n="${n}" class="${n===wiz.len?"on":""}">${n}</button>`).join("")}</div><label>${t("style")}</label><div class="pick">${Object.keys(OPT.style).map(s=>`<button data-s="${s}" class="${s===wiz.style?"on":""}">${stat(`style-${s}`,art({scene:OPT.cat[wiz.cat][3],time:"day",seed:"st",kid:k,animal:wiz.animal||k?.animal,style:"cartoon"}))}<span>${esc(o("style",s))}</span></button>`).join("")}</div>`;
   }else{
     const lg=wiz.lang||k?.lang||L,an=wiz.animal||k?.animal||"none";
@@ -39,6 +39,9 @@ $("#wiz").addEventListener("click",e=>{
   else if(b.id==="addKid"){wiz.returnTo=1;location.hash="#kids";return}
   else if((b.id==="wBack"||b.id==="wBack2")&&wiz.step===0){saveStep();let inSite=false;try{inSite=!!sessionStorage.getItem("sm_nav")}catch(e){}if(inSite)history.back();else location.hash="#home"}
   else if(b.id==="wBack"||b.id==="wBack2"){saveStep();wiz.step=Math.max(0,wiz.step-1);window.scrollTo(0,0)}
-  else if(b.id==="wNext"){saveStep();if(wiz.step===3&&!wiz.storyName){$("#wName").focus();toast(t("nameNeed"));return}if(wiz.step===4){generate();return}wiz.step++;window.scrollTo(0,0)}
+  else if(b.id==="wNext"){saveStep();if(wiz.step===3&&!wiz.storyName){$("#wName").focus();toast(t("nameNeed"));return}
+    // a name in the wrong letters (Mia in an Arabic story): offer the right spelling once; the parent may keep their own
+    if(wiz.step===3){const lg=wiz.lang||cache.kids.find(x=>x.id===wiz.kid)?.lang||L;if((lg==="ar")!==isAr(wiz.storyName)&&wiz.nameKeep!==wiz.storyName){wiz.nameKeep=wiz.storyName;const s=spell(wiz.storyName,lg,1);if(s)wiz.storyName=s;toast(t(s?"nameFix":"nameNeed"));renderWiz();$("#wName").focus();return}}
+    if(wiz.step===4){generate();return}wiz.step++;window.scrollTo(0,0)}
   renderWiz();
 });

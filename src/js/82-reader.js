@@ -42,5 +42,5 @@ $("#rShare").onclick=async()=>{if(!RS)return;
   if(RS.example||RS.shared)return give(location.href);
   if(!USER){openAuth("in");return}
   try{const r=await api("/share",{story:RS});if(!r.id)throw 0;await give(`${location.origin}/${L}/#s=${r.id}`)}catch(e){toast(t("shareFail"))}};
-async function openShared(id){try{const r=await fetch(IMG_API+"/share?id="+encodeURIComponent(id));if(!r.ok)throw 0;const s=await r.json();openReader({...s,shared:true});toast(t("sharedRO"))}catch(e){toast(t("shareFail"))}}
+async function openShared(id){try{const r=await fetch(IMG_API+"/share?id="+encodeURIComponent(id));if(!r.ok)throw 0;const s=await r.json();openReader(tidyStory({...s,shared:true}));toast(t("sharedRO"))}catch(e){toast(t("shareFail"))}}
 

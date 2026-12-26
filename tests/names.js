@@ -1,9 +1,14 @@
-// Names in stories: famous first names stay, siblings and "Annas/Jonas’" are right, nothing is sent with the real name.
-// Also: every example page has its recording. Run: node tests/names.js
-const fs=require("fs"),s=fs.readFileSync("src/js/75-generate.js","utf8");let bad=0;
-const eq=(a,b,m)=>{const ok=a===b;if(!ok)bad++;console.log(ok?"✅":"❌",m,ok?"":"\n   got  "+a+"\n   want "+b)};
-const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
-const mk=(N,N2,kids)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES",cut("// HERO2/HERO3 first","function prompt(")+cut("const FOREIGN=","/* Step 2: every page")+";return{castFix,heroName,hideNames,fixScript,fixQ,validate}")(N,N2,()=>kids,{idea:"",extra:""},[],[]);
+// Names and texts in stories, without a browser. Run: node tests/names.js
+//  - famous first names (Anna, Finn, Elsa) stay, "Annas" and "Jonas’" are right, nothing is sent with the real name
+//  - an Arabic story shows the name in Arabic letters, a German one in Latin letters
+//  - stray signs and English words in Arabic text are repaired, older stories are shown right
+//  - every example page has its recording
+const fs=require("fs"),rd=f=>fs.readFileSync("src/js/"+f,"utf8"),s=rd("75-generate.js"),st=rd("40-storage.js");let bad=0,good=0;
+const eq=(a,b,m)=>{const ok=a===b;if(ok)good++;else{bad++;console.log("❌",m,"\n   got  "+a+"\n   want "+b)}};
+const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("not found: "+a);return src.slice(i,j)};
+const code=rd("58-names.js")+cut(s,"// HERO2/HERO3 first","function prompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
+const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
+
 for(const [n,sib,lg,text,want] of [
  ["Anna","Mia","de",'HERO lachte. HEROs Hund bellte. "Hallo Hero!"',"Anna lachte. Annas Hund bellte. „Hallo Anna!“"],
  ["Elsa","Finn","de","HERO und HERO2 rannten. HERO2s Schuh.","Elsa und Finn rannten. Finns Schuh."],
@@ -12,7 +17,37 @@ for(const [n,sib,lg,text,want] of [
  ["Finn","Mia","en","HERO's dog ran to Hero2.","Finn's dog ran to Mia."]]){
  const k={name:n},o=mk(n,[sib],[{name:sib}]),js=o.validate({title:"HERO",pages:[{text}],cast:[]},1);
  o.fixScript(js,lg,k);o.castFix(js);eq(js.pages[0].text.includes(n),false,n+": no real name while the AI works");
- eq(o.fixQ(o.heroName(js.pages[0].text),lg),want,n+" ("+lg+")");eq(o.hideNames(n+" und "+sib+" spielen, "+n+"s Hund",k),"HERO und HERO2 spielen, HEROs Hund",n+": idea of the parent")}
-const v=JSON.parse(fs.readFileSync("voices.json")),t=fs.existsSync("voice/times.json")?JSON.parse(fs.readFileSync("voice/times.json")):{};
-eq(v.filter(x=>!fs.existsSync("voice/"+x.file+".mp3")||(t[x.file]||[]).length!==x.pieces.length).map(x=>x.file).join(),"","recordings of all "+v.length+" example pages");
+ eq(o.fixQ(o.heroName(js.pages[0].text),lg),want,n+" ("+lg+")");
+ eq(o.hideNames(n+" und "+sib+" spielen, "+n+"s Hund",k),"HERO und HERO2 spielen, HEROs Hund",n+": idea of the parent")}
+
+// slips of the model in Arabic text
+const fixAr=(t,girl,cat)=>{const o=mk("لينا",[],[],cat),js=o.validate({title:"HERO",pages:[{text:t}],cast:[]},1);o.fixScript(js,"ar",{name:"لينا",gender:girl?"girl":"boy"});return o.fixQ(o.heroName(js.pages[0].text),"ar")};
+eq(fixAr("بدأ الأرنب ي跳 بسرعة."),"بدأ الأرنب يقفز بسرعة.","Chinese sign after a prefix");
+eq(fixAr("«نحن يجب أن ن助ه» و بدأ يفكر."),"«نحن يجب أن نساعده» وبدأ يفكر.","Chinese sign inside a word, separate waw");
+eq(fixAr("«أنا excited!» قالت HERO.",1),"«أنا متحمسة!» قالت لينا.","English word, girl");
+eq(fixAr("«أنا excited!» قال HERO."),"«أنا متحمس!» قال لينا.","English word, boy");
+eq(fixAr("ضغط على الزر.猜 آدم أن الحرف هنا."),"ضغط على الزر. خمّن آدم أن الحرف هنا.","space after a sentence");
+eq(fixAr("هذا حرف و ي في آخر الأبجدية.",0,"letters"),"هذا حرف و ي في آخر الأبجدية.","letters story keeps the letter waw");
+eq(fixAr("رأى robot كبيرًا"),"رأى كبيرًا","unknown English word is removed");
+
+// names in the letters of the story
+const o=mk("",[],[]);
+for(const [a,lg,g,w] of [["Mohammad Al fares","ar",0,"محمد الفارس"],["Al-Fares","ar",0,"الفارس"],["Zoé","ar",0,"زوي"],["Kiara","ar",0,""],["Kiara","ar",1,"كيارا"],["dd","ar",1,""],["ميا","ar",1,"ميا"],
+ ["محمد خير","de",0,"Mohammad Khair"],["عبد الله","en",0,"Abdullah"],["الفارس","de",0,"Al-Fares"],["غزوان","de",1,""],["Anna","de",1,"Anna"]])eq(o.spell(a,lg,g),w,"spell "+a+" "+lg);
+eq(o.nameFor({name:"Mia",nameAr:"Mia"},"ar"),"","a Latin name is not taken as the Arabic one");
+eq(o.nameFor({name:"ليلى",nameLat:"Leyla"},"de"),"Leyla","Latin name of the profile");
+
+// older stories, as they are shown
+const old=(x)=>o.tidyStory({id:"1",title:x.title||"T",lang:x.lang,cat:x.cat,kid:{name:x.name,gender:x.gender},kids2:x.kids2,pages:[{text:x.text}]});
+eq(old({lang:"ar",name:"Mohammad Al fares",text:'كان Mohammad Al fares يلعب مع سعاد. قال: "هيا" و ركض.'}).pages[0].text,"كان محمد الفارس يلعب مع سعاد. قال: «هيا» وركض.","old Arabic story: name and quotes");
+eq(old({lang:"ar",name:"Mohammad Al fares",text:"x"}).kid.name,"محمد الفارس","old Arabic story: name on the cover");
+eq(old({lang:"ar",name:"am",text:"قال am: مرحبًا"}).pages[0].text,"قال am: مرحبًا","a name we do not know stays as the parent wrote it");
+eq(old({lang:"de",name:"Anna",title:"Lumo im Wald",text:"Lumo lachte."}).pages[0].text,"Anna lachte.","old story: Anna is not Lumo");
+eq(old({lang:"de",name:"Mia",text:"Lumo lachte mit Mia."}).pages[0].text,"Lumo lachte mit Mia.","a friend called Lumo stays");
+eq(old({lang:"de",name:"Mia",kids2:[{name:"Ben"}],text:'HERO und HERO2: "Los!"'}).pages[0].text,"Mia und Ben: „Los!“","old story: both heroes");
+eq(old({lang:"en",name:"Tom",text:'The child said "hi" and "bye".'}).pages[0].text,"Tom said “hi” and “bye”.","old English story");
+
+const v=JSON.parse(fs.readFileSync("voices.json")),has=f=>fs.existsSync("voice/"+f),t=has("times.json")?JSON.parse(fs.readFileSync("voice/times.json")):{};
+eq(v.filter(x=>!has(x.file+".mp3")||(t[x.file]||[]).length!==x.pieces.length).map(x=>x.file).join(),"","recordings of all "+v.length+" example pages");
+console.log((bad?"❌":"✅")+" names and texts: "+good+" passed, "+bad+" failed");
 process.exit(bad?1:0);

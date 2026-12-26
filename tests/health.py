@@ -99,6 +99,14 @@ def closed_files():
         add(s in (403, 404), "Security", f"secret file {p} is closed", f"status {s}")
 
 
+def voices():
+    """The storyteller recordings of the example stories are there."""
+    s, body, _, _ = get(SITE + "/voice/times.json")
+    names = sorted(json.loads(body)) if s == 200 else []
+    bad = [n for n in names[::5] if get(f"{SITE}/voice/{n}.mp3")[0] != 200]
+    add(len(names) >= 45 and not bad, "Voice", f"storyteller recordings open ({len(names)} pages)", ", ".join(bad[:3]))
+
+
 def server():
     s, body, ms, _ = get(API + "/health", {"Origin": SITE})
     add(s == 200, "Server", "picture/story server answers", f"{s} · {ms} ms")
@@ -156,7 +164,7 @@ def browser():
 
 
 def main():
-    for fn in (pages, app_page, closed_files, server, browser):
+    for fn in (pages, app_page, closed_files, voices, server, browser):
         try: fn()
         except Exception as e: add(False, fn.__name__, "check ran", str(e)[:160])
     bad = [r for r in ROWS if not r[0]]
