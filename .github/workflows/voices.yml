@@ -3,6 +3,7 @@ name: Record storyteller voice
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [main]   # recorded and checked on the branch, before it goes live
     paths: [voices.json, tools/voices.py, .github/workflows/voices.yml]
 permissions:
   contents: write

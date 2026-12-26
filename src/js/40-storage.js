@@ -9,13 +9,22 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem("sm_"+k)||"[]")}catc
 const cache={kids:[],stories:[]};
 // Older stories: replace a left-over hero placeholder (HERO / هERO / هيرو) with the child's name,
 // and hide a one-line description that is not in the story's language (shown only, not saved).
-function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const one=!(s.kids2||[]).length;const fx=v=>typeof v==="string"&&n?(one&&s.lang==="en"?v.replace(/\bthe child\b/gi,n):v).replace(/[\u0647\u062D]ERO/g,"HERO").replace(/هيرو/g,"HERO").replace(/HERO([23])/g,(m,i)=>((s.kids2||[])[i-2]||{}).name||n).replace(/HERO/g,n):v;
+function tidyStory(s){if(!s||!s.title)return s;
+  const lg=s.lang,girl=s.kid?.gender==="girl",letters=s.cat==="letters",one=!(s.kids2||[]).length;
+  const was=[s.kid?.name||"",...(s.kids2||[]).map(x=>x?.name||"")],now=was.map(x=>spell(x,lg)||x),n=now[0];
+  const swap=was.map((x,i)=>x&&x!==now[i]?[new RegExp("(^|[^\\p{L}])"+reEsc(x)+"(?![\\p{L}])","giu"),now[i]]:0).filter(Boolean);
   // stories made before 26.12.2026: a child called Anna, Finn, Elsa ... was renamed "Lumo" by mistake
-  const was=n&&new RegExp("^(?:"+IP_NAMES.source.replace(/^\\b|\\b$/g,"")+")$","i").test(n)&&!(s.pages||[]).some(p=>p&&String(p.text||"").includes(n));
-  if(was)s={...s,title:String(s.title).replace(/\bLumo\b/g,n),pages:(s.pages||[]).map(p=>p&&p.text?{...p,text:p.text.replace(/\bLumo\b/g,n)}:p)};
-  const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};
+  const lumo=was[0]&&new RegExp("^(?:"+IP_NAMES.source.replace(/^\\b|\\b$/g,"")+")$","i").test(was[0])&&!(s.pages||[]).some(p=>String(p?.text||"").includes(was[0]));
+  const fx=v=>{if(typeof v!=="string")return v;
+    if(n){if(one&&lg==="en")v=v.replace(/\bthe child\b/gi,n);if(lumo)v=v.replace(/\bLumo\b/g,n);
+      v=v.replace(/[\u0647\u062D]ERO/g,"HERO").replace(/هيرو/g,"HERO").replace(/HERO([23])/g,(m,i)=>now[i-1]||n).replace(/HERO/g,n)}
+    swap.forEach(([re,to])=>{v=v.replace(re,(m,a)=>a+to)});
+    v=slips(v,lg,girl,was.join(" ")).replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),"").replace(/ {2,}/g," ");
+    return fixQ(tidyAr(v,lg,letters),lg)};
+  const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};if(s.moral)o.moral=fx(s.moral);
+  if(s.kid)o.kid={...s.kid,name:n};if(s.kids2)o.kids2=s.kids2.map((x,i)=>({...x,name:now[i+1]}));
   if(o.pages)o.pages=o.pages.map(p=>p&&p.text?{...p,text:fx(p.text)}:p);
-  const Q={ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?"}[o.lang],kk=(cache.kids||[]).find(x=>x.id===o.kidId),lat=o.lang!=="ar"||!n?"":((kk&&kk.nameLat)||"").replace(/[^A-Za-z]/g,"");
+  const Q={ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?"}[o.lang],kk=(cache.kids||[]).find(x=>x.id===o.kidId),lat=o.lang!=="ar"||!isAr(n)?"":((kk&&kk.nameLat)||"").replace(/[^A-Za-z]/g,"");
   if(o.pages&&(Q||lat))o.pages=o.pages.map(p=>p&&p.text?{...p,text:(Q?p.text.replace(/Can you guess what happen(?:ed|s) next\?/gi,Q):p.text).replace(lat.length>1?new RegExp("\\b"+lat+"\\b","g"):/$^/,n)}:p);
   const ar=/[\u0600-\u06FF]/;if(o.description&&(o.lang==="ar"?!ar.test(o.description):ar.test(o.description)))o.description="";return o}
 async function load(kind){

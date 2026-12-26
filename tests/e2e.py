@@ -152,6 +152,7 @@ def journey(browser, dev, opts, lang):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("dialog", lambda d: (errors.append("browser popup dialog: " + d.message), d.dismiss()))
     S = lambda name, fn: step(name, dev, lang, page, fn)
+    NM, BN = ("ميا", "بن") if lang == "ar" else ("Mia", "Ben")  # the names as they must look in a story of this language
 
     def home():
         page.goto(f"{BASE}/{lang}/"); page.wait_for_timeout(1500)
@@ -220,15 +221,20 @@ def journey(browser, dev, opts, lang):
         check("Mia" in page.inner_text("#kidList"), "child was not saved")
     S("add a child", kid)
 
-    def make(cat=None, pages=5):
+    def make(cat=None, pages=5, name_fix=False):
         go(page, lang, "create"); page.click("#wiz [data-k]"); page.click("#wNext"); page.wait_for_timeout(200)
         if cat: page.click(f'#wiz [data-c="{cat}"]')
         page.click("#wNext"); page.click("#wNext"); page.click(f'#wiz [data-l="{lang}"]'); page.click(f'#wiz [data-n="{pages}"]')
-        page.fill("#wName", "Mia"); page.click("#wNext"); page.wait_for_timeout(200); page.click("#wNext")
+        check(page.input_value("#wName") == NM, f"the name is not offered in the letters of the story: {page.input_value('#wName')}")
+        if name_fix:
+            # a parent types the name in the wrong letters: the right spelling is offered, the step stays open
+            page.fill("#wName", "Mia"); page.click("#wNext"); page.wait_for_timeout(250)
+            check(page.is_visible("#wName") and page.input_value("#wName") == NM, "a Latin name in an Arabic story was not corrected")
+        page.click("#wNext"); page.wait_for_timeout(200); page.click("#wNext")
         page.wait_for_selector("#gRead", timeout=30000)
 
     def story():
-        make(); check(page.is_visible("#wiz [data-dl]"), "no PDF button after the story was made")
+        make(name_fix=lang == "ar"); check(page.is_visible("#wiz [data-dl]"), "no PDF button after the story was made")
         page.click("#wiz [data-dl]"); pdf_from_sheet(page, 7)
     S("create a story + PDF from the finished screen", story)
 
@@ -238,7 +244,7 @@ def journey(browser, dev, opts, lang):
         # every page: the text starts below the picture (iPhone Safari once let the picture cover the first lines)
         lap = page.evaluate("""[...document.querySelectorAll('#pages .pg')].map((pg,i)=>{const a=pg.querySelector('.ai'),t=pg.querySelector('.tx');if(!a||!t)return null;const r=a.getBoundingClientRect(),q=t.getBoundingClientRect();if(r.width>q.width*0.95&&q.top<r.bottom-2&&q.left<r.right-2&&q.right>r.left+2)return i+': text '+Math.round(r.bottom-q.top)+'px under picture';if(r.height<r.width*0.9)return i+': picture not square '+Math.round(r.width)+'x'+Math.round(r.height);return null}).filter(Boolean)""")
         check(not lap, f"reader layout: {lap[:3]}")
-        txt = page.inner_text("#pages .pg:nth-child(2) .tx"); check("HERO" not in txt and "Mia" in txt, f"child name not filled in: {txt[:60]}")
+        txt = page.inner_text("#pages .pg:nth-child(2) .tx"); check("HERO" not in txt and NM in txt, f"child name not filled in: {txt[:60]}")
         page.click("#rListen")
         # wait for the highlight instead of a fixed 150 ms: slow CI machines (2 cores, iPhone engine) can be later than that
         try: page.wait_for_selector("#pages .tx .say", timeout=5000); lit = True
@@ -256,7 +262,7 @@ def journey(browser, dev, opts, lang):
 
     def private():
         check(fk.sent, "no story request seen")
-        leak = [b for b in fk.sent if re.search(r"\bMia\b", b)]
+        leak = [b for b in fk.sent if re.search(r"\bMia\b|ميا", b)]
         check(not leak, f"the child's name was sent to the AI in {len(leak)} of {len(fk.sent)} requests")
     S("the child's name is never sent to the AI", private)
 
@@ -286,12 +292,12 @@ def journey(browser, dev, opts, lang):
         check(page.is_visible("#wiz [data-w]"), "no 'siblings or friends' choice")
         page.locator("#wiz [data-w]", has_text="Ben").first.click(); page.wait_for_timeout(150)
         page.click("#wNext"); page.click("#wNext"); page.click("#wNext"); page.click(f'#wiz [data-l="{lang}"]'); page.click('#wiz [data-n="5"]')
-        page.fill("#wName", "Mia"); page.click("#wNext"); page.wait_for_timeout(200)
+        page.click("#wNext"); page.wait_for_timeout(200)
         check(page.inner_text("#wiz").count("+ ") >= 1, "summary does not list the second hero")
         page.click("#wNext"); page.wait_for_selector("#gRead", timeout=30000)
         page.click("#gRead"); page.wait_for_timeout(800)
         txt = page.inner_text("#pages .pg:nth-child(2) .tx")
-        check("HERO" not in txt and "Mia" in txt and "Ben" in txt, f"both heroes not in the text: {txt[:80]}")
+        check("HERO" not in txt and NM in txt and BN in txt, f"both heroes not in the text: {txt[:80]}")
         src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
         check("second child" in src, "picture does not describe the second child")
         page.click("#rClose"); page.wait_for_timeout(300)

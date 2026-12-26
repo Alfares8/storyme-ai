@@ -14,7 +14,16 @@ const allNames=k=>[...new Set([k.name,k.nameAr,k.nameLat].map(x=>String(x||"").t
 function hideNames(v,k){v=String(v||"");[k,...heroesExtra()].forEach((h,i)=>allNames(h).forEach(n=>{v=v.replace(new RegExp("(^|[^\\p{L}])([ولبكف]?ـ?)"+reEsc(n)+"(?=s?(?![\\p{L}]))","giu"),(m,a,b)=>a+b+"HERO"+(i?i+1:""))}));return v}
 const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
 const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
-function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
+function nameFor(k,lg){if(!k)return"";return(lg==="ar"?[k.nameAr,k.name].find(isAr):[k.nameLat,k.name].find(x=>x&&!isAr(x)))||""}
+/* Slips of the story model inside Arabic text: a Chinese sign or an English word where an Arabic one belongs.
+   The sign stands for the bare verb, so it also works with a prefix ("ي跳" becomes "يقفز", "ن助ه" becomes "نساعده"). */
+const SLIP_HAN={"跳":"قفز","猜":"خمّن","助":"ساعد","帮":"ساعد","笑":"ضحك","玩":"لعب","听":"سمع","學":"تعلّم","学":"تعلّم","画":"رسم","開":"فتح","开":"فتح","跑":"ركض","吃":"أكل","喝":"شرب","问":"سأل","問":"سأل","看":"شاهد","喊":"صرخ","爱":"حب","愛":"حب","找":"بحث","想":"فكّر"};
+const SLIP_EN={excited:"متحمس/ة",happy:"سعيد/ة",ready:"جاهز/ة",sad:"حزين/ة",tired:"متعب/ة",hungry:"جائع/ة",scared:"خائف/ة",afraid:"خائف/ة",brave:"شجاع/ة",proud:"فخور/ة",sorry:"آسف/ة",wow:"واو",okay:"حسنًا",ok:"حسنًا",yes:"نعم",no:"لا",hello:"مرحبًا",hi:"مرحبًا",great:"رائع",wonderful:"رائع",cool:"رائع",amazing:"مذهل",beautiful:"جميل",fun:"ممتع",magic:"سحري",please:"من فضلك",thanks:"شكرًا",friend:"صديق/ة",friends:"أصدقاء",together:"معًا",adventure:"مغامرة",happily:"بسعادة",suddenly:"فجأة",then:"ثم",very:"جدًا"};
+function slips(v,lg,girl,names){if(lg!=="ar"||typeof v!=="string")return v;const own=new Set(String(names||"").toLowerCase().split(/[^a-z]+/));
+  return v.replace(/[\u3400-\u9FFF]+/g,m=>SLIP_HAN[m]||SLIP_HAN[m[0]]||m)
+    .replace(/(^|[^A-Za-z])([A-Za-z]{2,})(?![A-Za-z])/g,(m,a,w)=>{const x=SLIP_EN[w.toLowerCase()];return x&&!own.has(w.toLowerCase())?a+(girl?x.replace("/",""):x.replace("/ة","")):m})}
+/* Small typing slips: "و بدأ" becomes "وبدأ", and a space follows the end of a sentence. */
+function tidyAr(v,lg,letters){return lg!=="ar"||typeof v!=="string"?v:(letters?v:v.replace(/(^|[\s«(])و\s+(?=[\u0621-\u064A]{2})/g,"$1و")).replace(/([.!?؟])(?=[\u0621-\u064A])/g,"$1 ")}
 function validate(js,n){
   if(!js||typeof js!=="object")throw new Error("not an object");
   const str=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
@@ -127,10 +136,11 @@ function fixScript(js,lg,k){
     v=hideNames(heroMark(v),k);
     const wrong=ar?/[A-Za-z][A-Za-z'’-]*/g:/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F]*/g;
     v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
+    v=slips(v,lg,k.gender==="girl");
     v=v.replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),()=>(n++,""));
     v=v.replace(wrong,w=>/^HERO\d?$/.test(w)||keep.has(w)?w:(n++,""));
     if(lg==="de")v=v.replace(/\b(ever)\b/g,()=>(n++,"aller Zeiten")).replace(/\b(okay|yeah|yes|cool|wow)\b(?=[\s!.,])/gi,w=>(n++,{okay:"gut",yeah:"ja",yes:"ja",cool:"toll",wow:"oh"}[w.toLowerCase()]));
-    return v.replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
+    return tidyAr(v,lg,wiz.cat==="letters").replace(/ {2,}/g," ").replace(/ ([،,.!?؟])/g,"$1").replace(/([:،,])[!?؟.]+/g,"$1").trim()};
   js.title=fx(js.title);js.subtitle=fx(js.subtitle);if(js.moral)js.moral=fx(js.moral);if(js.description)js.description=fx(js.description);
   js.pages.forEach(p=>{p.text=fx(p.text)});
   return n}
@@ -183,7 +193,7 @@ async function generate(){
   try{
     const bad=/\b(kill|blood|gun|weapon|knife|sex|naked|nude|drug|töten|blut|waffe|messer|nackt|drogen)\b|قتل|دماء|سلاح|سكين|عاري|جنس|مخدر/i;
     if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||"",...heroesExtra().map(x=>x.name+" "+(x.likes||""))].join(" ")))throw {code:"unsafe"};
-    NAME=wiz.storyName||nameFor(k,lg)||k.name;NAMES2=heroesExtra().map(x=>nameFor(x,lg)||x.name);
+    NAME=wiz.storyName||nameFor(k,lg)||spell(k.name,lg,1)||k.name;NAMES2=heroesExtra().map(x=>nameFor(x,lg)||spell(x.name,lg,1)||x.name);
     if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
     let js=null,lastErr;
     for(let a=0;a<4&&!js;a++){

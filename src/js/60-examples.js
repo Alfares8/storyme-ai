@@ -14,7 +14,7 @@ const EX=[
 {img:"the child and the dragon sitting together in front of a fairytale castle at sunset",text:"Seitdem wissen beide: Mut wächst, wenn man nicht allein ist. Ende.",scene:"castle",time:"sunset",pose:"happy"}]},
 {id:"ex3",example:1,lang:"en",title:"Yusuf Under the Sea",subtitle:"A story about sharing",cat:"sea",style:"anime",animal:"turtle",kid:{name:"Yusuf",age:7,gender:"boy",skin:"s4",hairC:"black",hair:"curly",shirt:"yellow"},cover_img:"the child swimming underwater with a small sea turtle among colorful fish",pages:[
 {img:"the child on a sunny beach meeting a tiny sea turtle",text:"Yusuf loved the sea. One morning he met a tiny turtle on the beach.",scene:"sea",time:"day"},
-{img:"the child and the turtle diving into the clear blue sea",text:"\"Come and see my home!\" said the turtle, and they dived into the blue.",scene:"underwater",time:"day",pose:"happy"},
+{img:"the child and the turtle diving into the clear blue sea",text:"“Come and see my home!” said the turtle, and they dived into the blue.",scene:"underwater",time:"day",pose:"happy"},
 {img:"sad colorful fish around a giant closed sea shell hiding shiny pearls",text:"The fish were sad. A big shell was hiding all the shiny pearls.",scene:"underwater",time:"day"},
 {img:"the giant shell opening and sharing shiny pearls with happy fish, the child smiling",text:"Yusuf asked kindly, and the shell shared its pearls with everyone.",scene:"underwater",time:"day",pose:"happy"},
 {img:"the child on the beach at sunset smiling, the turtle waving goodbye",text:"Back on the sand, Yusuf smiled. Sharing makes everyone shine. The end.",scene:"sea",time:"sunset"}]}];
