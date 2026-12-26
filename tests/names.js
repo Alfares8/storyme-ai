@@ -75,6 +75,7 @@ eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.gender
  for(const lg of ["ar","de","en"]){const all=o.LETTER_WORDS[lg].split("|").map(x=>x.split(":"));
   eq(all.filter(([l,w])=>w.split(",").some(x=>!norm(x).startsWith(norm(l)))).map(x=>x[0]).join(),"",lg+": all words start with their letter");
   for(const n of [5,8,10]){const L=o.lesson("letters",lg,n);eq(L.length+" "+L.map(x=>x.focus).join(" "),n+" "+all.map(x=>x[0]).join(" "),lg+": all letters on "+n+" pages");eq(L.every(x=>x.focusWord.split(" · ").length===x.focus.split(" ").length),true,lg+": one word per letter")}}
+ eq(/^أ مثل \S+، ب مثل .*\.$/.test(o.lesson("letters","ar",5)[0].line)&&/^A wie \S+, B wie /.test(o.lesson("letters","de",5)[0].line)&&/^A is for \S+, B is for /.test(o.lesson("letters","en",5)[0].line),true,"the letters are named at the end of the page");
  eq(o.lesson("numbers","ar",5).map(x=>x.focus+x.focusWord).join(" "),"١واحد ٢اثنان ٣ثلاثة ٤أربعة ٥خمسة","numbers in Arabic");
  eq(o.lesson("adventure","ar",5),null,"no lesson in other stories");
  eq(o.letterPairs("رأت شجرة (ج) كبيرة (ح) وبطة (ب) والأرنب (أ). Ein Apfel (A) und ein Haus (B)."),"رأت شجرة كبيرة وبطة (ب) والأرنب (أ). Ein Apfel (A) und ein Haus.","a wrong letter in brackets is taken out")}

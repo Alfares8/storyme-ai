@@ -293,6 +293,7 @@ def journey(browser, dev, opts, lang):
         make("letters", 5); page.click("#gRead"); page.wait_for_timeout(800)
         cards = page.eval_on_selector_all("#pages span[lang]", "e=>e.map(x=>x.textContent)")
         check(len(cards) >= 5 and cards[0].startswith(LETTERS[lang][0]), f"letter cards missing/wrong: {cards[:3]}")
+        line = page.text_content("#pages .pg:nth-child(2) .tx"); check({"ar": " مثل ", "de": " wie ", "en": " is for "}[lang] in line, f"the letters are not named in the text: {line[-80:]}")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("learning-letters story shows the letters", letters)
 
