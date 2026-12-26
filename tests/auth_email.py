@@ -5,7 +5,7 @@ Creates a throw-away mailbox (one of five free services) and a throw-away StoryM
 checks that the real e-mails arrive and that their links work, then deletes both.
 Passwords are random and never printed. Writes a report to the GitHub step summary.
 """
-import json, os, re, secrets, socket, string, sys, time, urllib.request, urllib.error
+import html, json, os, re, secrets, socket, string, sys, time, urllib.error, urllib.parse, urllib.request
 
 # GitHub's computers have no IPv6: without this the message is always "network is unreachable" instead of the real reason
 _all = socket.getaddrinfo
@@ -176,9 +176,16 @@ class Box:
 
 
 def oob(msg):
+    """The code and the address in the link of the e-mail. Mailbox services show it in different wrappings (&amp;, %3D, own redirects)."""
     txt = (msg.get("text") or "") + " " + " ".join(msg.get("html") or [])
-    m = re.search(r"https?://[^\s\"'<>]+oobCode=([A-Za-z0-9_\-]+)[^\s\"'<>]*", txt.replace("&amp;", "&"))
-    return (m.group(1), m.group(0).split("?")[0]) if m else (None, None)
+    for _ in range(4):
+        m = re.search(r"https?://[^\s\"'<>]+oobCode=([A-Za-z0-9_\-]+)[^\s\"'<>]*", txt)
+        if m:
+            return m.group(1), "https://" + m.group(0).split("?")[0].split("://")[-1]
+        txt = urllib.parse.unquote(html.unescape(txt.replace("=\r\n", "").replace("=\n", "")))
+    links = re.findall(r"https?://[^\s\"'<>]+", txt)
+    print("  links in the e-mail:", [re.sub(r"[A-Za-z0-9_\-]{16,}", "***", x)[:110] for x in links][:6], "length", len(txt), flush=True)
+    return None, None
 
 
 def arabic(s):
