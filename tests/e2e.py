@@ -99,6 +99,7 @@ class Fakes:
         if path == "/": self.calls.append("img"); return route.fulfill(status=200, content_type="image/png", body=PNG, headers=hdr)
         if path == "/log": self.calls.append("log:" + (req.post_data or "")[:200]); return route.fulfill(status=204, headers=hdr)
         self.calls.append(path)
+        if path == "/share" and req.method == "GET": return J(json.loads(self.shared[-1])["story"])
         if not uid: return J({"error": "auth"}, 401)
         a = self.acc.setdefault(uid, {"credits": 10, "bonus": 0, "plan": "free", "email": uid[2:], "created": int(time.time() * 1000), "stories": 0})
         if path == "/me":
@@ -332,9 +333,18 @@ def journey(browser, dev, opts, lang):
         check(page.is_visible("#dlg") and "#s=SHARED1" in page.inner_text("#dlgT"), "share link not shown")
         check(page.evaluate("getSelection().toString()").strip().endswith("#s=SHARED1"), "share link is not marked for copying")
         page.click("#dlgOk"); check(not page.is_visible("#dlg"), "share window does not close")
-        body = json.loads(next(b for b in reversed(fk.shared)))["story"]
+        body = json.loads(fk.shared[-1])["story"]
         check(len(body.get("pp") or []) == len(body["pages"]) + 1, "the shared story has no picture words")
         page.click("#rClose")
+        # the other side: grandma opens the link in her own browser, reloads the page, closes the story
+        gm = page.context.new_page(); gm.goto(f"{BASE}/{lang}/#s=shared1abc"); gm.wait_for_timeout(1800)
+        try:
+            check(gm.is_visible("#reader") and gm.evaluate("location.hash") == "#s=shared1abc", "a shared link does not open the story or loses its address")
+            check(gm.evaluate("[...document.querySelectorAll('#pages img[data-src]')].length>3&&[...document.querySelectorAll('#pages img[data-src]')].every(i=>!i.dataset.src.includes('&t='))"), "a shared story has no pictures or carries a ticket")
+            check("storyme.alfares-apps.de" in gm.inner_text("#rBrand") and gm.is_visible("#rBrand svg"), "no logo and address on top of the story")
+            gm.reload(); gm.wait_for_timeout(1800); check(gm.is_visible("#reader"), "after a reload the shared story is gone")
+            gm.click("#rClose"); check(gm.evaluate("location.hash") == "#home", "address after closing a shared story")
+        finally: gm.close()
     S("share a story", share)
 
     def pictures():

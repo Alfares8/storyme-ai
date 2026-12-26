@@ -73,5 +73,19 @@ w = world(() => { throw new Error("4006: you have used up your daily free alloca
 const lim = await w.call(PIC + "&t=" + mum);
 eq([lim[0], /^limit|4006|daily free/i.test(lim[1])], [429, true], "used-up day: the site can recognise it");
 
+// ---- copies of the pictures in the browser (sw.js) ----
+{
+  const store = new Map(), net = [], on = {};
+  const cache = { match: async (k) => store.get(k), put: async (k, v) => { store.set(k, v); }, keys: async () => [...store.keys()], delete: async (k) => store.delete(k), addAll: async () => {} };
+  const self = { addEventListener: (n, f) => { on[n] = f; }, skipWaiting() {}, clients: { claim() {} } };
+  new Function("self", "caches", "fetch", "location", readFileSync(new URL("../sw.js", import.meta.url), "utf8"))(self, { open: async () => cache, match: cache.match, keys: async () => [], delete: async () => true },
+    async (u, o) => { net.push([String(u), o && o.mode]); return new Response("pic", { status: /fox/.test(u) ? 402 : 200 }); }, { origin: "https://storyme.alfares-apps.de" });
+  const ask = async (url) => { let p; on.fetch({ request: { method: "GET", url, mode: "no-cors" }, respondWith: (x) => { p = x; } }); return p; };
+  const U = "https://storyme-img.storyme-ai.workers.dev/?s=1&p=rabbit";
+  await ask(U + "&t=TICKET"); await ask(U);
+  eq([net.length, net[0][1], [...store.keys()].join().includes("TICKET")], [1, "cors", false], "a picture is kept once, readable for the PDF and without the ticket in its name");
+  eq((await ask(U.replace("rabbit", "fox"))).status + " " + store.size, "402 1", "a missing picture is not kept");
+}
+
 console.log(`${bad ? "❌" : "✅"} server: ${ok} passed, ${bad} failed`);
 process.exit(bad ? 1 : 0);

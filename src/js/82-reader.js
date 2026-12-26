@@ -6,6 +6,7 @@ function pageArt(s,p,i){if(p.focus)return `<span style="position:relative;displa
 function pageArt0(s,p,i){const fb=art({scene:p.scene,time:p.time,seed:(s.seed||s.id)+i,kid:s.kid,animal:p.animal===false?"none":s.animal,style:"cartoon",pose:p.pose,label:p.text});return s.example?stat(`${s.id}-${i}`,fb,1):p.img?picOf(s,i+1,p.img,sSeed(s)+i+1,fb):fb}
 function openReader(s){
   if(!s)return;RS=s;const rtl=s.lang==="ar";
+  $("#rBrand").innerHTML=brandLogo(20)+`<small>${SITE_HOST}</small>`;
   $("#rTitle").textContent=s.title;$("#rTitle").dir=rtl?"rtl":"ltr";
   const tl=T[s.lang]||T.en;
   $("#pages").innerHTML=`<div class="pg cover">${cover(s,1)}<div dir="${rtl?"rtl":"ltr"}"><h1>${esc(s.title)}</h1><p class="muted">${esc(s.subtitle||"")}</p><p>${esc(forName(tl.by,s.kid?.name))}</p></div></div>`+s.pages.map((p,i)=>`<div class="pg">${pageArt(s,p,i)}<p class="tx" dir="${rtl?"rtl":"ltr"}">${esc(p.text)}</p></div>`).join("")+`<div class="pg cover"><div>${pageArt(s,s.pages.at(-1),s.pages.length-1)}</div><div dir="${rtl?"rtl":"ltr"}"><h1>${esc(tl.theEnd)}</h1>${s.moral?`<p>${esc(s.moral)}</p>`:""}</div></div>`;
@@ -27,7 +28,7 @@ addEventListener("resize",()=>{clearTimeout(reSnap.h);reSnap.h=setTimeout(()=>go
 $("#pages").addEventListener("scroll",()=>{reSnap.i=cur()},{passive:true});
 $("#rPrev").onclick=()=>goPage(cur()-1);$("#rNext").onclick=()=>goPage(cur()+1);
 $("#reader").addEventListener("keydown",e=>{const f=RS&&RS.lang==="ar"?-1:1;if(e.key==="ArrowRight")goPage(cur()+f);if(e.key==="ArrowLeft")goPage(cur()-f);if(e.key==="Escape")closeReader()});
-function closeReader(){if(RS&&!RS.example&&!RS.shared){const m=cur();if(m!==RS.mark){RS.mark=m;put("stories",{...RS}).catch(()=>{})}}$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
+function closeReader(){if(RS&&!RS.example&&!RS.shared){const m=cur();if(m!==RS.mark){RS.mark=m;put("stories",{...RS}).catch(()=>{})}}if(/^#s=/.test(location.hash))try{history.replaceState(null,"","#home")}catch(e){}$("#reader").hidden=true;document.body.style.overflow="";stopReading()}
 $("#rClose").onclick=closeReader;
 $("#rBig").onclick=()=>{const i=cur();fs=Math.min(32,fs+2);$("#pages").style.setProperty("--fs",fs+"px");goPage(i,"auto")};
 $("#rSmall").onclick=()=>{const i=cur();fs=Math.max(15,fs-2);$("#pages").style.setProperty("--fs",fs+"px");goPage(i,"auto")};
@@ -43,5 +44,7 @@ $("#rShare").onclick=async()=>{if(!RS)return;
   if(RS.example||RS.shared)return give(location.href);
   if(!USER){openAuth("in");return}
   try{const r=await api("/share",{story:RS});if(!r.id)throw 0;await give(`${location.origin}/${L}/#s=${r.id}`)}catch(e){toast(t("shareFail"))}};
-async function openShared(id){try{const r=await fetch(IMG_API+"/share?id="+encodeURIComponent(id));if(!r.ok)throw 0;const s=await r.json();openReader(tidyStory({...s,shared:true}));toast(t("sharedRO"))}catch(e){toast(t("shareFail"))}}
+async function openShared(id){try{const r=await fetch(IMG_API+"/share?id="+encodeURIComponent(id));if(!r.ok)throw 0;const s=await r.json();openReader(tidyStory({...s,shared:true}));
+  // the address stays the link of the story: reloading or passing it on opens the same story again
+  try{history.replaceState(null,"","#s="+id)}catch(e){}toast(t("sharedRO"))}catch(e){toast(t("shareFail"))}}
 

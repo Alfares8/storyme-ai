@@ -1,5 +1,8 @@
 /* ============ UI helpers ============ */
 function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3500)}
+/* Logo, name and address of the site: on top of every story page, on the screen and in the PDF. */
+const SITE_HOST="storyme.alfares-apps.de";
+const brandLogo=px=>$(".logo svg").outerHTML.replace(/width="\d+" height="\d+"/,`width="${px}" height="${px}" style="display:block"`)+'<span>Story<span style="color:#8B78E6">Me</span> AI</span>';
 function ask(msg,okText){return new Promise(res=>{$("#dlgT").textContent=msg;$("#dlgOk").textContent=okText;$("#dlg").hidden=false;$("#dlgOk").onclick=()=>{$("#dlg").hidden=true;res(true)};$("#dlgNo").onclick=()=>{$("#dlg").hidden=true;res(false)};$("#dlgOk").focus()})}
 function fill(sel,group,val){const el=$(sel);el.innerHTML=Object.keys(OPT[group]).map(k=>`<option value="${k}">${esc(o(group,k))}</option>`).join("");if(val)el.value=val}
 
