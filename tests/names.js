@@ -66,6 +66,8 @@ eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.gender
  const pic=(image,cast)=>mk("Lena",[],[]).validate({title:"T",cast:cast||[],cover_image:image,pages:[{text:"HERO lacht.",image}]},1),want=(v,w,c,m)=>{const r=pic(v,c);eq(r.pages[0].img.split(", original")[0]+"|"+r.cover_img.split(", original")[0],w+"|"+w,m)};
  want("A young girl, a kind old woman and a cat in a kitchen.","the child, a kind old woman and a cat in a kitchen.",[{name:"Oma",look:"a kind old woman"}],"a young girl is the hero");
  want("The child and a girl with red hair run.","The child and a girl with red hair run.",[],"the hero is already there");
+ want("one boy with blond hair and a red shirt and one old man with a white beard and a blue sweater walking","the child and one old man with a white beard and a blue sweater walking",[{name:"Opa",look:"an old man with a white beard and a blue sweater"}],"an invented look of the hero is dropped");
+ want("The child with a white chef's hat bakes.","The child with a white chef's hat bakes.",[],"what the hero wears in the story stays");
  want("A little girl with red hair waves.","A little girl with red hair waves.",[{name:"Ida",look:"a little girl with red hair"}],"another character is not the hero")}
 
 // older stories, as they are shown
