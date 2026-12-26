@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """StoryMe live e-mail test: sign-up, verification e-mail, forgot password.
 
-Creates a throw-away mailbox (one of five free services) and a throw-away StoryMe account,
+Creates a throw-away mailbox (one of several free services) and a throw-away StoryMe account,
 checks that the real e-mails arrive and that their links work, then deletes both.
 Passwords are random and never printed. Writes a report to the GitHub step summary.
 """
@@ -76,7 +76,7 @@ def ask(url, data=None, headers=None, method=None):
 
 class MailTm:
     """mail.tm and mail.gw have the same API."""
-    base = "https://api.mail.tm"; name = "mail.tm"
+    base = "https://api.mail.tm"; name = "mail.tm"; html = True
     def open(self):
         self.addr = "sm" + secrets.token_hex(6) + "@" + ask(self.base + "/domains")["hydra:member"][0]["domain"]
         me = {"address": self.addr, "password": pw()}
@@ -95,6 +95,7 @@ class MailGw(MailTm):
 
 
 class Guerrilla:
+    html = False   # shows only the text part of an e-mail, ours are HTML: here we only see that they arrive
     name = "guerrillamail"; base = "https://api.guerrillamail.com/ajax.php?ip=127.0.0.1&agent=mailbox-test&f="
     def open(self):
         j = ask(self.base + "get_email_address&lang=en")
@@ -110,22 +111,8 @@ class Guerrilla:
         ask(self.base + "forget_me&email_addr=" + self.addr + "&sid_token=" + self.sid)
 
 
-class TempmailLol:
-    name = "tempmail.lol"; base = "https://api.tempmail.lol/v2/inbox"
-    def open(self):
-        j = ask(self.base + "/create", {}, method="POST")
-        self.addr, self.token = j["address"], j["token"]
-    def new(self, seen):
-        for m in (ask(self.base + "?token=" + self.token).get("emails") or []):
-            i = str(m.get("_id") or m.get("date")) + str(m.get("subject"))
-            if i not in seen:
-                return i, {"from": {"address": m.get("from") or ""}, "subject": m.get("subject") or "", "html": [m.get("html") or ""], "text": m.get("body") or ""}
-    def close(self):
-        pass
-
-
 class Maildrop:
-    name = "maildrop.cc"
+    name = "maildrop.cc"; html = True
     def q(self, query):
         j = ask("https://api.maildrop.cc/graphql", {"query": query})
         if not j.get("data"):
@@ -143,8 +130,7 @@ class Maildrop:
         pass   # the mailbox empties itself after a day
 
 
-# Guerrilla only shows the text part of an e-mail, and ours are HTML: good enough to see that they arrive, so it comes late.
-SERVICES = [MailTm, TempmailLol, Maildrop, MailGw, Guerrilla]
+SERVICES = [Maildrop, MailTm, MailGw, Guerrilla]
 
 
 class Box:
@@ -194,25 +180,37 @@ def arabic(s):
 
 
 def main():
-    used = 0
-    for make in SERVICES:
-        try:
-            box = Box(make)
-        except Exception as e:
-            print("  not usable:", e, flush=True); SKIPPED.append(str(e)); continue
-        used += 1; results.clear()
-        run(box)
-        # An e-mail that is missing or empty can also be the fault of the mailbox service: another one is asked before this counts.
-        if used == 3 or not any(("arrives" in r[1] or "link" in r[1]) and not r[2] for r in results):
-            break
-        print("An e-mail was missing or empty at", make.name, "- the same test with another service.", flush=True)
+    # Two rounds with a new account each: a mailbox often takes only two e-mails in a row from the same sender.
+    for verify, reset in (("ar", "de"), ("de", "en")):
+        used, old = 0, None
+        for make in list(SERVICES):
+            try:
+                box = Box(make)
+            except Exception as e:
+                print("  not usable:", e, flush=True); SKIPPED.append(str(e)); SERVICES.remove(make); continue
+            used += 1; n = len(results)
+            run(box, verify, reset)
+            new = results[n:]; del results[n:]
+            if old:   # an e-mail counts as arrived when one of the services got it; everything else must be right every time
+                got = {r[1] for r in old + new if r[2]}
+                new = [r for r in old + new if r[2] or not (mail_check(r) and r[1] in got)]
+                new = [r for k, r in enumerate(new) if r[1] not in {x[1] for x in new[:k]}]
+            old = new
+            if used == 3 or not any(mail_check(r) and not r[2] for r in new):
+                break
+            print("An e-mail was missing at", make.name, "- the same test with another service.", flush=True)
+        results.extend(old or [])
     report()
 
 
-def run(box):
+def mail_check(r):
+    return "arrives" in r[1] or "link" in r[1]
+
+
+def run(box, verify, reset):
     id_token = None
     try:
-        check("Mailbox", "temporary test mailbox created", True, box.m.name + " " + mask(box.addr))
+        check("Mailbox", f"test mailbox for {verify}/{reset}", True, box.m.name + " " + mask(box.addr))
         password = pw()
 
         # 1. weak password must be refused
@@ -229,32 +227,32 @@ def run(box):
         s, j = fb("signUp", {"email": box.addr, "password": pw(), "returnSecureToken": True})
         check("Sign-up", "same e-mail twice is refused", s == 400 and "EMAIL_EXISTS" in fb_err(j), fb_err(j)[:40])
 
-        # 4. verification e-mail (Arabic, like an Arabic customer)
-        s, j = fb("sendOobCode", {"requestType": "VERIFY_EMAIL", "idToken": id_token}, "ar")
-        check("Verify e-mail", "verification e-mail is sent", s == 200, fb_err(j))
+        # 4. verification e-mail, in the language of the customer
+        s, j = fb("sendOobCode", {"requestType": "VERIFY_EMAIL", "idToken": id_token}, verify)
+        check("Verify e-mail", f"verification e-mail is sent ({verify})", s == 200, fb_err(j))
         m = box.wait()
-        if check("Verify e-mail", "verification e-mail arrives", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
+        if check("Verify e-mail", f"verification e-mail arrives ({verify})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
             sender = (m.get("from") or {}).get("address", "")
-            check("Verify e-mail", "sender address is set", "@" in sender, sender)
-            check("Verify e-mail", "subject is in Arabic", arabic(m.get("subject")), m.get("subject", "")[:60])
-            code, host = oob(m)
-            check("Verify e-mail", "e-mail contains a working link", code, host or "no link found")
-            if code:
-                s, j = fb("update", {"oobCode": code})
-                check("Verify e-mail", "clicking the link confirms the e-mail", s == 200 and j.get("emailVerified"), fb_err(j))
-
-        # 5. forgot password, in German and English
-        for lang in ("de", "en"):
-            s, j = fb("sendOobCode", {"requestType": "PASSWORD_RESET", "email": box.addr}, lang)
-            check("Forgot password", f"reset e-mail is sent ({lang})", s == 200, fb_err(j))
-            m = box.wait()
-            if check("Forgot password", f"reset e-mail arrives ({lang})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
+            check("Verify e-mail", f"sender address is set ({verify})", "@" in sender, sender)
+            check("Verify e-mail", f"subject is in the right language ({verify})", arabic(m.get("subject")) == (verify == "ar"), m.get("subject", "")[:60])
+            if box.m.html:
                 code, host = oob(m)
-                check("Forgot password", f"reset link is valid ({lang})", code, host or "no link found")
+                check("Verify e-mail", f"e-mail contains a working link ({verify})", code, host or "no link found")
                 if code:
-                    s, j = fb("resetPassword", {"oobCode": code})  # only checks the code, changes nothing
-                    check("Forgot password", f"link opens the reset for the right account ({lang})",
-                          s == 200 and (j.get("email") or "").lower() == box.addr.lower(), fb_err(j))
+                    s, j = fb("update", {"oobCode": code})
+                    check("Verify e-mail", f"clicking the link confirms the e-mail ({verify})", s == 200 and j.get("emailVerified"), fb_err(j))
+
+        # 5. forgot password
+        s, j = fb("sendOobCode", {"requestType": "PASSWORD_RESET", "email": box.addr}, reset)
+        check("Forgot password", f"reset e-mail is sent ({reset})", s == 200, fb_err(j))
+        m = box.wait()
+        if check("Forgot password", f"reset e-mail arrives ({reset})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s") and box.m.html:
+            code, host = oob(m)
+            check("Forgot password", f"reset link is valid ({reset})", code, host or "no link found")
+            if code:
+                s, j = fb("resetPassword", {"oobCode": code})  # only checks the code, changes nothing
+                check("Forgot password", f"link opens the reset for the right account ({reset})",
+                      s == 200 and (j.get("email") or "").lower() == box.addr.lower(), fb_err(j))
 
         # 6. login safety
         s, j = fb("signInWithPassword", {"email": box.addr, "password": password, "returnSecureToken": True})
