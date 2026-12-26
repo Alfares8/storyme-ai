@@ -58,9 +58,9 @@ def story_json(prompt):
     return {"title": "HERO " + {"ar": "والقمر", "de": "und der Mond", "en": "and the Moon"}[lang], "subtitle": "s", "description": "d",
             "moral": "m", "summary": "s", "companion_name": "Bo", "companion_look": "blue", "cover_image": "child and moon", "pages": pages}
 
-SPEECH = """(()=>{window.__said=[];const V=[{name:'Test Natural Voice',lang:'ar-SA',voiceURI:'a'},{name:'Test Natural Voice DE',lang:'de-DE',voiceURI:'d'},{name:'Test Natural Voice EN',lang:'en-US',voiceURI:'e'},{name:'Other EN',lang:'en-GB',voiceURI:'o'}];
+SPEECH = """(()=>{window.__said=[];window.__how=[];const V=[{name:'Microsoft Gisela Online (Natural)',lang:'de-DE',voiceURI:'k'},{name:'Microsoft Ana Online (Natural)',lang:'en-US',voiceURI:'k2'},{name:'Microsoft Conrad Online (Natural)',lang:'de-DE',voiceURI:'n'},{name:'Microsoft Hamed Online (Natural)',lang:'ar-SA',voiceURI:'n2'},{name:'Microsoft Andrew Online (Natural)',lang:'en-US',voiceURI:'n3'},{name:'Test Natural Voice',lang:'ar-SA',voiceURI:'a'},{name:'Test Natural Voice DE',lang:'de-DE',voiceURI:'d'},{name:'Test Natural Voice EN',lang:'en-US',voiceURI:'e'},{name:'Other EN',lang:'en-GB',voiceURI:'o'}];
 window.SpeechSynthesisUtterance=function(t){this.text=t};
-Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>V,cancel(){},addEventListener(){},speak(u){__said.push(u.text);setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>u.onend&&u.onend(),40)},10)}}});})();"""
+Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>V,cancel(){},addEventListener(){},speak(u){__said.push(u.text);__how.push([u.voice&&u.voice.name,u.pitch,u.rate]);setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>u.onend&&u.onend(),40)},10)}}});})();"""
 
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
                     "1f15c4890000000d49444154789c6360f8cf000000030101007a9e5a2b0000000049454e44ae426082")
@@ -155,6 +155,10 @@ def journey(browser, dev, opts, lang):
 
     def home():
         page.goto(f"{BASE}/{lang}/"); page.wait_for_timeout(1500)
+        # the start page must not jump while loading (Google: under 0.1 is good); Safari's engine cannot measure it
+        if page.evaluate("(window.PerformanceObserver&&PerformanceObserver.supportedEntryTypes||[]).includes('layout-shift')"):
+            j = page.evaluate("""new Promise(r=>{let c=0,w=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput){c+=e.value;w.push(e.value.toFixed(3)+' '+e.sources.slice(0,3).map(s=>s.node&&(s.node.id||s.node.className||s.node.nodeName)).join('|'))}})).observe({type:'layout-shift',buffered:true});setTimeout(()=>r([c,w]),400)})""")
+            check(j[0] < 0.1, f"start page jumps while loading: {j[0]:.2f} {j[1][:4]}")
         check(page.evaluate("document.documentElement.lang") == lang, "wrong html lang")
         check(page.evaluate("document.documentElement.dir") == ("rtl" if lang == "ar" else "ltr"), "wrong text direction")
         check(page.is_visible("h1"), "no headline")
@@ -241,6 +245,9 @@ def journey(browser, dev, opts, lang):
         except Exception: lit = False
         check(lit, "read aloud: no sentence highlighted")
         page.wait_for_timeout(700); said = page.evaluate("__said"); check(len(said) >= 2, "read aloud did not speak")
+        how = page.evaluate("__how"); want = {"ar": "Hamed", "de": "Conrad", "en": "Andrew"}[lang]
+        check(all(want in (h[0] or "") for h in how), f"not the storyteller voice: {how[:2]}")
+        check(all(0.9 <= h[1] <= 1.15 and 0.8 <= h[2] <= 0.95 for h in how), f"storyteller not calm: {how[:3]}")
         page.click("#rListen"); page.wait_for_timeout(200)
         check(page.evaluate("document.querySelectorAll('#pages .tx[data-plain]').length") == 0, "text not restored after stop")
         page.click("#rPdf"); pdf_from_sheet(page, 7)

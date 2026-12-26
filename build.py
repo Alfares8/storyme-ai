@@ -120,6 +120,9 @@ def jsonld(T, lang):
 def head(lang, css_v):
     m = META[lang or "en"]
     url = f"{SITE}/{lang}/" if lang else f"{SITE}/"
+    # the fonts of the first screen come with the page, so lines do not break anew when they arrive
+    first = ["cairo-arabic-400", "cairo-arabic-600", "cairo-arabic-800"] if lang == "ar" else ["inter-latin-400", "inter-latin-600", "nunito-latin-900"] if lang else []
+    pre = "\n".join(f'<link rel="preload" as="font" type="font/woff2" href="/fonts/{f}-normal.woff2" crossorigin>' for f in first)
     alts = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/{l}/">' for l in LANGS)
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -150,6 +153,7 @@ def head(lang, css_v):
 <link rel="preconnect" href="https://storyme-img.storyme-ai.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://storyme-img.storyme-ai.workers.dev">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
+{pre}
 <link rel="stylesheet" href="/assets/app.css?v={css_v}">"""
 
 

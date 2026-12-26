@@ -32,7 +32,10 @@
 <link rel="preconnect" href="https://storyme-img.storyme-ai.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://storyme-img.storyme-ai.workers.dev">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=04260519">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cairo-arabic-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cairo-arabic-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/cairo-arabic-800-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css?v=4684d247">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/ar/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "اصنع قصة مصورة يكون طفلك بطلها، بالعربية أو الألمانية أو الإنجليزية. رسومات ثلاثية الأبعاد جميلة، قراءة بالصوت، وقصص للأعياد ورمضان. سجّل مجانًا واحصل على 5 قصص.", "keywords": "قصص أطفال, قصص اطفال قبل النوم, قصة باسم طفلك, قصص أطفال بالذكاء الاصطناعي, كتاب أطفال مخصص, قصص مصورة للأطفال, قصص أطفال بالعربي, قصص رمضان للأطفال, تعليم الحروف العربية, قصص أطفال بالألمانية, هدية للأطفال, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar", "mainEntity": [{"@type": "Question", "name": "هل هو آمن للأطفال؟", "acceptedAnswer": {"@type": "Answer", "text": "القصص مكتوبة بلطف وتناسب العمر، وتُفحص قبل الحفظ. ومع ذلك يُفضل أن يقرأ أحد الوالدين القصة أولًا."}}, {"@type": "Question", "name": "ماذا تعرفون عن طفلي؟", "acceptedAnswer": {"@type": "Answer", "text": "فقط الاسم الأول أو اسم الدلع والعمر والأشياء المفضلة. لا صور ولا اسم عائلة. الاسم لا يُرسل أبدًا للذكاء الاصطناعي، وتستطيع حذف كل شيء بنفسك في أي وقت."}}, {"@type": "Question", "name": "هل يمكن أن تكون لغة الموقع مختلفة عن لغة القصة؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم. استخدم الموقع بالعربي واصنع القصة بالألماني، أو أي خليط."}}, {"@type": "Question", "name": "هل أستطيع طباعتها؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم: حمّل ملف PDF وافتحه ثم اختر طباعة."}}, {"@type": "Question", "name": "كيف أدفع وكيف ألغي؟", "acceptedAnswer": {"@type": "Answer", "text": "تدفع بأمان عبر Stripe (بطاقة، Apple Pay، Google Pay وغيرها). يمكنك إلغاء الاشتراك الشهري في أي وقت من حسابي ← إدارة الاشتراك، وينتهي في آخر الشهر."}}, {"@type": "Question", "name": "ماذا يحدث لقصصي؟", "acceptedAnswer": {"@type": "Answer", "text": "تبقى قصصك في مكتبتك. والقصص غير المستعملة من الباقة تبقى في حسابك."}}]}</script>
 </head>
@@ -54,8 +57,9 @@
     <select id="lang" aria-label="Language" data-ia="aLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </div>
 </div></header>
-<div id="promoBar" hidden style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT">🏷️ أول شهر مجاني بالكود</span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo">حتى 17.01.2027 ‹</a></div></div>
-<div id="visOffer" hidden style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer">🎁 عرض للزوار الجدد: عند أول تسجيل تحصل على باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل – 5 قصص كاملة.</span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn">سجّل مجانًا</button></div></div>
+<div id="promoBar" style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT">🏷️ أول شهر مجاني بالكود</span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo">حتى 17.01.2027 ‹</a></div></div>
+<div id="visOffer" style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer">🎁 عرض للزوار الجدد: عند أول تسجيل تحصل على باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل – 5 قصص كاملة.</span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn">سجّل مجانًا</button></div></div>
+<script>(function(){var g=function(k){try{return localStorage.getItem(k)}catch(e){}},h=function(i){document.getElementById(i).hidden=true};if(g("sm_pay")==="0"||Date.now()>Date.parse("2027-01-17T23:59:00+01:00"))h("promoBar");if(g("sm_pay")==="0"||g("sm_in")==="1")h("visOffer")})()</script>
 
 <main>
 <!-- HOME -->
@@ -66,7 +70,7 @@
       <p data-i="heroP">كتب قصص مصوّرة يكون طفلك بطلها، باسمه وشكله وهواياته. الذكاء الاصطناعي يكتب القصة ويرسم صورها.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">أنشئ أول قصة</a><a class="btn alt" href="#explore" data-i="cta2">اكتشف القصص</a></div>
       <p class="mlinks"><a href="about.html" data-i="aboutL">من نحن</a> · <a href="contact.html" data-i="contactL">تواصل معنا</a></p>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل</p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer">🎁 سجّل مجانًا: باقة المبتدئة (4.99 €) مجانًا لمدة شهر كامل</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
   </div></div>
@@ -253,6 +257,6 @@ var k=season();if(!k)return;var x={"christmas": ["عيد ميلاد مجيد!", 
 </div></footer>
 
 <script>window.SM_PAGE_LANG="ar"</script>
-<script src="/assets/app.js?v=43f6a981"></script>
+<script src="/assets/app.js?v=31c62983"></script>
 </body>
 </html>

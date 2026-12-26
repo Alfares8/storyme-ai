@@ -32,7 +32,10 @@
 <link rel="preconnect" href="https://storyme-img.storyme-ai.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://storyme-img.storyme-ai.workers.dev">
 <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
-<link rel="stylesheet" href="/assets/app.css?v=04260519">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/nunito-latin-900-normal.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css?v=4684d247">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de/en/", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": ["ar", "de", "en"], "description": "Create illustrated stories where your child is the hero – in English, German or Arabic. Beautiful 3D pictures, read-aloud, holiday stories. Free sign-up with 5 free stories.", "keywords": "kids stories, bedtime stories, personalized children's book, story with my child's name, AI story generator for kids, custom kids book, read aloud stories, learn the alphabet, bilingual kids stories, Arabic stories for kids, gift for kids, StoryMe", "isAccessibleForFree": true, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 2, "suggestedMaxAge": 10}, "publisher": {"@type": "Organization", "name": "StoryMe AI", "url": "https://storyme.alfares-apps.de"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Starter", "price": "4.99", "priceCurrency": "EUR", "description": "New visitors: first month free on first sign-up (5 stories)"}, {"@type": "Offer", "name": "Family", "price": "9.99", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Single story", "price": "0.99", "priceCurrency": "EUR"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it safe for children?", "acceptedAnswer": {"@type": "Answer", "text": "Stories are written to be gentle and age-appropriate, and every story is checked for structure before it is saved. A parent should still read each story first."}}, {"@type": "Question", "name": "What do you know about my child?", "acceptedAnswer": {"@type": "Answer", "text": "Only a first name or nickname, an age and favourite things. No photos, no surnames. The name is never sent to the AI. You can delete everything yourself at any time."}}, {"@type": "Question", "name": "Can the website and the story be in different languages?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use the site in Arabic and create the story in German, or any mix."}}, {"@type": "Question", "name": "Can I print it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: download the PDF, open it and choose Print."}}, {"@type": "Question", "name": "How do I pay and cancel?", "acceptedAnswer": {"@type": "Answer", "text": "You pay securely with Stripe (card, Apple Pay, Google Pay and more). You can cancel a monthly plan at any time under My account → Manage subscription. It ends at the end of the month."}}, {"@type": "Question", "name": "What happens to my stories?", "acceptedAnswer": {"@type": "Answer", "text": "Your stories stay in your library. Unused stories from a plan stay in your account."}}]}</script>
 </head>
@@ -54,8 +57,9 @@
     <select id="lang" aria-label="Language" data-ia="aLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </div>
 </div></header>
-<div id="promoBar" hidden style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT">🏷️ 1st month free with code</span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo">until 17.01.2027 ›</a></div></div>
-<div id="visOffer" hidden style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer">🎁 New visitor offer: on your first sign-up you get the Starter plan (€4.99) free for a whole month – 5 full stories.</span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn">Sign up free</button></div></div>
+<div id="promoBar" style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT">🏷️ 1st month free with code</span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo">until 17.01.2027 ›</a></div></div>
+<div id="visOffer" style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer">🎁 New visitor offer: on your first sign-up you get the Starter plan (€4.99) free for a whole month – 5 full stories.</span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn">Sign up free</button></div></div>
+<script>(function(){var g=function(k){try{return localStorage.getItem(k)}catch(e){}},h=function(i){document.getElementById(i).hidden=true};if(g("sm_pay")==="0"||Date.now()>Date.parse("2027-01-17T23:59:00+01:00"))h("promoBar");if(g("sm_pay")==="0"||g("sm_in")==="1")h("visOffer")})()</script>
 
 <main>
 <!-- HOME -->
@@ -66,7 +70,7 @@
       <p data-i="heroP">Illustrated stories starring your child, with their name, look and hobbies. AI writes the text and draws the pictures.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">Create your first story</a><a class="btn alt" href="#explore" data-i="cta2">Explore stories</a></div>
       <p class="mlinks"><a href="about.html" data-i="aboutL">About us</a> · <a href="contact.html" data-i="contactL">Contact</a></p>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden>🎁 Free sign-up: Starter plan (€4.99) free for a whole month</p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer">🎁 Free sign-up: Starter plan (€4.99) free for a whole month</p>
     </div>
     <div id="heroArt"><span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" class="ok" decoding="async"></span></div>
   </div></div>
@@ -253,6 +257,6 @@ var k=season();if(!k)return;var x={"christmas": ["Merry Christmas!", "Lumi is wr
 </div></footer>
 
 <script>window.SM_PAGE_LANG="en"</script>
-<script src="/assets/app.js?v=43f6a981"></script>
+<script src="/assets/app.js?v=31c62983"></script>
 </body>
 </html>

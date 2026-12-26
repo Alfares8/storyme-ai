@@ -1,6 +1,6 @@
 /* ============ Storyteller voice (read aloud) ============
    Free: uses the best voice already on the device (Siri, Google, Microsoft Natural).
-   Reads sentence by sentence like a storyteller: warm narrator, livelier voice for
+   Reads sentence by sentence like a storyteller: warm narrator, slightly brighter voice for
    what characters say, excited "!" lines, little pauses, the sentence being read lights up,
    a soft music box in the background and a gentle "ding" between pages. */
 const VT={
@@ -30,6 +30,10 @@ const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStor
 // Real children's voices (Edge/Azure: Ana en-US, Maisie en-GB, Gisela de-DE) come first.
 const KIDV=/\b(ana|maisie|gisela)\b|\bkid|child|kinder/i;
 const isKid=v=>!!v&&KIDV.test(v.name+" "+(v.voiceURI||""));
+const kidOn=()=>pref("sm_kidvoice")==="1";   // off unless the parent switches it on: the normal voice is a storyteller
+// Calm, deep storyteller voices (men) in the three languages.
+const NARR=/\b(conrad|killian|florian|markus|stefan|martin|yannick|viktor|christoph|bernd|ralf|klaus|kasper|hamed|shakir|maged|majed|majid|tarik|naayf|daniel|andrew|brian|christopher|guy|ryan|george|arthur|oliver|evan|nathan|tom|roger|steffan|english male)\b/i;
+const isNarr=v=>!!v&&!isKid(v)&&NARR.test(v.name+" "+(v.voiceURI||""));
 function voiceScore(v,lang){
   const l=(v.lang||"").toLowerCase().replace("_","-");if(!l.startsWith(lang))return null;
   const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();let s=0;
@@ -40,17 +44,18 @@ function voiceScore(v,lang){
   if(/grandpa|grandma|bad news|bells|bubbles|whisper|zarvox|trinoids|albert|jester|organ|cellos|wobble|boing|superstar|ralph|fred|junior/.test(n))return null;
   if(/compact|espeak|eloquence/.test(n))s-=40;
   if(lang==="ar"&&/sa|eg/.test(l))s+=2;
-  if(isKid(v))s+=100;                                                   // child voice first
+  if(isKid(v))s+=kidOn()?100:-60;                                       // child voice only when switched on
+  else if(isNarr(v)&&!kidOn())s+=s>=50?30:10;                            // storyteller voice; a natural-sounding voice still beats a robotic one
   if(lang==="ar"&&/zariyah|salma|fatima|amany|laila|noura|hala|sana/.test(n))s+=12; // warm storyteller voices
   return s}
 function voicesFor(lang){return SS?SS.getVoices().map(v=>[voiceScore(v,lang),v]).filter(x=>x[0]!==null).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]}
-function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_voice_"+lang);return vs.find(v=>v.name===n)||vs[0]||null}
+function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_narrator_"+lang);return vs.find(v=>v.name===n)||vs[0]||null}
 
 // The picker sits next to the Listen button; music on/off is remembered.
 function voiceUI(){
   if(!SS||!RS)return;let sel=$("#rVoice"),mu=$("#rMusic");
   if(!sel){sel=document.createElement("select");sel.id="rVoice";sel.className="ghost";sel.style.cssText="max-width:150px;padding:6px 8px;border-radius:999px";$("#rListen").after(sel);
-    sel.onchange=()=>{pref("sm_voice_"+RS.lang,sel.value);if(reading){stopReading();startReading()}}}
+    sel.onchange=()=>{pref("sm_narrator_"+RS.lang,sel.value);if(reading){stopReading();startReading()}}}
   if(!mu){mu=document.createElement("button");mu.id="rMusic";mu.className="ghost";mu.type="button";sel.after(mu);
     mu.onclick=()=>{const on=pref("sm_music")==="0";pref("sm_music",on?"1":"0");mu.classList.toggle("on",on);if(reading){on?musicOn():musicOff()}}}
   const vs=voicesFor(RS.lang).slice(0,15),cur=pickVoice(RS.lang),V=vt(),ln=V.lang[RS.lang]||RS.lang;
@@ -62,11 +67,11 @@ function voiceUI(){
   if(none&&(voiceUI.n=(voiceUI.n||0)+1)<20)voiceUI.t=setTimeout(()=>{if(RS&&!$("#reader").hidden)voiceUI()},300);else if(!none)voiceUI.n=0;
   hb.hidden=vs.length>0||none;hb.textContent="🗣 "+V.none.replace("{l}",ln);
   $("#rListen").disabled=vs.length<1&&SS.getVoices().length>0;
-  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
+  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":isNarr(v)?"📖":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
   let kb=$("#rKid");
   if(!kb){kb=document.createElement("button");kb.id="rKid";kb.className="ghost";kb.type="button";mu.after(kb);
-    kb.onclick=()=>{const on=pref("sm_kid")==="0";pref("sm_kid",on?"1":"0");kb.classList.toggle("on",on);if(reading){stopReading();startReading()}}}
-  kb.textContent="🧒";kb.title=V.kid;kb.setAttribute("aria-label",V.kid);kb.classList.toggle("on",pref("sm_kid")!=="0");kb.hidden=vs.length<1;
+    kb.onclick=()=>{const on=!kidOn();pref("sm_kidvoice",on?"1":"0");pref("sm_narrator_"+RS.lang,"");kb.classList.toggle("on",on);voiceUI();if(reading){stopReading();startReading()}}}
+  kb.textContent="🧒";kb.title=V.kid;kb.setAttribute("aria-label",V.kid);kb.classList.toggle("on",kidOn());kb.hidden=vs.length<1;
   mu.textContent="🎵";mu.title=vt().music;mu.setAttribute("aria-label",vt().music);mu.classList.toggle("on",pref("sm_music")!=="0");
 }
 
@@ -110,9 +115,11 @@ function startReading(){
     if(!words||!/[\p{L}\p{N}]/u.test(words)){say(i,k+1,list);return}
     const u=new SpeechSynthesisUtterance(words);u.lang=voice?voice.lang:code;if(voice)u.voice=voice;
     const ex=/!\s*$/.test(words),qu=/[?؟]\s*$/.test(words);
-    const kid=pref("sm_kid")!=="0",real=isKid(voice),up=kid&&!real?.22:0,sp=kid?.04:0; // child mode: younger, livelier voice
-    u.rate=(p.q?.82:ex?.8:.74)+sp;        // slow, calm narrator so children can follow; livelier characters
-    u.pitch=Math.min(2,(p.q?1.3:ex?1.18:qu?1.12:1.06)+up); // characters and "!" sound brighter
+    const kid=kidOn(),real=isKid(voice),up=kid&&!real?.28:0,sp=kid?.04:0; // child mode: younger, livelier voice
+    // Storyteller: slow and calm, close to the voice's own pitch (raising it a lot sounds artificial);
+    // what characters say is a little brighter, so children hear who is speaking.
+    u.rate=(p.q?.9:ex?.88:.84)+sp;
+    u.pitch=Math.min(2,(p.q?1.1:ex?1.04:qu?1.03:.96)+up);
     u.volume=1;
     u.onstart=()=>{if(!tx)return;tx.querySelectorAll(".say").forEach(e=>e.classList.remove("say"));const s=tx.querySelector(`[data-k="${k}"]`);s&&s.classList.add("say")};
     u.onend=()=>{if(!reading)return;RD.h=setTimeout(()=>say(i,k+1,list),p.q?650:ex?600:480)};

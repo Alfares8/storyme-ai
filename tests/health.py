@@ -26,7 +26,19 @@ def add(ok, area, check, detail=""):
     print(("✅" if ok else "❌"), area, "–", check, "–", detail, flush=True)
 
 
-def get(url, headers=None, timeout=25):
+def get(url, headers=None, timeout=25, tries=4):
+    """One request. A network hiccup or a server error (0, 429, 5xx, a short 404 during a deploy) is asked again
+    after a pause: only a fault that stays is reported, so the owner gets no false alarm."""
+    for i in range(tries):
+        r = get_once(url, headers, timeout)
+        if r[0] not in (0, 429) and r[0] < 500 and not (r[0] == 404 and url.startswith(SITE) and "." in url.rsplit("/", 1)[-1] and i < 1):
+            break
+        if i < tries - 1:
+            time.sleep(5 * (i + 1))
+    return r
+
+
+def get_once(url, headers=None, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": "StoryMe-health/1.0", **(headers or {})})
     t0 = time.time()
     try:
@@ -56,8 +68,8 @@ def pages():
     # sitemap links all work
     s, body, _, _ = get(SITE + "/sitemap.xml")
     locs = re.findall(r"<loc>([^<]+)</loc>", body.decode("utf-8", "ignore"))
-    bad = [u for u in locs if get(u)[0] != 200]
-    add(locs and not bad, "Links", f"sitemap: {len(locs)} links work", ", ".join(bad[:5]))
+    bad = [(u, st) for u, st in ((u, get(u)[0]) for u in locs) if st != 200]
+    add(locs and not bad, "Links", f"sitemap: {len(locs)} links work", ", ".join(f"{u} (status {st})" for u, st in bad[:5]))
 
 
 def app_page():
