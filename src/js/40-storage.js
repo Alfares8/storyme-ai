@@ -15,12 +15,13 @@ function tidyStory(s){if(!s||!s.title)return s;
   const swap=was.map((x,i)=>x&&x!==now[i]?[new RegExp("(^|[^\\p{L}])"+reEsc(x)+"(?![\\p{L}])","giu"),now[i]]:0).filter(Boolean);
   // stories made before 26.12.2026: a child called Anna, Finn, Elsa ... was renamed "Lumo" by mistake
   const lumo=was[0]&&new RegExp("^(?:"+IP_NAMES.source.replace(/^\\b|\\b$/g,"")+")$","i").test(was[0])&&!(s.pages||[]).some(p=>String(p?.text||"").includes(was[0]));
+  const girls=[s.kid,...(s.kids2||[])].map((x,i)=>x&&x.gender==="girl"?now[i]:"").filter(Boolean);
   const fx=v=>{if(typeof v!=="string")return v;
     if(n){if(one&&lg==="en")v=v.replace(/\bthe child\b/gi,n);if(lumo)v=v.replace(/\bLumo\b/g,n);
       v=v.replace(/[\u0647\u062D]ERO/g,"HERO").replace(/هيرو/g,"HERO").replace(/HERO([23])/g,(m,i)=>now[i-1]||n).replace(/HERO/g,n)}
     swap.forEach(([re,to])=>{v=v.replace(re,(m,a)=>a+to)});
     v=slips(v,lg,girl,was.join(" ")).replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),"").replace(/ {2,}/g," ");
-    return fixQ(tidyAr(v,lg,letters),lg)};
+    return fixQ(agreeAr(tidyAr(v,lg,letters),lg==="ar"?girls:[]),lg)};
   const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};if(s.moral)o.moral=fx(s.moral);
   if(s.kid)o.kid={...s.kid,name:n};if(s.kids2)o.kids2=s.kids2.map((x,i)=>({...x,name:now[i+1]}));
   if(o.pages)o.pages=o.pages.map(p=>p&&p.text?{...p,text:fx(p.text)}:p);

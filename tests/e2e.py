@@ -68,6 +68,7 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
 class Fakes:
     def __init__(self):
         self.acc, self.calls, self.sent = {}, [], []
+        self.pic, self.seen = None, {}  # pic(url, how often asked) -> (status, text) to let a picture fail
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
         ctx.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK if "app-compat" in r.request.url else ""))
@@ -87,6 +88,10 @@ class Fakes:
         hdr = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
         J = lambda d, s=200: route.fulfill(status=s, content_type="application/json", body=json.dumps(d), headers=hdr)
         if req.method == "OPTIONS": return route.fulfill(status=204, headers=hdr)
+        if path == "/" and self.pic:
+            self.seen[u] = self.seen.get(u, 0) + 1
+            bad = self.pic(u, self.seen[u])
+            if bad: return route.fulfill(status=bad[0], content_type="text/plain", body=bad[1], headers=hdr)
         if path == "/": self.calls.append("img"); return route.fulfill(status=200, content_type="image/png", body=PNG, headers=hdr)
         if path == "/log": self.calls.append("log:" + (req.post_data or "")[:200]); return route.fulfill(status=204, headers=hdr)
         self.calls.append(path)
@@ -309,6 +314,33 @@ def journey(browser, dev, opts, lang):
         page.click("#libGrid [data-dl]"); page.wait_for_selector("#pdfSheet", timeout=60000)
         page.click("#pdfSheet [data-x=close]"); page.wait_for_timeout(300)
     S("library + PDF from library", library)
+
+    def pictures():
+        # new pictures for a story ("redraw"), while the server misbehaves in three ways
+        def open_story(rule):
+            fk.pic, fk.seen = rule, {}
+            go(page, lang, "library"); page.evaluate("sessionStorage.removeItem('sm_out')")
+            page.click("#libGrid [data-rd]"); page.wait_for_timeout(300); page.click("#libGrid [data-read]"); page.wait_for_timeout(300)
+        n_ok = "document.querySelectorAll('#pages img[data-src].ok').length"; n_all = "document.querySelectorAll('#pages img[data-src]').length"
+        paused = "+sessionStorage.getItem('sm_out')>Date.now()"
+        open_story(lambda u, n: (429, "busy: 3040: Capacity temporarily exceeded") if n <= 2 else None)
+        try: page.wait_for_function(f"{n_all}>3&&{n_ok}=={n_all}", timeout=20000)
+        except Exception: check(False, f"busy server: only {page.evaluate(n_ok)} of {page.evaluate(n_all)} pictures came")
+        check(not page.evaluate(paused), "busy server: all pictures were stopped")
+        src1 = page.evaluate("[...document.querySelectorAll('#pages img[data-src]')].map(i=>i.dataset.src).join()")
+        page.click("#rClose"); page.click("#libGrid [data-read]"); page.wait_for_timeout(400)
+        check(src1 == page.evaluate("[...document.querySelectorAll('#pages img[data-src]')].map(i=>i.dataset.src).join()"), "the address of a picture changed")
+        page.click("#rClose")
+        first = []
+        open_story(lambda u, n: (402, "ticket") if (first or first.append(u) or first) and u == first[0] else None)
+        try: page.wait_for_function(f"{n_ok}>={n_all}-2&&{n_all}>3", timeout=15000)
+        except Exception: check(False, "one picture without a ticket stopped the others")
+        check(not page.evaluate(paused) and not page.inner_text("#picNote").strip(), "one picture without a ticket: wrong message")
+        page.click("#rClose")
+        open_story(lambda u, n: (429, "limit"))
+        page.wait_for_timeout(1500); check(page.evaluate(paused) and page.inner_text("#picNote").strip() != "", "daily limit: no message")
+        page.click("#rClose"); fk.pic = None; page.evaluate("sessionStorage.removeItem('sm_out')")
+    S("pictures: busy server, one missing picture, daily limit", pictures)
 
     def pricing():
         go(page, lang, "pricing"); page.click("[data-buy=single]"); page.wait_for_timeout(300)

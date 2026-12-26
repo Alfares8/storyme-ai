@@ -7,7 +7,7 @@ const fs=require("fs"),rd=f=>fs.readFileSync("src/js/"+f,"utf8"),s=rd("75-genera
 const eq=(a,b,m)=>{const ok=a===b;if(ok)good++;else{bad++;console.log("❌",m,"\n   got  "+a+"\n   want "+b)}};
 const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("not found: "+a);return src.slice(i,j)};
 const code=rd("58-names.js")+cut(s,"// HERO2/HERO3 first","function prompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
-const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
+const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor,standIns,maskNames,unmaskNames,agreeAr,genderRule}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
 
 for(const [n,sib,lg,text,want] of [
  ["Anna","Mia","de",'HERO lachte. HEROs Hund bellte. "Hallo Hero!"',"Anna lachte. Annas Hund bellte. „Hallo Anna!“"],
@@ -37,10 +37,27 @@ for(const [a,lg,g,w] of [["Mohammad Al fares","ar",0,"محمد الفارس"],["
 eq(o.nameFor({name:"Mia",nameAr:"Mia"},"ar"),"","a Latin name is not taken as the Arabic one");
 eq(o.nameFor({name:"ليلى",nameLat:"Leyla"},"de"),"Leyla","Latin name of the profile");
 
+// the everyday stand-in name the AI works with (right gender, never a name the parent uses)
+const w=(k,lg,wiz={},ex=[])=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return standIns")("",[],()=>ex,{idea:"",extra:"",...wiz},[],[],"de",{kids:[]})(k,lg);
+eq(w({name:"Anna",gender:"girl"},"ar",{},[{name:"Ben",gender:"boy"},{name:"Mia",gender:"girl"}]).join(),"مريم,يوسف,زينب","stand-in names by gender");
+eq(w({name:"Maryam",gender:"girl"},"ar").join(),"زينب","the stand-in is not the child's own name");
+eq(w({name:"Mia",gender:"girl"},"de",{idea:"Lena und Klara kommen zu Besuch"}).join(),"Marie","the stand-in is not a friend from the idea");
+const S1=["مريم","يوسف"];
+eq(o.maskNames("HERO وHERO2 يلعبان",S1),"مريم ويوسف يلعبان","mask");
+eq(o.unmaskNames("قالت مريمُ لـيوسف: هيا! فضحكت مريم. Maryam and Yousef bake.",S1,"ar"),"قالت HERO لـHERO2: هيا! فضحكت HERO. HERO and HERO2 bake.","unmask Arabic, also in the picture sentences");
+eq(o.unmaskNames("Lenas Hund bellt. Lena lacht mit Paul. Lenasee.",["Lena","Paul"],"de"),"HEROs Hund bellt. HERO lacht mit HERO2. Lenasee.","unmask German");
+eq(o.unmaskNames("Emma's dog and Leo.",["Emma","Leo"],"en"),"HERO's dog and HERO2.","unmask English");
+eq(o.agreeAr("وجد آنا أرنبًا صغيرًا. فكّر آنا في الأمر وقال آنا: نعم.",["آنا"]),"وجدت آنا أرنبًا صغيرًا. فكّرت آنا في الأمر وقالت آنا: نعم.","verbs before a girl's name");
+eq(o.agreeAr("بحث الأرنب حتى وجد آنا.",["آنا"]),"بحث الأرنب حتى وجد آنا.","the girl as the object stays");
+eq(o.agreeAr("قال بن وفكّر بن.",["آنا"]),"قال بن وفكّر بن.","a boy stays a boy");
+eq(o.genderRule({gender:"girl"},"en"),"","no gender rule in English");
+eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.genderRule({gender:"girl"},"de")),true,"gender rule in Arabic and German");
+
 // older stories, as they are shown
 const old=(x)=>o.tidyStory({id:"1",title:x.title||"T",lang:x.lang,cat:x.cat,kid:{name:x.name,gender:x.gender},kids2:x.kids2,pages:[{text:x.text}]});
 eq(old({lang:"ar",name:"Mohammad Al fares",text:'كان Mohammad Al fares يلعب مع سعاد. قال: "هيا" و ركض.'}).pages[0].text,"كان محمد الفارس يلعب مع سعاد. قال: «هيا» وركض.","old Arabic story: name and quotes");
 eq(old({lang:"ar",name:"Mohammad Al fares",text:"x"}).kid.name,"محمد الفارس","old Arabic story: name on the cover");
+eq(old({lang:"ar",name:"Anna",gender:"girl",text:"وجد Anna كعكة. فكّر Anna."}).pages[0].text,"وجدت آنا كعكة. فكّرت آنا.","old Arabic story: girl");
 eq(old({lang:"ar",name:"am",text:"قال am: مرحبًا"}).pages[0].text,"قال am: مرحبًا","a name we do not know stays as the parent wrote it");
 eq(old({lang:"de",name:"Anna",title:"Lumo im Wald",text:"Lumo lachte."}).pages[0].text,"Anna lachte.","old story: Anna is not Lumo");
 eq(old({lang:"de",name:"Mia",text:"Lumo lachte mit Mia."}).pages[0].text,"Lumo lachte mit Mia.","a friend called Lumo stays");

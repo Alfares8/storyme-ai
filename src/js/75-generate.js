@@ -24,6 +24,27 @@ function slips(v,lg,girl,names){if(lg!=="ar"||typeof v!=="string")return v;const
     .replace(/(^|[^A-Za-z])([A-Za-z]{2,})(?![A-Za-z])/g,(m,a,w)=>{const x=SLIP_EN[w.toLowerCase()];return x&&!own.has(w.toLowerCase())?a+(girl?x.replace("/",""):x.replace("/ة","")):m})}
 /* Small typing slips: "و بدأ" becomes "وبدأ", and a space follows the end of a sentence. */
 function tidyAr(v,lg,letters){return lg!=="ar"||typeof v!=="string"?v:(letters?v:v.replace(/(^|[\s«(])و\s+(?=[\u0621-\u064A]{2})/g,"$1و")).replace(/([.!?؟])(?=[\u0621-\u064A])/g,"$1 ")}
+/* The AI gets an everyday name of the same gender instead of the child's name. With a bare placeholder it wrote
+   "وجد HERO" for a girl; with a name the verbs and endings come out right. The answer is turned back into HERO at once. */
+const STAND={ar:{girl:["مريم","زينب","ليلى","هبة"],boy:["يوسف","مروان","إلياس","زكريا"]},de:{girl:["Lena","Klara","Marie","Frida"],boy:["Paul","Emil","Leon","Anton"]},en:{girl:["Emma","Lucy","Nora","Molly"],boy:["Leo","Henry","Oliver","Jack"]}};
+function standIns(k,lg){const all=[k,...heroesExtra()],taken=all.flatMap(allNames).flatMap(n=>[n,spell(n,"ar"),spell(n,"de")]).concat(wiz.idea||"",wiz.extra||"",(wiz.prev&&wiz.prev.summary)||"").join(" ").toLowerCase(),out=[];
+  all.forEach(h=>{const l=(STAND[lg]||STAND.en)[h.gender==="girl"?"girl":"boy"];out.push(l.find(n=>!taken.includes(n.toLowerCase())&&!out.includes(n))||l.find(n=>!out.includes(n)))});return out}
+const maskNames=(v,st)=>[2,1,0].reduce((a,i)=>st[i]?a.replace(new RegExp("HERO"+(i?i+1:"")+"(?!\\d)","g"),()=>st[i]):a,String(v||""));
+function unmaskNames(v,st,lg){if(typeof v!=="string")return v;
+  st.forEach((n,i)=>{const H="HERO"+(i?i+1:"");
+    if(lg==="ar"){v=v.replace(new RegExp("(^|[^\\p{L}\\p{M}])([وفبلك]{0,2}ـ?)"+n+"[\\u064B-\\u0652]?(?!\\p{L})","gu"),(m,a,b)=>a+b+H);
+      const lat=(NAMES_AR.split("|").find(x=>x.startsWith(n+":"))||":").split(":")[1];if(lat)v=v.replace(new RegExp("\\b(?:"+lat.replace(/,/g,"|")+")\\b","g"),H)}
+    else v=v.replace(new RegExp("(^|[^\\p{L}])"+n+"(?=(?:['’]?s)?(?!\\p{L}))","gu"),(m,a)=>a+H)});
+  return v}
+const deepStr=(o,f)=>typeof o==="string"?f(o):Array.isArray(o)?o.map(x=>deepStr(x,f)):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([a,b])=>[a,deepStr(b,f)])):o;
+/* Safety net for Arabic: a masculine verb right before a girl's name. Verbs that can also have her as the object
+   (وجد, لاحظ ...) are only changed when another object follows ("وجد آنا أرنبًا"). */
+const FEM="قال:قالت|فكّر:فكّرت|فكر:فكرت|ذهب:ذهبت|ابتسم:ابتسمت|ضحك:ضحكت|ركض:ركضت|كان:كانت|بدأ:بدأت|شعر:شعرت|صرخ:صرخت|قفز:قفزت|مشى:مشت|جلس:جلست|وقف:وقفت|نام:نامت|استيقظ:استيقظت|عاد:عادت|وصل:وصلت|دخل:دخلت|خرج:خرجت|أجاب:أجابت|ردّ:ردّت|رد:ردت|هتف:هتفت|همس:همست|أراد:أرادت|حاول:حاولت|اقترب:اقتربت|قرر:قررت|قرّر:قرّرت|تساءل:تساءلت|رقص:رقصت|فرح:فرحت|خاف:خافت|نظر:نظرت|لعب:لعبت|أكل:أكلت|شرب:شربت|وضع:وضعت|فتح:فتحت|أصبح:أصبحت|صار:صارت|غنّى:غنّت|خبز:خبزت|تعلّم:تعلّمت|تعلم:تعلمت|يقول:تقول|يضحك:تضحك|يلعب:تلعب|يركض:تركض|يبتسم:تبتسم".split("|").map(x=>x.split(":"));
+const FEM_OBJ="وجد:وجدت|لاحظ:لاحظت|اكتشف:اكتشفت|رأى:رأت|أخذ:أخذت|حمل:حملت|أحضر:أحضرت|رسم:رسمت".split("|").map(x=>x.split(":"));
+let FEM_RE=null;
+function agreeAr(v,girls){if(typeof v!=="string"||!girls.length)return v;const m1=Object.fromEntries(FEM),m2=Object.fromEntries(FEM_OBJ),names=girls.map(reEsc).join("|");
+  const re=(m,tail)=>new RegExp("(^|[^\\p{L}\\p{M}])([وف]?)("+Object.keys(m).join("|")+")(\\s+(?:"+names+"))(?![\\p{L}\\d])"+tail,"gu");
+  return v.replace(re(m1,""),(x,a,b,c,d)=>a+b+m1[c]+d).replace(re(m2,"(?=\\s+[\\p{L}\\p{M}]+ًا?(?!\\p{L}))"),(x,a,b,c,d)=>a+b+m2[c]+d)}
 function validate(js,n){
   if(!js||typeof js!=="object")throw new Error("not an object");
   const str=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
@@ -61,19 +82,22 @@ function castFix(js){const parent=[wiz.idea,wiz.extra].join(" "),map={};let n=0;
   const named=(js.cast||[]).filter(c=>c.name&&c.name.length>1&&/^[\p{L} '-]+$/u.test(c.name));
   const sw=v=>{if(!v)return v;named.forEach(c=>{v=v.replace(new RegExp("(^|[^\\p{L}])"+reEsc(c.name)+"(?![\\p{L}])","gu"),"$1"+c.look)});if(js.companion_name&&js.companion_name.length>1)v=v.replace(new RegExp("(^|[^\\p{L}])"+reEsc(js.companion_name)+"(?![\\p{L}])","gu"),"$1the animal friend");return v};
   js.pages.forEach(p=>p.img=sw(p.img));js.cover_img=sw(js.cover_img)}
+/* Arabic and German change verbs, adjectives and pronouns with the gender: say it with examples. */
+function genderRule(k,lg){if(lg==="en")return"";const g=x=>x.gender==="girl";
+  return " "+[k,...heroesExtra()].map((x,i)=>{const H="HERO"+(i?i+1:"");return lg==="ar"?`${H} is a ${g(x)?"girl, so every verb, adjective and pronoun about her is feminine, also when she speaks about herself («أنا سعيدة»، قالت ${H}؛ وجدت ${H})":"boy, so every verb, adjective and pronoun about him is masculine, also when he speaks about himself («أنا سعيد»، قال ${H}؛ وجد ${H})"}.`:`${H} is a ${g(x)?"girl (sie, ihr)":"boy (er, sein)"}.`}).join(" ")}
 function prompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
   const ageG=k.age<=4?"ages 3-4: simple sentences and gentle words, 4-5 sentences per page (about 45-60 words)":k.age<=7?"ages 5-7: lively short paragraphs, fun dialogue, a little problem to solve, 5-7 sentences per page (about 70-90 words)":"ages 8-10: richer vocabulary, a more detailed plot with surprises, character growth, 7-9 sentences per page (about 100-130 words)";
   return `You write safe, gentle, warm illustrated children's stories. Write ONE story and answer ONLY with JSON.
 
-Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${hideNames(k.likes,k)}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${hideNames(x.likes,k)}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
+Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}, called HERO.${k.likes?` Likes: ${hideNames(k.likes,k)}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}, called HERO${i+2}.${x.likes?` Likes: ${hideNames(x.likes,k)}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
 ${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Introduce every letter in a DIFFERENT playful way (finding an object, a sound, a little game, a rhyme, a guess) and never repeat the same sentence pattern (not "this is the letter X, it is in the word Y" again and again). Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ". In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${hideNames(wiz.idea,k)}`:"Invent a fresh idea that fits the category."}${wiz.idea||wiz.extra?"\nIf the parent names other characters (friends, siblings, pets), use exactly those names and roles and do not replace them with other characters.":""}
 ${wiz.extra?`Extra wishes: ${hideNames(wiz.extra,k)}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
-Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. In German always write the umlauts and ß correctly (Bäckerin, schön, groß), never "Backerin" or "schon" for "schön". No English words such as "ever", "okay" or "cool" in German or Arabic text. Use only one kind of quotation marks and always close them. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
+Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. In German always write the umlauts and ß correctly (Bäckerin, schön, groß), never "Backerin" or "schon" for "schön". No English words such as "ever", "okay" or "cool" in German or Arabic text. Use only one kind of quotation marks and always close them. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always call the hero HERO, never "the child".${genderRule(k,lg)} Only "summary", "image", "cover_image" and "companion_look" are in English.
 Writing level: ${ageG}.${SM_CFG.prompt?`\nExtra instructions from the StoryMe editor (follow them if they are safe): ${SM_CFG.prompt}`:""}
 If the parent's idea or wishes are not suitable for young children (violence, weapons, adult or scary content), answer only {"unsafe":true}.
 Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «like this», German „so wie hier“, English “like this”).${lg==="de"?" Use correct German grammar, articles and genders (e.g. das Rentier, ein kleines Rentier, der Drache).":""}
@@ -86,7 +110,7 @@ For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunse
 JSON shape:
 {"title":"","subtitle":"","description":"one sentence in ${lname}","moral":"","companion_name":"","companion_look":"short English look of the animal friend (colours, features)","cast":[{"name":"name as in the story text","look":"the fixed short English look used in every image sentence"}],"cover_image":"English sentence for the cover picture","summary":"3-4 sentences in English describing the whole plot, characters and places, for a future sequel","pages":[{"text":"","scene":"","time":"","mood":"","companion_present":true,"image":""}]}`;
 }
-async function aiJSON(p){
+async function aiJSON(p,lang){
   const sys="You are a children's book author. Reply with one JSON object only.";
   const tryOnce=async(url,body)=>{
     let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw {code:"busy"}}
@@ -112,7 +136,7 @@ async function aiJSON(p){
   let first=null;
   // Two tries with our own service (1st streamed, 2nd in one piece), then the old free service.
   for(let k=0;k<2;k++){
-    try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p,stream:k===0})}
+    try{return await tryOnce(IMG_API+"/text?t="+encodeURIComponent(TK||""),{system:sys,user:p,stream:k===0,lang})}
     catch(e){if(e&&e.code==="unsafe")throw e;first=e;if(e&&e.code==="quota")break;report("story","try "+(k+1)+" "+((e&&(e.code||e.message))||"?"))}
   }
   try{return await tryOnce("https://text.pollinations.ai/openai",{model:"openai",messages:[{role:"system",content:sys},{role:"user",content:p}],response_format:{type:"json_object"},seed:Math.floor(Math.random()*1e6)})}
@@ -148,6 +172,7 @@ function fixScript(js,lg,k){
    The plan model writes short pages; this makes them longer, livelier and in better language (about 4 s for all pages).
    If a page fails or comes back strange, the short page stays. */
 async function expandPages(js,k,lg){
+  const st=standIns(k,lg);
   const lname={ar:"Arabic (Modern Standard, simple, no diacritics)",de:"German",en:"English"}[lg];
   const len=k.age<=4?"40-55 words, 4-5 simple sentences":k.age<=7?"60-80 words, 5-7 sentences":"90-120 words, 7-9 sentences";
   const q={ar:"«Arabic quotes»",de:"„German quotes“",en:"“English quotes”"}[lg];
@@ -159,10 +184,10 @@ async function expandPages(js,k,lg){
   const looks=[...(js.cast||[]).map(c=>c.look),js.companion_look?"the animal friend: "+js.companion_look:""].filter(Boolean).join("; ")||"short fixed English looks";
   const one=async(i)=>{
     const pg=js.pages[i],teach=pg.focus?` This page teaches: ${pg.focus}${pg.focus_word?" (words: "+pg.focus_word+")":""}. Mention every one of these and its word, each in a DIFFERENT playful way (a game, a sound, finding something, a guess), never the same sentence pattern twice.`:"";
-    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these placeholders exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}.${(pg.img||pg.image)?` The picture of this page shows: "${String(pg.img||pg.image).replace(/, original character designs.*$/,"")}". Build the page around this scene; do not bring in new characters.`:""} Keep what happens on this page and the same names, do not add any new character or name that is not already in the plan, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Put everything characters say in ${q}.${lg==="de"?" Use correct German grammar, articles and genders.":""} If it fits naturally, use this sound word once as an exclamation on its own (never as a noun inside a sentence): ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language. Then, on a new last line, write IMAGE: followed by ONE English sentence (at most 30 words) describing exactly what the picture of YOUR page text must show: the main action, every character who is in the scene (the hero as "the child"${heroesExtra().length?', the others as "the second child"'+(heroesExtra().length>1?' and "the third child"':''):''}, everyone else with these fixed looks: ${looks}), the important objects (with their colours, for example a hat) and the place. No names in the IMAGE line.`;
+    const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these names exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}.${(pg.img||pg.image)?` The picture of this page shows: "${String(pg.img||pg.image).replace(/, original character designs.*$/,"")}". Build the page around this scene; do not bring in new characters.`:""} Keep what happens on this page and the same names, do not add any new character or name that is not already in the plan, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Put everything characters say in ${q}.${lg==="de"?" Use correct German grammar, articles and genders.":""}${genderRule(k,lg)} Do not write "said ..." after every sentence: leave it out when it is clear who speaks, or show it with a gesture. If it fits naturally, use this sound word once as an exclamation on its own (never as a noun inside a sentence): ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: a warm, happy ending.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language. Then, on a new last line, write IMAGE: followed by ONE English sentence (at most 30 words) describing exactly what the picture of YOUR page text must show: the main action, every character who is in the scene (the hero as "the child"${heroesExtra().length?', the others as "the second child"'+(heroesExtra().length>1?' and "the third child"':''):''}, everyone else with these fixed looks: ${looks}), the important objects (with their colours, for example a hat) and the place. No names in the IMAGE line.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
-    try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:sys,user,task:"page"}),signal:ctl.signal});
-      if(!r.ok)return;const j=await r.json();let t=String(j?.choices?.[0]?.message?.content||"").trim();
+    try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:maskNames(sys,st),user:maskNames(user,st),task:"page",lang:lg}),signal:ctl.signal});
+      if(!r.ok)return;const j=await r.json();let t=unmaskNames(String(j?.choices?.[0]?.message?.content||""),st,lg).trim();
       // the picture is described from the FINAL page text, so text and picture tell the same thing
       const im=t.split(/\s*\**\s*IMAGE\s*:\s*\**\s*/);let newImg="";if(im.length>1){t=im[0].trim();newImg=im.slice(1).join(" ").replace(/\s+/g," ").trim()}
       t=t.replace(/^["“„«]|["”“»]$/g,"").replace(/^(page|seite|صفحة)\s*\d+[:.\-]?\s*/i,"");
@@ -199,7 +224,7 @@ async function generate(){
     for(let a=0;a<4&&!js;a++){
       if(a&&!(lastErr&&lastErr.message==="wrong script"))await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again (not needed after a wrong-script answer)
       try{
-        const raw=await aiJSON(prompt(k,lg,an));
+        const sn=standIns(k,lg),raw=deepStr(await aiJSON(maskNames(prompt(k,lg,an),sn),lg),v=>unmaskNames(v,sn,lg));
         stage=1;setGen(genUI(1));
         js=validate(raw,wiz.len);
         if(wiz.cat==="letters"){const g=letterGroups(lg,wiz.len);js.pages.forEach((p,i)=>{p.focus=(g[i]||[]).join(" ")})}
@@ -215,9 +240,11 @@ async function generate(){
     let tk=null;
     if(PAY_ON){const r=await api("/start",{lang:lg,cat:wiz.cat,style:wiz.style,pages:wiz.len});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
     castFix(js);
+    if(lg==="ar"){const girls=[k,...heroesExtra()].map((x,i)=>x.gender==="girl"?"HERO"+(i?i+1:""):"").filter(Boolean);["title","subtitle","description","moral"].forEach(x=>js[x]=agreeAr(js[x],girls));js.pages.forEach(p=>{p.text=agreeAr(p.text,girls)})}
     // the last step: the real names, and one style of quotation marks
     ["title","subtitle","description","moral"].forEach(x=>{if(js[x])js[x]=fixQ(heroName(js[x]),lg)});js.pages.forEach(p=>{p.text=fixQ(heroName(p.text),lg)});
     const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    story.pp=picWords(story);   // the words of its pictures stay with the story, so they are never painted twice
     if(part>1&&!/\d/.test(story.title))story.title+=` · ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));

@@ -355,6 +355,23 @@ async function handleWebhook(req, env) {
   return new Response("ok");
 }
 
+// ---------- story text ----------
+const TRY_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b", "@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
+// One question to one model; returns the plain text. Models answer in three different shapes.
+async function askModel(env, model, sys, user, max) {
+  const q = { messages: [{ role: "system", content: sys }, { role: "user", content: user }] };
+  // Newer models would first think aloud (slow, uses up the answer length): switched off.
+  if (/gemma-4|glm-|qwen3/.test(model)) { q.max_completion_tokens = max; q.chat_template_kwargs = { enable_thinking: false }; } else q.max_tokens = max;
+  const out = await env.AI.run(model, q);
+  const r = out && out.response;
+  const oa = out && Array.isArray(out.output) ? (out.output.find((o) => o.type === "message") || {}).content : null;
+  return typeof out === "string" ? out
+    : typeof r === "string" ? r
+    : r && typeof r === "object" ? JSON.stringify(r)
+    : oa && oa[0] && oa[0].text ? oa[0].text
+    : String((out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || "");
+}
+
 // ---------- pictures ----------
 async function picture(req, env, ctx, url) {
   const c = { "Access-Control-Allow-Origin": "*" };
@@ -424,8 +441,9 @@ export default {
     if (url.pathname === "/text" && req.method === "POST") {
       const o = req.headers.get("Origin") || "";
       if (!ALLOWED.includes(o)) return new Response("forbidden", { status: 403, headers: cors(req) });
+      let tk = null;
       if (env.FB_SA) {
-        const tk = await readTicket(env, url.searchParams.get("t"));
+        tk = await readTicket(env, url.searchParams.get("t"));
         if (!tk) return json(req, { error: "ticket" }, 402);
         // Fair use: story writing per account and day (a 10-page story needs about 15 calls).
         if (env.IMGS && tk.u && !ADMIN_UIDS.includes(tk.u)) {
@@ -439,7 +457,9 @@ export default {
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
       // Several current models in order: if one is retired or busy, the next one writes the story.
-      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+      // The owner can try one other model with a real story before it is switched on for everybody.
+      const one = tk && ADMIN_UIDS.includes(tk.u) && TRY_MODELS.includes(body.model) ? [body.model] : null;
       let lastErr = "", quota = 0;
       // Phones (iPhone) cut a silent connection, so the answer is sent as a stream: a space every few
       // seconds while the AI writes, then the finished JSON. The server checks each model's answer and
@@ -450,10 +470,9 @@ export default {
         const ping = setInterval(() => w.write(te.encode(" ")).catch(() => {}), 4000);
         ctx.waitUntil((async () => {
           let out = null, last = "";
-          for (const model of MODELS) {
+          for (const model of one || MODELS) {
             try {
-              const r = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: 3000 });
-              const x = r && r.response, t = typeof r === "string" ? r : typeof x === "string" ? x : x && typeof x === "object" ? JSON.stringify(x) : String((r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || "");
+              const t = await askModel(env, model, sys, user, 3000);
               const c = t.replace(/^```(json)?/, "").replace(/```$/, "").trim(), i = c.indexOf("{"), j = c.lastIndexOf("}");
               const o = i >= 0 && j > i ? JSON.parse(c.slice(i, j + 1)) : null;
               if (o && (!Array.isArray(o.pages) || o.pages.length) ) { out = c.slice(i, j + 1); break; }
@@ -471,17 +490,10 @@ export default {
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
       // One page written out in full (task "page"): the big model writes better language; the small one is the backup.
-      const list = body.task === "page" ? ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"] : MODELS;
+      const list = one || (body.task === "page" ? ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct-fast"] : MODELS);
       for (const model of list) {
         try {
-          const out = await env.AI.run(model, { messages: [{ role: "system", content: sys }, { role: "user", content: user }], max_tokens: body.task === "page" ? 900 : 3000 });
-          const r = out && out.response;
-          const oa = out && Array.isArray(out.output) ? (out.output.find((o) => o.type === "message") || {}).content : null;
-          const text = typeof out === "string" ? out
-            : typeof r === "string" ? r
-            : r && typeof r === "object" ? JSON.stringify(r)
-            : oa && oa[0] && oa[0].text ? oa[0].text
-            : String((out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content) || "");
+          const text = await askModel(env, model, sys, user, body.task === "page" ? 900 : 3000);
           if (text.trim().length > 20) return json(req, { choices: [{ message: { content: text } }] });
           lastErr = model + ": empty";
         } catch (e) {
@@ -622,7 +634,7 @@ catch (e) { ctx.waitUntil(logErr(env, { k: "cfg", m: "FB_SA invalid " + (e insta
         if (!s || !Array.isArray(s.pages) || !s.pages.length) return json(req, { error: "story" }, 400);
         // Only what the reader needs; no account data.
         const pick = (o, k) => Object.fromEntries(k.filter((x) => o && o[x] != null).map((x) => [x, o[x]]));
-        const copy = { ...pick(s, ["id", "title", "subtitle", "lang", "cat", "style", "animal", "seed", "moral", "cover_img", "created"]),
+        const copy = { ...pick(s, ["id", "title", "subtitle", "lang", "cat", "style", "animal", "seed", "moral", "cover_img", "created", "pp", "pv", "companion_look", "cast"]),
           kid: pick(s.kid, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"]),
           kids2: (s.kids2 || []).slice(0, 3).map((k) => pick(k, ["name", "age", "gender", "skin", "hairC", "hair", "shirt"])),
           pages: s.pages.slice(0, 16).map((p) => pick(p, ["text", "img", "scene", "time", "mood", "pose", "animal", "focus", "focusWord"])) };

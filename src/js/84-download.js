@@ -27,13 +27,13 @@ function pdfSheet(blob,name,P){
     else setTimeout(done,1500)});
   (el.querySelector("[data-x=share]")||el.querySelector("[data-x=save]")).focus();
 }
-async function toDataURL(u){const b=await (await fetch(u)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+async function toDataURL(u){const res=await fetch(u);if(!res.ok)throw new Error("picture "+res.status);const b=await res.blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
 // Picture of a page as an <img> with a data: URL (or the drawing if the picture is not ready).
 async function pdfPic(html){
   const box=document.createElement("div");box.innerHTML=html;
   const img=box.querySelector("img"),svg=box.querySelector("svg");
   const src=img&&(img.dataset.src||img.getAttribute("src"));
-  if(src){try{return `<img src="${await toDataURL(src.replace(/&amp;/g,"&"))}" style="width:100%;height:100%;object-fit:cover;border-radius:22px">`}catch(e){}}
+  for(const u of [src,img&&img.dataset.alt])if(u){try{return `<img src="${await toDataURL(u.replace(/&amp;/g,"&"))}" style="width:100%;height:100%;object-fit:cover;border-radius:22px">`}catch(e){}}
   return svg?svg.outerHTML.replace("<svg",'<svg style="width:100%;height:100%;border-radius:22px"'):""}
 let PDF_LIBS=null;
 function pdfLibs(){if(window.html2canvas&&window.jspdf)return Promise.resolve();return PDF_LIBS=PDF_LIBS||Promise.all([loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")]).catch(e=>{PDF_LIBS=null;throw e})}

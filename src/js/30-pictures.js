@@ -18,7 +18,10 @@ function heroDesc(k){if(!k)return"a cheerful child";const girl=k.gender==="girl"
   const hair=`${HAIR[k.hair==="scarf"?"long":k.hair]||"short"} ${hc} hair`;
   return girl?`${base}, ${hair} with a small pink butterfly clip, wearing a ${sh} t-shirt, denim overalls and white sneakers`:`${base}, ${hair}, wearing a ${sh} t-shirt, blue denim shorts, brown boots and a small brown backpack`}
 const aiURL=(p,seed,tk)=>`${IMG_API}/?s=${seed}&p=${encodeURIComponent(p)}`+(tk&&tk!=="shared"?`&t=${tk}`:"");
-function aimg(prompt,seed,fallback,w,h,tk){tk=tk||TK;if(PAY_ON&&!tk)return fallback;const p=prompt+", safe for children, no text, no letters";return `<span class="ai wait">${fallback}<img alt="" data-src="${esc(aiURL(p,seed,tk))}"></span>`}
+// The words of a picture are its address in the store: if they change, the picture is painted again (or is gone for a
+// parent whose story ticket is over). So a new story keeps its words (story.pp); "alt" is a second address to look at.
+const PSAFE=", safe for children, no text, no letters";
+function aimg(prompt,seed,fallback,w,h,tk,alt){tk=tk||TK;if(PAY_ON&&!tk)return fallback;const u=p=>esc(aiURL(p+PSAFE,seed,tk));return `<span class="ai wait">${fallback}<img alt="" data-src="${u(prompt)}"${alt&&alt!==prompt?` data-alt="${u(alt)}"`:""}></span>`}
 const deco=(p,seed,fb)=>fb;
 // Small cards get a 400 px (img/s/) or 560 px (img/m/) copy when that is enough for the screen; big pictures (reader, hero) keep 768 px.
 const stat=(name,fb,big)=>`<span class="ai wait">${fb}<img alt="" src="/img/${name}.webp"${big?"":` srcset="/img/s/${name}.webp 400w, /img/m/${name}.webp 560w, /img/${name}.webp 768w" sizes="(max-width:700px) 46vw, 300px"`} loading="lazy" decoding="async" width="768" height="768" onload="this.classList.add('ok');this.parentNode.classList.remove('wait')" onerror="this.parentNode.classList.remove('wait')"></span>`;
@@ -33,11 +36,22 @@ function pump(){
   if(outUntil()>Date.now()){Q.forEach(i=>i.parentNode&&i.parentNode.classList.remove("wait"));note();clearTimeout(pump.w);pump.w=setTimeout(pump,outUntil()-Date.now()+500);return}
   if(active>=5||!Q.length){note();return}
   const i=Q.shift();active++;i.dataset.st=1;note();
-  const done=ok=>{active--;i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");else{delete i.dataset.st;delete i.dataset.q;i.removeAttribute("src")}pump()};
+  const done=ok=>{active--;if(i.parentNode)i.parentNode.classList.remove("wait");if(ok)i.classList.add("ok");pump()};
+  const again=ms=>{active--;delete i.dataset.st;i.removeAttribute("src");setTimeout(()=>{if(i.isConnected){Q.unshift(i);pump()}},ms);pump()};
   i.onload=()=>done(1);
-  i.onerror=()=>{if(!PAY_ON||i.src.includes("&t="))setOut();report("pic",(i.src.includes("&t=")?"ticket ":"no-ticket ")+(i.closest("#pages")?"reader":"page"));done(0)};
+  i.onerror=()=>why(i,done,again);
   i.src=i.dataset.src;
   pump();
+}
+/* Why did a picture not come? Only "today's allowance is used up" stops all pictures for a while. Everything else is about
+   this one picture: a second address is tried, a busy server is asked again, and if nothing helps the drawing stays. */
+async function why(i,done,again){
+  let st=0,msg="";try{const r=await fetch(i.dataset.src);st=r.status;if(st!==200)msg=(await r.text()).slice(0,200)}catch(e){}
+  const n=i.dataset.n=(+i.dataset.n||0)+1,where=(i.dataset.src.includes("&t=")?"ticket ":"no-ticket ")+(i.closest("#pages")?"reader":"page")+" "+st;
+  if(st===429&&/^limit|4006|daily free/i.test(msg)){setOut();report("pic",where+" limit");again(0);return}
+  if(st===402&&i.dataset.alt){i.dataset.src=i.dataset.alt;delete i.dataset.alt;again(0);return}
+  if((st===200||st===0||st===429||st>=500)&&n<4){again(st===200?0:2500*n);return}
+  report("pic",where);done(0);
 }
 function note(){const n=$("#picNote");if(!n)return;n.textContent=outUntil()>Date.now()&&document.querySelector("#pages img[data-src]:not(.ok)")?t("picOut"):""}
 new MutationObserver(()=>{clearTimeout(pump.t);pump.t=setTimeout(pump,50)}).observe(document.body,{childList:true,subtree:true});
