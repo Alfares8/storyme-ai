@@ -309,7 +309,7 @@ def journey(browser, dev, opts, lang):
         txt = page.inner_text("#pages .pg:nth-child(2) .tx")
         check("HERO" not in txt and NM in txt and BN in txt, f"both heroes not in the text: {txt[:80]}")
         src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
-        check("second child" in src, "picture does not describe the second child")
+        check(re.search(r"one \d+-year-old girl.*one \d+-year-old boy", src), f"picture does not describe both children: {src[300:700]}")
         if lang == "ar": check("وجدت " + NM in page.text_content("#pages .pg:nth-child(4) .tx"), "wrong verb for a girl")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("two heroes (siblings) in one story", siblings)

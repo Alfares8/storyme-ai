@@ -3,6 +3,21 @@ let NAME="",NAMES2=[];
 // The whole alphabet is always taught: the letters are shared out over the pages (in order), so none is left out.
 const ALPHA={ar:"أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",de:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",en:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"};
 function letterGroups(lg,n){const a=(ALPHA[lg]||ALPHA.en).split(" "),g=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((a.length-k)/(n-i));g.push(a.slice(k,k+c));k+=c}return g}
+/* Learning letters and numbers: the site chooses the word for every letter, the AI only tells the story around it (left to
+   itself it wrote "شجرة (ج)"). Several words per letter, so that not every story is the same. */
+const LETTER_WORDS={
+ar:"أ:أرنب,أسد,أناناس|ب:بطة,بالون,بيت|ت:تفاحة,تاج,تمساح|ث:ثعلب,ثلج,ثوب|ج:جمل,جزرة,جرس|ح:حصان,حليب,حمامة|خ:خروف,خبز,خيمة|د:دب,ديك,دراجة|ذ:ذرة,ذيل,ذهب|ر:رمان,ريشة,رسالة|ز:زرافة,زهرة,زورق|س:سمكة,سلحفاة,سيارة|ش:شمس,شجرة,شمسية|ص:صندوق,صقر,صابون|ض:ضفدع,ضوء,ضفيرة|ط:طائرة,طبل,طاووس|ظ:ظرف,ظل,ظبي|ع:عصفور,عسل,عنب|غ:غيمة,غزال,غابة|ف:فراشة,فيل,فانوس|ق:قمر,قارب,قبعة|ك:كرة,كتاب,كعكة|ل:ليمون,لعبة,لؤلؤة|م:موز,مفتاح,مظلة|ن:نجمة,نحلة,نخلة|ه:هدية,هلال,هدهد|و:وردة,ورقة,وسادة|ي:يد,ياسمين,يقطينة",
+de:"A:Apfel,Ameise,Affe|B:Ball,Biene,Baum|C:Clown,Chamäleon,Cello|D:Drache,Delfin,Dose|E:Ente,Elefant,Esel|F:Fisch,Frosch,Feder|G:Garten,Gans,Gurke|H:Hase,Hut,Haus|I:Igel,Insel,Iglu|J:Jacke,Joghurt|K:Katze,Kuchen,Koffer|L:Löwe,Lampe,Leiter|M:Maus,Mond,Muschel|N:Nest,Nuss,Nase|O:Ohr,Ofen,Orange|P:Pinguin,Papagei,Pilz|Q:Qualle,Quelle|R:Rakete,Regenbogen,Ring|S:Sonne,Seestern,Sand|T:Tiger,Tasse,Tulpe|U:Uhr,Uhu,Umhang|V:Vogel,Vase,Vulkan|W:Wolke,Wal,Wald|X:Xylofon|Y:Yak,Yacht|Z:Zebra,Zug,Zitrone",
+en:"A:apple,ant,acorn|B:ball,bee,bear|C:cat,cake,cup|D:dog,duck,drum|E:egg,elephant,eagle|F:fish,frog,flower|G:goat,garden,guitar|H:hat,house,honey|I:igloo,island,iguana|J:jam,jar,jellyfish|K:kite,key,kangaroo|L:lion,lemon,lamp|M:moon,mouse,milk|N:nest,nut,nose|O:orange,owl,octopus|P:penguin,pear,piano|Q:queen,quilt|R:rainbow,rabbit,ring|S:sun,star,snail|T:tree,tiger,turtle|U:umbrella,unicorn|V:violin,vase,van|W:whale,window,water|X:xylophone|Y:yoyo,yak|Z:zebra,zoo"};
+const NUM_WORDS={ar:"واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة",de:"eins zwei drei vier fünf sechs sieben acht neun zehn",en:"one two three four five six seven eight nine ten"};
+// What every page teaches: the letters or the number (shown on the page) and the words that belong to them.
+function lesson(cat,lg,n){
+  if(cat==="numbers"){const w=(NUM_WORDS[lg]||NUM_WORDS.en).split(" ");return Array.from({length:n},(_,i)=>({focus:(i+1).toLocaleString(lg==="ar"?"ar-EG":"en"),focusWord:w[i]||""}))}
+  if(cat!=="letters")return null;
+  const m=Object.fromEntries((LETTER_WORDS[lg]||LETTER_WORDS.en).split("|").map(x=>{const[a,b]=x.split(":");return[a,b.split(",")]}));
+  return letterGroups(lg,n).map(g=>{const w=g.map(l=>m[l][Math.floor(Math.random()*m[l].length)]);return{focus:g.join(" "),focusWord:w.join(" · "),pairs:g.map((l,i)=>l+" = "+w[i]).join(", ")}})}
+// Last guard: "شجرة (ج)", a letter in brackets behind a word that does not start with it, is taken out.
+function letterPairs(v){const n=x=>x.toLowerCase().replace(/[أإآ]/g,"ا");return String(v||"").replace(/([\p{L}\p{M}]+)\s*\((\p{L})\)/gu,(m,w,l)=>[w,w.replace(/^[وفبلك]?ال/,""),w.replace(/^[وفبلك]/,"")].some(x=>n(x).startsWith(n(l)))?m:w)}
 // HERO2/HERO3 first, so "HERO" inside them is not replaced too early
 // While the story is made it only holds the placeholders HERO, HERO2, HERO3 (the AI never sees the child's name).
 // heroMark tidies the ways the model misspells them; heroName puts the real names in, as the very last step, in the browser.
@@ -24,7 +39,7 @@ function slips(v,lg,girl,names){if(lg!=="ar"||typeof v!=="string")return v;const
   return v.replace(/[\u3400-\u9FFF]+/g,m=>SLIP_HAN[m]||SLIP_HAN[m[0]]||m)
     .replace(/(^|[^A-Za-z])([A-Za-z]{2,})(?![A-Za-z])/g,(m,a,w)=>{const x=SLIP_EN[w.toLowerCase()];return x&&!own.has(w.toLowerCase())?a+(girl?x.replace("/",""):x.replace("/ة","")):m})}
 /* Small typing slips: "و بدأ" becomes "وبدأ", and a space follows the end of a sentence. */
-function tidyAr(v,lg,letters){return lg!=="ar"||typeof v!=="string"?v:(letters?v:v.replace(/(^|[\s«(])و\s+(?=[\u0621-\u064A]{2})/g,"$1و")).replace(/([.!?؟])(?=[\u0621-\u064A])/g,"$1 ")}
+function tidyAr(v,lg,letters){return lg!=="ar"||typeof v!=="string"?v:(letters?v:v.replace(/(^|[\s«(])و\s+(?=[\u0621-\u064A]{2})/g,"$1و")).replace(/([.!?؟])(?=[\u0621-\u064A])/g,"$1 ").replace(/(^|[^\u0621-\u0652])([وفبلك]?)هذا(?=\s+ال(?!خليفة|علامة|راوية)(?:[\u0621-\u0652]+ة|فوضى|حلوى|ذكرى|موسيقى)(?![\u0621-\u0652]))/g,"$1$2هذه")}
 /* The AI gets an everyday name of the same gender instead of the child's name. With a bare placeholder it wrote
    "وجد HERO" for a girl; with a name the verbs and endings come out right. The answer is turned back into HERO at once. */
 const STAND={ar:{girl:["مريم","زينب","ليلى","هبة"],boy:["يوسف","مروان","إلياس","زكريا"]},de:{girl:["Lena","Klara","Marie","Frida"],boy:["Paul","Emil","Leon","Anton"]},en:{girl:["Emma","Lucy","Nora","Molly"],boy:["Leo","Henry","Oliver","Jack"]}};
@@ -100,7 +115,7 @@ function prompt(k,lg,an){
 
 Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}, called HERO.${k.likes?` Likes: ${hideNames(k.likes,k)}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}, called HERO${i+2}.${x.likes?` Likes: ${hideNames(x.likes,k)}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
-${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Introduce every letter in a DIFFERENT playful way (finding an object, a sound, a little game, a rhyme, a guess) and never repeat the same sentence pattern (not "this is the letter X, it is in the word Y" again and again). Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ". In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
+${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, in order. The letters and their words are fixed for each page: ${wiz.lesson.map((x,i)=>`page ${i+1}: ${x.pairs}`).join("; ")}. Every page must contain each of its letters together with exactly its own word, woven into the story in a playful way (finding an object, a sound, a little game, a rhyme, a guess), never with the same sentence pattern (not "this is the letter X, it is in the word Y" again and again). Never connect a letter with any other word. In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers: ${wiz.lesson.map((x,i)=>`page ${i+1} teaches ${x.focus} (${x.focusWord})`).join(", ")}. Say the number clearly in the page text and let the hero count exactly that many things. In "image" describe exactly that many of the counted objects.`:""}
 ${wiz.idea?`Parent's idea: ${hideNames(wiz.idea,k)}`:"Invent a fresh idea that fits the category."}${wiz.idea||wiz.extra?"\nIf the parent names other characters (friends, siblings, pets), use exactly those names and roles and do not replace them with other characters.":""}
 ${wiz.extra?`Extra wishes: ${hideNames(wiz.extra,k)}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
@@ -152,7 +167,7 @@ async function aiJSON(p,lang){
 }
 function genUI(stage,err){
   const st=t("st");
-  return `<ul class="stages">${st.map((s,i)=>`<li class="${i<stage?"ok":i===stage?(err?"bad":"run"):""}">${esc(s)}</li>`).join("")}</ul>${err?`<p class="err">${esc(err)}</p><div class="row"><button id="gRetry">${t("retry")}</button><button class="alt" id="gBack">${t("back")}</button></div>`:""}`;
+  return `<ul class="stages">${st.map((s,i)=>`<li class="${i<stage?"ok":i===stage?(err?"bad":"run"):""}">${esc(s)}</li>`).join("")}</ul>${!err&&stage<2?`<p class="muted">${t("genWait")}</p>`:""}${err?`<p class="err">${esc(err)}</p><div class="row"><button id="gRetry">${t("retry")}</button><button class="alt" id="gBack">${t("back")}</button></div>`:""}`;
 }
 function bindGen(){const r=$("#gRetry"),b=$("#gBack"),rd=$("#gRead"),nw=$("#gNew"),lb=$("#gLib");if(nw)nw.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null;renderWiz();window.scrollTo(0,0)};if(lb)lb.onclick=()=>{wiz.gen=null;wiz.step=0;wiz.prev=null};if(r)r.onclick=()=>{wiz.gen=null;generate()};if(b)b.onclick=()=>{wiz.gen=null;renderWiz()};if(rd)rd.onclick=()=>{const s=cache.stories.find(x=>x.id===rd.dataset.id);wiz.gen=null;wiz.step=0;wiz.prev=null;openReader(s)}}
 function setGen(html){wiz.gen=html;if(location.hash==="#create")renderWiz()}
@@ -191,7 +206,7 @@ async function expandPages(js,k,lg){
   // fixed looks of the other characters, so the IMAGE line of every page draws them the same way
   const looks=[...(js.cast||[]).map(c=>c.look),js.companion_look?"the animal friend: "+js.companion_look:""].filter(Boolean).join("; ")||"short fixed English looks";
   const one=async(i)=>{
-    const pg=js.pages[i],teach=pg.focus?` This page teaches: ${pg.focus}${pg.focus_word?" (words: "+pg.focus_word+")":""}. Mention every one of these and its word, each in a DIFFERENT playful way (a game, a sound, finding something, a guess), never the same sentence pattern twice.`:"";
+    const pg=js.pages[i],ls=(wiz.lesson||[])[i],teach=!ls?"":ls.pairs?` This page teaches these letters with these words: ${ls.pairs}. Every one of these words must be in your text, spelled exactly like this and close to its letter, each in a DIFFERENT playful way (a game, a sound, finding something, a guess), never the same sentence pattern twice. Never connect a letter with any other word.`:` This page teaches the number ${ls.focus} (${ls.focusWord}): say it clearly and let the hero count exactly that many things.`;
     const user=`Plan of a children's story (${js.pages.length} pages; ${who}; keep these names exactly):\n${plan}\n\nRewrite ONLY page ${i+1} as a full, lively page in ${lname}: ${len}.${(pg.img||pg.image)?` The picture of this page shows: "${String(pg.img||pg.image).replace(/, original character designs.*$/,"")}". Build the page around this scene; do not bring in new characters.`:""} Keep what happens on this page and the same names, do not add any new character or name that is not already in the plan, start right away with what is NEW on this page (do not describe again the place, the weather or the friends from earlier pages), add something fun or surprising, details the child can imagine, feelings, and natural dialogue in ${q} with words that are not used on other pages (no catchphrase, no repeated greeting). Put everything characters say in ${q}.${lg==="de"?" Use correct German grammar, articles and genders.":""}${genderRule(k,lg)} Do not write "said ..." after every sentence: leave it out when it is clear who speaks, or show it with a gesture. If it fits naturally, use this sound word once as an exclamation on its own (never as a noun inside a sentence): ${SND[i%SND.length]}${teach}${i===js.pages.length-1?" It is the last page: finish what this story is about and end it warm and happy, without starting a new topic.":""} No violence or fear. Do not write the page number. Reply with the page text only, no quotes around it, no other language. Then, on a new last line, write IMAGE: followed by ONE English sentence (at most 30 words) describing exactly what the picture of YOUR page text must show: the main action, every character who is in the scene (the hero as "the child"${heroesExtra().length?', the others as "the second child"'+(heroesExtra().length>1?' and "the third child"':''):''}, everyone else with these fixed looks: ${looks}), the important objects (with their colours, for example a hat) and the place. No names in the IMAGE line.`;
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{const r=await fetch(IMG_API+"/text?t="+encodeURIComponent(TK||""),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:maskNames(sys,st),user:maskNames(user,st),task:"page",lang:lg}),signal:ctl.signal});
@@ -204,7 +219,7 @@ async function expandPages(js,k,lg){
       const bad=(lg==="ar"?t.replace(/HERO\d?/g,"").match(/[A-Za-z]{3,}/g):t.match(/[\u0600-\u06FF]{2,}/g))||[];
       // pages that teach letters/numbers must still contain every word of that page
       // (most of their words must still be there; the letters themselves are shown on the page card anyway)
-      const words=String(pg.focus_word||"").split(/\s*[·,،]\s*/).map(w=>w.trim().replace(/^ال/,"")).filter(Boolean),hits=words.filter(w=>t.includes(w)).length,keepsWords=!words.length||hits>=Math.ceil(words.length*0.6);
+      const words=ls&&ls.pairs?ls.focusWord.split(" · ").map(w=>w.replace(/ة$/,"").toLowerCase()):[],hits=words.filter(w=>t.toLowerCase().includes(w)).length,keepsWords=hits>=Math.ceil(words.length*0.8);
       if(n>old&&n<260&&bad.length<=4&&keepsWords&&!/[{}]/.test(t)&&!FOREIGN.test(t)){js.pages[i].text=t;if(newImg.length>25&&newImg.length<400&&!/[\u0600-\u06FF]/.test(newImg)&&!FOREIGN.test(newImg))js.pages[i].img=ipSafe(heroPic(newImg,js.cast));return true}
       report("story","page "+(i+1)+" kept short: n "+n+" bad "+bad.length+" words "+hits+"/"+words.length);return false;
     }catch(e){return false}finally{clearTimeout(tm)}};
@@ -228,14 +243,14 @@ async function generate(){
     if(bad.test([wiz.idea,wiz.extra,k.likes,k.name,k.nameLat||"",...heroesExtra().map(x=>x.name+" "+(x.likes||""))].join(" ")))throw {code:"unsafe"};
     NAME=wiz.storyName||nameFor(k,lg)||spell(k.name,lg,1)||k.name;NAMES2=heroesExtra().map(x=>nameFor(x,lg)||spell(x.name,lg,1)||x.name);
     if(lg==="ar"?k.nameAr!==NAME&&NAME!==k.name:k.nameLat!==NAME&&NAME!==k.name){const k2={...k};if(lg==="ar")k2.nameAr=NAME;else k2.nameLat=NAME;await put("kids",k2)}
-    let js=null,lastErr;
+    let js=null,lastErr;wiz.lesson=lesson(wiz.cat,lg,wiz.len);
     for(let a=0;a<4&&!js;a++){
       if(a&&!(lastErr&&lastErr.message==="wrong script"))await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again (not needed after a wrong-script answer)
       try{
         const sn=standIns(k,lg),raw=deepStr(await aiJSON(maskNames(prompt(k,lg,an),sn),lg),v=>unmaskNames(v,sn,lg));
         stage=1;setGen(genUI(1));
         js=validate(raw,wiz.len);
-        if(wiz.cat==="letters"){const g=letterGroups(lg,wiz.len);js.pages.forEach((p,i)=>{p.focus=(g[i]||[]).join(" ")})}
+        js.pages.forEach((p,i)=>{const l=(wiz.lesson||[])[i]||{};p.focus=l.focus||"";p.focusWord=l.focusWord||""});
         // Quality check: words in the wrong script (e.g. an English word in an Arabic story) are fixed here,
         // without writing the whole story again (that took 2-3 extra calls). Only a story full of them is written again.
         if(a<2){const left=fixScript(js,lg,k);if(left>6){report("story","wrong script "+left+", retry "+(a+1));js=null;throw new Error("wrong script")}if(left)report("story","fixed script "+left)}
@@ -249,6 +264,7 @@ async function generate(){
     if(PAY_ON){const r=await api("/start",{lang:lg,cat:wiz.cat,style:wiz.style,pages:wiz.len});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
     castFix(js);
     if(lg==="ar"){const girls=[k,...heroesExtra()].map((x,i)=>x.gender==="girl"?"HERO"+(i?i+1:""):"").filter(Boolean);["title","subtitle","description","moral"].forEach(x=>js[x]=agreeAr(js[x],girls));js.pages.forEach(p=>{p.text=agreeAr(p.text,girls)})}
+    if(wiz.cat==="letters")js.pages.forEach(p=>{p.text=letterPairs(p.text)});
     // the last step: the real names, and one style of quotation marks
     ["title","subtitle","description","moral"].forEach(x=>{if(js[x])js[x]=fixQ(heroName(js[x]),lg)});js.pages.forEach(p=>{p.text=fixQ(heroName(p.text),lg)});
     const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
