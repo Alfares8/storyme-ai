@@ -23,6 +23,12 @@ const VT={
     win:"ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. نصيحة: متصفح Microsoft Edge فيه أصوات طبيعية جدًا، منها صوت الطفلة «Ana» بالإنجليزية و«Gisela» بالألمانية.",
     mac:"ماك: إعدادات النظام ← تسهيلات الاستخدام ← المحتوى المنطوق ← صوت النظام ← إدارة الأصوات."}};
 const vt=()=>VT[L]||VT.en;
+/* Example stories: recorded with a natural storyteller voice (tools/voices.py), the same on every device.
+   A story made by a parent is read by the best voice on the device. */
+const REC="/voice/";let recT=null;const recA=typeof Audio==="function"?new Audio():null;if(recA)recA.preload="none";
+const recOf=s=>s&&s.example&&recA?s.id+"-"+s.lang+"-":"";
+const recOn=()=>!!recOf(RS)&&!kidOn()&&(pref("sm_narrator_"+RS.lang)||"rec")==="rec";
+const recName={ar:"الراوي (صوت آلي طبيعي)",de:"Erzähler (KI-Stimme)",en:"Storyteller (AI voice)"};
 const SS=("speechSynthesis" in window)?window.speechSynthesis:null;
 try{SS&&SS.getVoices();SS&&SS.addEventListener&&SS.addEventListener("voiceschanged",()=>{if(RS&&!$("#reader").hidden)voiceUI()})}catch(e){}
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -53,21 +59,21 @@ function pickVoice(lang){const vs=voicesFor(lang),n=pref("sm_narrator_"+lang);re
 
 // The picker sits next to the Listen button; music on/off is remembered.
 function voiceUI(){
-  if(!SS||!RS)return;let sel=$("#rVoice"),mu=$("#rMusic");
+  if(!RS||(!SS&&!recOf(RS)))return;let sel=$("#rVoice"),mu=$("#rMusic");
   if(!sel){sel=document.createElement("select");sel.id="rVoice";sel.className="ghost";sel.style.cssText="max-width:150px;padding:6px 8px;border-radius:999px";$("#rListen").after(sel);
     sel.onchange=()=>{pref("sm_narrator_"+RS.lang,sel.value);if(reading){stopReading();startReading()}}}
   if(!mu){mu=document.createElement("button");mu.id="rMusic";mu.className="ghost";mu.type="button";sel.after(mu);
     mu.onclick=()=>{const on=pref("sm_music")==="0";pref("sm_music",on?"1":"0");mu.classList.toggle("on",on);if(reading){on?musicOn():musicOff()}}}
-  const vs=voicesFor(RS.lang).slice(0,15),cur=pickVoice(RS.lang),V=vt(),ln=V.lang[RS.lang]||RS.lang;
-  sel.hidden=vs.length<1;sel.setAttribute("aria-label",V.voice);
+  const rec=recOf(RS),vs=voicesFor(RS.lang).slice(0,15),cur=pickVoice(RS.lang),V=vt(),ln=V.lang[RS.lang]||RS.lang;
+  sel.hidden=vs.length<1&&!rec;sel.setAttribute("aria-label",V.voice);
   let hb=$("#rVoiceHelp");
   if(!hb){hb=document.createElement("button");hb.id="rVoiceHelp";hb.className="ghost";hb.type="button";sel.after(hb);hb.onclick=voiceHelp}
   // iPhone/Chrome load the voice list late: ask again for a few seconds before saying "no voice".
-  const none=SS.getVoices().length===0;clearTimeout(voiceUI.t);
+  const none=!SS||SS.getVoices().length===0;clearTimeout(voiceUI.t);
   if(none&&(voiceUI.n=(voiceUI.n||0)+1)<20)voiceUI.t=setTimeout(()=>{if(RS&&!$("#reader").hidden)voiceUI()},300);else if(!none)voiceUI.n=0;
-  hb.hidden=vs.length>0||none;hb.textContent="🗣 "+V.none.replace("{l}",ln);
-  $("#rListen").disabled=vs.length<1&&SS.getVoices().length>0;
-  sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":isNarr(v)?"📖":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
+  hb.hidden=vs.length>0||none||!!rec;hb.textContent="🗣 "+V.none.replace("{l}",ln);
+  $("#rListen").disabled=!rec&&vs.length<1&&!none;
+  sel.innerHTML=(rec?`<option value="rec"${recOn()?" selected":""}>📖 ${esc(recName[L]||recName.en)}</option>`:"")+vs.map(v=>`<option value="${esc(v.name)}"${!recOn()&&cur&&v.name===cur.name?" selected":""}>${isKid(v)?"🧒":isNarr(v)?"📖":"🗣"} ${esc(v.name.replace(/Microsoft |Google |\(.*?\)|Online|Natural| - .*$/g,"").replace(/\s+/g," ").trim().slice(0,22)||v.name)}</option>`).join("");
   let kb=$("#rKid");
   if(!kb){kb=document.createElement("button");kb.id="rKid";kb.className="ghost";kb.type="button";mu.after(kb);
     kb.onclick=()=>{const on=!kidOn();pref("sm_kidvoice",on?"1":"0");pref("sm_narrator_"+RS.lang,"");kb.classList.toggle("on",on);voiceUI();if(reading){stopReading();startReading()}}}
@@ -98,11 +104,26 @@ function musicOn(){const a=audio();if(!a||MUS||pref("sm_music")==="0")return;
   MUS=setInterval(()=>{const t=a.currentTime;const f=scale[(step*3+(step>>2))%scale.length];tone(f,t,1.4,.012);if(step%4===0)tone(f/2,t,2,.01);step++},620)}
 function musicOff(){clearInterval(MUS);MUS=null}
 
-function stopReading(){reading=false;clearTimeout(RD.h);try{SS&&SS.cancel()}catch(e){}musicOff();
+function stopReading(){reading=false;clearTimeout(RD.h);if(recA){recA.onended=recA.ontimeupdate=recA.onerror=null;recA.pause()}try{SS&&SS.cancel()}catch(e){}musicOff();
   document.querySelectorAll("#pages .tx[data-plain]").forEach(p=>{p.textContent=p.dataset.plain;delete p.dataset.plain});
   $("#rListen").textContent=t("listen")}
-function startReading(){
-  if(!SS||!RS)return;reading=true;$("#rListen").textContent=t("stop");musicOn();
+/* Plays the recorded pages one after the other and lights up the sentence being read.
+   The first play() happens inside the tap (iPhone). If a file is missing, the device voice reads instead. */
+function playRec(i){
+  if(!reading)return;
+  if(i>=RS.pages.length){goPage(RS.pages.length+1);ding();RD.h=setTimeout(stopReading,1200);return}
+  goPage(i+1);const key=recOf(RS)+(i+1),tx=$("#pages").children[i+1].querySelector(".tx"),list=pieces(RS.pages[i].text);let on=-1;
+  if(tx){tx.dataset.plain=RS.pages[i].text;tx.innerHTML=list.map((p,j)=>`<span data-k="${j}">${esc(p.t)}</span>`).join("")}
+  const light=()=>{const m=recT&&recT[key];let k=0;if(m)m.forEach((s,j)=>{if(recA.currentTime>=s-.05&&/[\p{L}\p{N}]/u.test(list[j]?.t||""))k=j});if(!tx||k===on)return;on=k;tx.querySelectorAll(".say").forEach(e=>e.classList.remove("say"));tx.querySelector(`[data-k="${k}"]`)?.classList.add("say")};
+  recA.src=REC+key+".mp3";recA.ontimeupdate=light;
+  recA.onended=()=>{if(tx&&tx.dataset.plain!=null){tx.textContent=tx.dataset.plain;delete tx.dataset.plain}ding();RD.h=setTimeout(()=>playRec(i+1),1500)};
+  const fail=()=>{if(!reading)return;stopReading();if(SS&&voicesFor(RS.lang).length)startReading(true)};
+  recA.onerror=fail;light();const pr=recA.play();pr&&pr.catch(e=>{if(e&&e.name!=="AbortError")fail()});
+}
+function startReading(device){
+  if(!RS)return;
+  if(recOn()&&device!==true){reading=true;$("#rListen").textContent=t("stop");musicOn();if(!recT)fetch(REC+"times.json").then(r=>r.json()).then(j=>{recT=j}).catch(()=>{});playRec(Math.min(Math.max(0,cur()-1),RS.pages.length-1));return}
+  if(!SS)return;reading=true;$("#rListen").textContent=t("stop");musicOn();
   const code={ar:"ar-SA",de:"de-DE",en:"en-US"}[RS.lang]||"en-US",voice=pickVoice(RS.lang);
   const say=(i,k,list)=>{
     if(!reading)return;

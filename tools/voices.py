@@ -53,7 +53,8 @@ asr = WhisperModel("small", device="cpu", compute_type="int8")
 norm = lambda s: re.sub(r"[\W_ـ]+", " ", re.sub(r"[\u064B-\u0652]", "", s.lower()).translate(str.maketrans("أإآىة", "اااية"))).strip()
 rows = []
 for it in ITEMS:
-    seg, _ = asr.transcribe(f"voice/{it['file']}.mp3", language=it["lang"], beam_size=5)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"voice/{it['file']}.mp3", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    seg, _ = asr.transcribe(np.frombuffer(raw, np.float32), language=it["lang"], beam_size=5)
     heard = " ".join(s.text.strip() for s in seg); want = " ".join(clean(p["t"]) for p in it["pieces"])
     rows.append((difflib.SequenceMatcher(None, norm(want), norm(heard)).ratio(), it["file"], want, heard))
 rows.sort()
