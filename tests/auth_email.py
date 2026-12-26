@@ -104,7 +104,13 @@ class Guerrilla:
             i = str(m["mail_id"])
             if i in seen or "guerrillamail.com" in m.get("mail_from", ""):   # their own welcome e-mail
                 continue
-            f = ask(self.base + "fetch_email&email_id=" + i + "&sid_token=" + self.sid)
+            f = {}
+            for n in ("mr_" + i, i):
+                f = ask(self.base + "fetch_email&email_id=" + n + "&sid_token=" + self.sid)
+                body = str(f.get("mail_body") or "")
+                print("  guerrilla", n[:3], sorted(f)[:22], f.get("content_type"), f.get("size"), len(body), repr(re.sub(r"[A-Za-z0-9_\-]{16,}", "***", body[:160])), flush=True)
+                if len(body) > 80:
+                    break
             return i, {"from": {"address": f.get("mail_from", "")}, "subject": f.get("mail_subject", ""), "html": [f.get("mail_body", "")]}
     def close(self):
         ask(self.base + "forget_me&email_addr=" + self.addr + "&sid_token=" + self.sid)
