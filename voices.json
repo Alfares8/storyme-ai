@@ -1,0 +1,596 @@
+[
+ {
+  "file": "ex1-ar-1",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "في ليلة هادئة، نظرت لينا من نافذتها ورأت القمر الصغير حزينًا.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-ar-2",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "طارت إليها بومة لطيفة وقالت: القمر فقد نجومه، هل تساعدينه؟",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-ar-3",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "مشت لينا مع البومة في الغابة، وجمعتا النجوم اللامعة بين الأشجار.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-ar-4",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "رفعت لينا النجوم عاليًا، فعادت تلمع في السماء، وابتسم القمر.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-ar-5",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "عادت لينا إلى سريرها وهمست: تصبح على خير يا قمر. ",
+    "q": 0
+   },
+   {
+    "t": "النهاية.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-de-1",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "In einer stillen Nacht schaute Lina aus dem Fenster und sah den kleinen Mond traurig.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-de-2",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Eine liebe Eule flog zu ihr und sagte: ",
+    "q": 0
+   },
+   {
+    "t": "„Der Mond hat seine Sterne verloren. Hilfst du ihm?“",
+    "q": 1
+   }
+  ]
+ },
+ {
+  "file": "ex1-de-3",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Lina ging mit der Eule durch den Wald, und sie sammelten die leuchtenden Sterne zwischen den Bäumen.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-de-4",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Lina hob die Sterne hoch, sie funkelten wieder am Himmel, und der Mond lächelte.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-de-5",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Lina kuschelte sich ins Bett und flüsterte: ",
+    "q": 0
+   },
+   {
+    "t": "„Gute Nacht, Mond.“",
+    "q": 1
+   },
+   {
+    "t": " Ende.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-en-1",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "One quiet night, Lina looked out of her window and saw the little moon looking sad.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-en-2",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "A kind owl flew to her and said: ",
+    "q": 0
+   },
+   {
+    "t": "“The moon has lost its stars. Will you help it?”",
+    "q": 1
+   }
+  ]
+ },
+ {
+  "file": "ex1-en-3",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Lina walked through the forest with the owl, and together they collected the shining stars between the trees.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-en-4",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Lina lifted the stars up high, they sparkled in the sky again, and the moon smiled.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex1-en-5",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Lina snuggled into bed and whispered: ",
+    "q": 0
+   },
+   {
+    "t": "“Good night, moon.”",
+    "q": 1
+   },
+   {
+    "t": " The end.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-ar-1",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "وجد بن في الحديقة أثرًا لامعًا، قاده مباشرة إلى الغابة السحرية.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-ar-2",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "بين الأشجار جلس تنين أزرق صغير يبكي بهدوء.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-ar-3",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "قال التنين: ",
+    "q": 0
+   },
+   {
+    "t": "«أنا خائف من الطيران»",
+    "q": 1
+   },
+   {
+    "t": " فأمسك بن بمخلبه الصغير.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-ar-4",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "«لنحاول معًا!»",
+    "q": 1
+   },
+   {
+    "t": " وهوب – طار التنين فوق الجبال.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-ar-5",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "ومنذ ذلك اليوم عرف الاثنان: الشجاعة تكبر عندما لا نكون وحدنا. ",
+    "q": 0
+   },
+   {
+    "t": "النهاية.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-de-1",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Ben fand im Garten eine glitzernde Spur. ",
+    "q": 0
+   },
+   {
+    "t": "Sie führte direkt in den Zauberwald.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-de-2",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Zwischen den Bäumen saß ein kleiner blauer Drache und weinte leise.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-de-3",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "„Ich traue mich nicht zu fliegen“",
+    "q": 1
+   },
+   {
+    "t": ", sagte der Drache. ",
+    "q": 0
+   },
+   {
+    "t": "Ben nahm seine Pfote.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-de-4",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "„Wir versuchen es zusammen!“",
+    "q": 1
+   },
+   {
+    "t": " Und hopp – der Drache flog über die Berge.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-de-5",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Seitdem wissen beide: Mut wächst, wenn man nicht allein ist. ",
+    "q": 0
+   },
+   {
+    "t": "Ende.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-en-1",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Ben found a sparkling trail in the garden. ",
+    "q": 0
+   },
+   {
+    "t": "It led straight into the magic forest.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-en-2",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Between the trees sat a little blue dragon, crying quietly.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-en-3",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "“I’m afraid to fly,”",
+    "q": 1
+   },
+   {
+    "t": " said the dragon. ",
+    "q": 0
+   },
+   {
+    "t": "Ben took its paw.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-en-4",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "“Let’s try together!”",
+    "q": 1
+   },
+   {
+    "t": " And whoosh – the dragon flew over the mountains.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex2-en-5",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Since that day they both know: courage grows when you are not alone. ",
+    "q": 0
+   },
+   {
+    "t": "The end.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-ar-1",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "أحبّ يوسف البحر كثيرًا. ",
+    "q": 0
+   },
+   {
+    "t": "وفي صباح أحد الأيام التقى سلحفاة صغيرة على الشاطئ.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-ar-2",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "قالت السلحفاة: ",
+    "q": 0
+   },
+   {
+    "t": "«تعال وانظر إلى بيتي!»",
+    "q": 1
+   },
+   {
+    "t": " وغاصا معًا في الماء الأزرق.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-ar-3",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "كانت الأسماك حزينة، لأن صدفة كبيرة كانت تخفي كل اللآلئ اللامعة.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-ar-4",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "طلب يوسف بلطف، فشاركت الصدفة لآلئها مع الجميع.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-ar-5",
+  "lang": "ar",
+  "pieces": [
+   {
+    "t": "عاد يوسف إلى الرمل مبتسمًا. ",
+    "q": 0
+   },
+   {
+    "t": "المشاركة تجعل الجميع يلمعون. ",
+    "q": 0
+   },
+   {
+    "t": "النهاية.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-de-1",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Yusuf liebte das Meer. ",
+    "q": 0
+   },
+   {
+    "t": "Eines Morgens traf er am Strand eine winzige Schildkröte.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-de-2",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "„Komm, ich zeige dir mein Zuhause!“",
+    "q": 1
+   },
+   {
+    "t": ", sagte die Schildkröte, und sie tauchten ins Blaue.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-de-3",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Die Fische waren traurig. ",
+    "q": 0
+   },
+   {
+    "t": "Eine große Muschel versteckte alle glänzenden Perlen.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-de-4",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Yusuf fragte freundlich, und die Muschel teilte ihre Perlen mit allen.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-de-5",
+  "lang": "de",
+  "pieces": [
+   {
+    "t": "Zurück am Strand lächelte Yusuf. ",
+    "q": 0
+   },
+   {
+    "t": "Teilen lässt alle strahlen. ",
+    "q": 0
+   },
+   {
+    "t": "Ende.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-en-1",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Yusuf loved the sea. ",
+    "q": 0
+   },
+   {
+    "t": "One morning he met a tiny turtle on the beach.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-en-2",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "\"Come and see my home!\"",
+    "q": 1
+   },
+   {
+    "t": " said the turtle, and they dived into the blue.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-en-3",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "The fish were sad. ",
+    "q": 0
+   },
+   {
+    "t": "A big shell was hiding all the shiny pearls.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-en-4",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Yusuf asked kindly, and the shell shared its pearls with everyone.",
+    "q": 0
+   }
+  ]
+ },
+ {
+  "file": "ex3-en-5",
+  "lang": "en",
+  "pieces": [
+   {
+    "t": "Back on the sand, Yusuf smiled. ",
+    "q": 0
+   },
+   {
+    "t": "Sharing makes everyone shine. ",
+    "q": 0
+   },
+   {
+    "t": "The end.",
+    "q": 0
+   }
+  ]
+ }
+]

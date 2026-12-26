@@ -4,7 +4,14 @@ let NAME="",NAMES2=[];
 const ALPHA={ar:"أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",de:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",en:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"};
 function letterGroups(lg,n){const a=(ALPHA[lg]||ALPHA.en).split(" "),g=[];let k=0;for(let i=0;i<n;i++){const c=Math.ceil((a.length-k)/(n-i));g.push(a.slice(k,k+c));k+=c}return g}
 // HERO2/HERO3 first, so "HERO" inside them is not replaced too early
-const heroName=v=>v.replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/\bHero(\d?)\b/g,"HERO$1").replace(/هيرو/g,"HERO").replace(/HERO3/g,NAMES2[1]||"").replace(/HERO2/g,NAMES2[0]||"").replace(/HERO/g,NAME);
+// While the story is made it only holds the placeholders HERO, HERO2, HERO3 (the AI never sees the child's name).
+// heroMark tidies the ways the model misspells them; heroName puts the real names in, as the very last step, in the browser.
+const heroMark=v=>String(v||"").replace(/[\u0647\u062D]ERO(\d?)/g,"HERO$1").replace(/\bHero(\d?)(?=s?\b)/g,"HERO$1").replace(/هيرو/g,"HERO");
+const putName=(v,mark,name)=>v.replace(new RegExp(mark+"s(?![\\p{L}])","gu"),()=>/[sßxz]$/i.test(name)?name+"’":name+"s").replace(new RegExp(mark,"g"),()=>name);
+const heroName=v=>putName(putName(putName(heroMark(v),"HERO3",NAMES2[1]||""),"HERO2",NAMES2[0]||""),"HERO",NAME);
+// The parent may write the child's name into the idea: it is turned into the placeholder before anything is sent.
+const allNames=k=>[...new Set([k.name,k.nameAr,k.nameLat].map(x=>String(x||"").trim()).filter(x=>x.length>1))].sort((a,b)=>b.length-a.length);
+function hideNames(v,k){v=String(v||"");[k,...heroesExtra()].forEach((h,i)=>allNames(h).forEach(n=>{v=v.replace(new RegExp("(^|[^\\p{L}])([ولبكف]?ـ?)"+reEsc(n)+"(?=s?(?![\\p{L}]))","giu"),(m,a,b)=>a+b+"HERO"+(i?i+1:""))}));return v}
 const heroImg=v=>v.replace(/HERO3/g,"the third child").replace(/HERO2/g,"the second child").replace(/HERO/g,"the child");
 const isAr=v=>/[\u0600-\u06FF]/.test(v||"");
 function nameFor(k,lg){if(!k)return"";if(lg==="ar")return k.nameAr||(isAr(k.name)?k.name:"");return k.nameLat||(!isAr(k.name)?k.name:"")}
@@ -16,10 +23,10 @@ function validate(js,n){
   const pages=js.pages.slice(0,n).map((p,i)=>{
     if(!p||!str(p.text,1200))throw new Error("page "+(i+1));
     const img=typeof p.image==="string"?ipSafe(heroImg(p.image).slice(0,400)):"";
-    return{text:heroName(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,80):""}});
+    return{text:heroMark(p.text.trim()),img,scene:SCENES.includes(p.scene)?p.scene:"forest",time:TIMES.includes(p.time)?p.time:"day",pose:p.mood==="happy"?"happy":"",animal:p.companion_present!==false,focus:typeof p.focus==="string"&&p.focus.trim().length<=3?p.focus.trim():"",focusWord:typeof p.focus_word==="string"?p.focus_word.trim().slice(0,80):""}});
   if(js.unsafe===true)throw {code:"unsafe"};
   // The model sometimes copies "the child" (meant only for picture sentences) into the title or text: use the name instead (single hero only).
-  const fix=v=>heroName(NAMES2.length?v:v.replace(/\bthe child\b/gi,"HERO"));
+  const fix=v=>heroMark(NAMES2.length?v:v.replace(/\bthe child\b/gi,"HERO"));
   return{title:fix(js.title.trim()),cover_img:typeof js.cover_image==="string"?ipSafe(heroImg(js.cover_image).slice(0,400)):"",companion_look:typeof js.companion_look==="string"?js.companion_look.slice(0,120):"",subtitle:str(js.subtitle,160)?fix(js.subtitle.trim()):"",description:str(js.description,400)?fix(js.description.trim()):"",moral:str(js.moral,200)?fix(js.moral.trim()):"",summary:str(js.summary,900)?js.summary.trim():"",companion_name:str(js.companion_name,40)?js.companion_name.trim():"",cast:(Array.isArray(js.cast)?js.cast:[]).filter(c=>c&&typeof c.look==="string"&&c.look.trim()).slice(0,6).map(c=>({name:typeof c.name==="string"?c.name.trim().slice(0,40):"",look:c.look.trim().replace(IP_NAMES,"").slice(0,120)})),pages};
 }
 /* Pictures of new stories: no famous (copyrighted) characters. Removes their names and asks for original designs. */
@@ -50,11 +57,11 @@ function prompt(k,lg,an){
   const ageG=k.age<=4?"ages 3-4: simple sentences and gentle words, 4-5 sentences per page (about 45-60 words)":k.age<=7?"ages 5-7: lively short paragraphs, fun dialogue, a little problem to solve, 5-7 sentences per page (about 70-90 words)":"ages 8-10: richer vocabulary, a more detailed plot with surprises, character growth, 7-9 sentences per page (about 100-130 words)";
   return `You write safe, gentle, warm illustrated children's stories. Write ONE story and answer ONLY with JSON.
 
-Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${k.likes}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${x.likes}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
+Hero: a ${k.gender==="girl"?"girl":"boy"}, age ${k.age}. Write the hero's name ONLY as the placeholder word HERO (it is replaced later), e.g. "HERO smiled".${k.likes?` Likes: ${hideNames(k.likes,k)}.`:""}${heroesExtra().map((x,i)=>`\nAlso a hero (sibling or friend, equally important, together on most pages): a ${x.gender==="girl"?"girl":"boy"}, age ${x.age}. Write this name ONLY as HERO${i+2}.${x.likes?` Likes: ${hideNames(x.likes,k)}.`:""}`).join("")}${heroesExtra().length?`\nIn every "image" sentence call them "the child"${heroesExtra().map((x,i)=>i?', "the third child"':', "the second child"').join("")} and show all of them together when they are on the page.`:""}
 Category: ${OPT.cat[wiz.cat][0]}.
 ${wiz.cat==="letters"?`This story teaches letters: the WHOLE ${lname} alphabet, every letter, in order. The letters for each page are fixed: ${letterGroups(lg,wiz.len).map((g,i)=>`page ${i+1}: ${g.join(" ")}`).join("; ")}. On each page say each of its letters clearly and give one simple word that starts with it, woven into the story. Introduce every letter in a DIFFERENT playful way (finding an object, a sound, a little game, a rhyme, a guess) and never repeat the same sentence pattern (not "this is the letter X, it is in the word Y" again and again). Add to each page "focus": exactly the letters of that page, and "focus_word": the words for them, separated by " · ". In "cover_image" and every "image" never mention letters, alphabet, words, books, signs or writing (pictures cannot show letters correctly).`:""}${wiz.cat==="numbers"?`This story teaches numbers. Page 1 teaches 1, page 2 teaches 2, and so on. Say the number clearly in the page text and let the hero count that many things. Add to each page "focus": the digit(s) as written in ${lname} (Arabic stories: Arabic-Indic digits like ٣) and "focus_word": the number as a word. In "image" describe exactly that many of the counted objects.`:""}
-${wiz.idea?`Parent's idea: ${wiz.idea}`:"Invent a fresh idea that fits the category."}${wiz.idea||wiz.extra?"\nIf the parent names other characters (friends, siblings, pets), use exactly those names and roles and do not replace them with other characters.":""}
-${wiz.extra?`Extra wishes: ${wiz.extra}`:""}
+${wiz.idea?`Parent's idea: ${hideNames(wiz.idea,k)}`:"Invent a fresh idea that fits the category."}${wiz.idea||wiz.extra?"\nIf the parent names other characters (friends, siblings, pets), use exactly those names and roles and do not replace them with other characters.":""}
+${wiz.extra?`Extra wishes: ${hideNames(wiz.extra,k)}`:""}
 Lesson: ${wiz.moral==="none"||!OPT.moral[wiz.moral]?"no explicit lesson":OPT.moral[wiz.moral][0]}.
 Animal friend: ${an==="none"?"none":OPT.animal[an][0]} (give it a short friendly name).
 Language of ALL story text (title, subtitle, description, moral and every page): ${lname}. Never put an English sentence or word into story text that is not English. In German always write the umlauts and ß correctly (Bäckerin, schön, groß), never "Backerin" or "schon" for "schön". No English words such as "ever", "okay" or "cool" in German or Arabic text. Use only one kind of quotation marks and always close them. Write every name (also the animal friend's name) in the letters of ${lname}. In the title and all story text always use the placeholder HERO for the hero, never "the child". Only "summary", "image", "cover_image" and "companion_look" are in English.
@@ -63,7 +70,7 @@ If the parent's idea or wishes are not suitable for young children (violence, we
 Write like a warm, playful storyteller reading aloud to a child: sentences that sound good out loud, fun sound words (e.g. Boing! Whoosh! / Plopp! Hui! / بوم! طق طق! ووووش!), one small say-along phrase used at most once on a few pages, gentle humour, and now and then a little question to the child, written in ${lname} (for example "${{ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?",en:"Can you guess what happened next?"}[lg]}"). Put everything characters say in quotation marks (Arabic «like this», German „so wie hier“, English “like this”).${lg==="de"?" Use correct German grammar, articles and genders (e.g. das Rentier, ein kleines Rentier, der Drache).":""}
 Exactly ${wiz.len} pages: clear beginning, coherent middle, happy satisfying ending on the last page.
 Make it entertaining: every page brings something NEW (a new place, a surprise, a funny moment, a small problem or how it is solved), with details the child can imagine (colours, sounds, smells) and what the characters feel. Characters talk in natural, different sentences. NEVER repeat a sentence or the same dialogue (no "«Thanks!» said X. «Thanks!» said Y." loops), and never fill a page with only greetings or thanks. Each page must reach the length given in the writing level. No violence, no fear beyond mild suspense, no unsafe actions to copy, no brands, no real people. Every character is your own new invention: never use the names, looks or worlds of characters from films, TV, books or games (for example Finn, Jake, Elsa, Anna, Olaf, Rudolph, Peppa, Paw Patrol), and never describe such a look in "image".
-${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${wiz.prev.summary}`:""}
+${wiz.prev?`This is part ${(wiz.prev.part||1)+1} of a series. Keep continuity with the previous part. Previous summary: ${hideNames(wiz.prev.summary,k)}`:""}
 
 For each page choose "scene" from: ${SCENES.join(", ")}; "time" from: day, sunset, night; "mood": happy or calm; "companion_present": true/false; "image": ONE short English sentence (at most 20 words) describing only what the picture shows (action, place, light, mood), calling the hero "the child", no names, no text in the picture. Every other character on that page (friends, animals, family) must be in the "image" sentence, described by a short fixed English look that you repeat with exactly the same words on every page (for example "a small brown reindeer with a red scarf" or "a boy with curly black hair and a green jacket"), never by name. Show only animals that are part of the story. Every character who speaks or acts on a page must be in that page's "image" sentence. Each character appears only once in a picture (one hero, one of each friend or animal): say "one" (for example "one small reindeer"). List every such character (not the hero, not the animal friend) in "cast" with exactly the look words you use in the image sentences.
 
@@ -113,12 +120,11 @@ function heroesExtra(){return (wiz.with||[]).map(id=>cache.kids.find(x=>x.id===i
 // letters of scripts no story uses (Chinese, Japanese, Korean, Cyrillic, Hebrew, Hindi, Thai): the model sometimes slips one in ("ي跳")
 const FOREIGN=/[\u0400-\u04FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/;
 function fixScript(js,lg,k){
-  const ar=lg==="ar",heroes=[k,...heroesExtra()],names=[NAME,...NAMES2];
-  const lat=x=>(x&&(x.nameLat||(!isAr(x.name||"")?x.name:"")))||"",arn=x=>(x&&(x.nameAr||(isAr(x.name||"")?x.name:"")))||"";
-  const keep=new Set(names.join(" ").split(/\s+/).filter(Boolean));
+  const ar=lg==="ar";
+  const keep=new Set(["HERO","HERO2","HERO3"]);
   let n=0;
   const fx=v=>{if(typeof v!=="string")return v;
-    heroes.forEach((h,i)=>{const from=ar?lat(h):arn(h),to=names[i];if(from&&to&&from!==to)v=v.split(from).join(to)});
+    v=hideNames(heroMark(v),k);
     const wrong=ar?/[A-Za-z][A-Za-z'’-]*/g:/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F]*/g;
     v=v.replace(ar?/\s*\([^()]*[A-Za-z][^()]*\)/g:/\s*\([^()]*[\u0600-\u06FF][^()]*\)/g,m=>[...keep].some(x=>m.includes(x))?m:"");          // "تنين (dragon)" -> "تنين"
     v=v.replace(new RegExp("\\S*"+FOREIGN.source+"+\\S*","g"),()=>(n++,""));
@@ -198,8 +204,11 @@ async function generate(){
     const part=wiz.prev?(wiz.prev.part||1)+1:1;
     let tk=null;
     if(PAY_ON){const r=await api("/start",{lang:lg,cat:wiz.cat,style:wiz.style,pages:wiz.len});if(r.error==="credits"){ME&&(ME.credits=0);toast(t("noCredits"));location.hash="#pricing";throw new Error(t("noCredits"))}if(!r.ticket)throw new Error(t("fail"));tk=r.ticket;if(ME)ME.credits=r.credits}
-    castFix(js);js.pages.forEach(p=>{p.text=fixQ(p.text,lg)});const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
-    if(part>1&&!/\d/.test(story.title))story.title+=` — ${T[lg].part} ${part}`;
+    castFix(js);
+    // the last step: the real names, and one style of quotation marks
+    ["title","subtitle","description","moral"].forEach(x=>{if(js[x])js[x]=fixQ(heroName(js[x]),lg)});js.pages.forEach(p=>{p.text=fixQ(heroName(p.text),lg)});
+    const story={tk,pv:3,id:uid(),created:Date.now(),lang:lg,cat:wiz.cat,style:wiz.style,animal:an,moralKey:wiz.moral,kidId:k.id,kid:{name:NAME,age:k.age,gender:k.gender||"boy",skin:k.skin,hairC:k.hairC,hair:k.hair,shirt:k.shirt},kids2:heroesExtra().map((x,i)=>({id:x.id,name:NAMES2[i],age:x.age,gender:x.gender||"boy",skin:x.skin,hairC:x.hairC,hair:x.hair,shirt:x.shirt})),part,series:wiz.prev?(wiz.prev.series||wiz.prev.id):null,fav:false,mark:0,seed:uid(),...js};
+    if(part>1&&!/\d/.test(story.title))story.title+=` · ${T[lg].part} ${part}`;
     await new Promise(r=>setTimeout(r,300));
     stage=3;setGen(genUI(3));
     await put("stories",story);

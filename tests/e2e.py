@@ -67,14 +67,14 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
 
 class Fakes:
     def __init__(self):
-        self.acc, self.calls = {}, []
+        self.acc, self.calls, self.sent = {}, [], []
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
         ctx.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK if "app-compat" in r.request.url else ""))
         ctx.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript",
                   body="window.turnstile={render(el,o){setTimeout(()=>o.callback('tok'),50)},reset(){}};"))
         ctx.route("https://storyme-img.storyme-ai.workers.dev/**", self.worker)
-        ctx.route("https://storyme-img.storyme-ai.workers.dev/text**", lambda r: r.fulfill(status=200, content_type="application/json",
+        ctx.route("https://storyme-img.storyme-ai.workers.dev/text**", lambda r: (self.sent.append(r.request.post_data or ""), None)[1] or r.fulfill(status=200, content_type="application/json",
                   headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "POST, OPTIONS"},
                   body=json.dumps({"choices": [{"message": {"content": json.dumps(story_json(r.request.post_data or ""))}}]})))
         ctx.route("https://checkout.stripe.test/**", lambda r: r.fulfill(status=200, body="STRIPE"))
@@ -253,6 +253,25 @@ def journey(browser, dev, opts, lang):
         page.click("#rPdf"); pdf_from_sheet(page, 7)
         page.click("#rClose"); page.wait_for_timeout(300)
     S("reader: pages, read aloud, PDF", reader)
+
+    def private():
+        check(fk.sent, "no story request seen")
+        leak = [b for b in fk.sent if re.search(r"\bMia\b", b)]
+        check(not leak, f"the child's name was sent to the AI in {len(leak)} of {len(fk.sent)} requests")
+    S("the child's name is never sent to the AI", private)
+
+    def example():
+        # example stories: recorded storyteller first in the list, the sentence lights up (or the device voice steps in)
+        go(page, lang, "explore"); page.locator("#exGrid [data-read]").first.click(); page.wait_for_timeout(700)
+        check(page.eval_on_selector("#rVoice", "e=>e.value") == "rec", "recorded storyteller is not chosen")
+        page.click("#rListen")
+        try: page.wait_for_selector("#pages .tx .say", timeout=6000)
+        except Exception: check(False, "example story: no sentence highlighted")
+        page.wait_for_timeout(600); page.click("#rListen"); page.wait_for_timeout(200)
+        check(page.evaluate("document.querySelectorAll('#pages .tx[data-plain]').length") == 0, "example: text not restored after stop")
+        page.click("#rClose"); page.wait_for_timeout(200)
+        check(not errors, f"JavaScript errors: {errors[:3]}")
+    S("example story read by the storyteller", example)
 
     def letters():
         make("letters", 5); page.click("#gRead"); page.wait_for_timeout(800)

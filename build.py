@@ -240,6 +240,13 @@ def main():
     write("assets/app.css", css)
     write("assets/app.js", js)
 
+    # texts of the example stories for the storyteller recordings (tools/voices.py); split exactly like the reader does
+    v, ex = read("src/js/83-voice.js"), read("src/js/60-examples.js")
+    code = (ex[ex.index("const EX=["):ex.index("function exL(")] + v[v.index("const QUOTE="):v.index("let reading=")] +
+            "const o=[];for(const s of EX)for(const l of ['ar','de','en'])s.pages.forEach((p,i)=>o.push({file:s.id+'-'+l+'-'+(i+1),lang:l,"
+            "pieces:pieces(l===s.lang?p.text:EXTR[s.id][l].pages[i])}));process.stdout.write(JSON.stringify(o,null,1));")
+    write("voices.json", subprocess.run(["node", "-e", code], capture_output=True, check=True).stdout.decode() + "\n")
+
     page = read("src/page.html")
     hero = ('<span class="ai"><img alt="" src="/img/hero.webp" width="768" height="768" fetchpriority="high" '
             'class="ok" decoding="async"></span>')
