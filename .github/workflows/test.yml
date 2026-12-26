@@ -20,8 +20,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install playwright pymupdf
-      - run: python -m playwright install --with-deps chromium webkit
+      - run: echo "PW=$(python -c 'import importlib.metadata as m;print(m.version("playwright"))')" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4   # browsers and their Ubuntu packages, so a slow server does not matter
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt/*.deb
+          key: browsers-chromium-webkit-${{ env.PW }}-${{ github.run_id }}
+          restore-keys: browsers-chromium-webkit-${{ env.PW }}-
+      - run: tools/browsers.sh chromium webkit
+        timeout-minutes: 14
       - run: node tests/names.js
+      - run: node tests/worker.mjs
       - run: python tests/e2e.py
       - if: always()
         uses: actions/upload-artifact@v4

@@ -48,14 +48,17 @@ def story_json(prompt):
     lang = "ar" if "Arab" in name or "عرب" in name else "de" if "German" in name or "Deutsch" in name else "en"
     n = int((re.search(r"Exactly (\d+) pages", prompt) or [0, 5])[1])
     letters = "teaches letters" in prompt
+    # like the real AI: it writes with the everyday names it was given
+    names = re.findall(r", called ([^\s.\"\\]+)\.", prompt) or re.findall(r"([^\s;(,]+) is a \d+-year-old", prompt) or ["HERO"]
+    use = lambda t: re.sub(r"HERO(\d?)", lambda m: names[int(m[1] or 1) - 1], t)
     pages = []
     for i in range(n):
-        two = "HERO2" in prompt
+        two = len(names) > 1
         p = {"text": TEXT[lang][i % 5] + (" HERO2!" if two else ""), "scene": "forest", "time": "day", "mood": "happy", "companion_present": True, "image": "HERO and HERO2 in a forest" if two else "the child in a forest"}
         if letters:
             p["focus"], p["focus_word"] = LETTERS[lang][i], "word"
-        pages.append(p)
-    return {"title": "HERO " + {"ar": "والقمر", "de": "und der Mond", "en": "and the Moon"}[lang], "subtitle": "s", "description": "d",
+        pages.append({k: use(v) if isinstance(v, str) else v for k, v in p.items()})
+    return {"title": names[0] + " " + {"ar": "والقمر", "de": "und der Mond", "en": "and the Moon"}[lang], "subtitle": "s", "description": "d",
             "moral": "m", "summary": "s", "companion_name": "Bo", "companion_look": "blue", "cover_image": "child and moon", "pages": pages}
 
 SPEECH = """(()=>{window.__said=[];window.__how=[];const V=[{name:'Microsoft Gisela Online (Natural)',lang:'de-DE',voiceURI:'k'},{name:'Microsoft Ana Online (Natural)',lang:'en-US',voiceURI:'k2'},{name:'Microsoft Conrad Online (Natural)',lang:'de-DE',voiceURI:'n'},{name:'Microsoft Hamed Online (Natural)',lang:'ar-SA',voiceURI:'n2'},{name:'Microsoft Andrew Online (Natural)',lang:'en-US',voiceURI:'n3'},{name:'Test Natural Voice',lang:'ar-SA',voiceURI:'a'},{name:'Test Natural Voice DE',lang:'de-DE',voiceURI:'d'},{name:'Test Natural Voice EN',lang:'en-US',voiceURI:'e'},{name:'Other EN',lang:'en-GB',voiceURI:'o'}];
@@ -68,6 +71,7 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
 class Fakes:
     def __init__(self):
         self.acc, self.calls, self.sent = {}, [], []
+        self.pic, self.seen = None, {}  # pic(url, how often asked) -> (status, text) to let a picture fail
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
         ctx.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK if "app-compat" in r.request.url else ""))
@@ -87,6 +91,10 @@ class Fakes:
         hdr = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}
         J = lambda d, s=200: route.fulfill(status=s, content_type="application/json", body=json.dumps(d), headers=hdr)
         if req.method == "OPTIONS": return route.fulfill(status=204, headers=hdr)
+        if path == "/" and self.pic:
+            self.seen[u] = self.seen.get(u, 0) + 1
+            bad = self.pic(u, self.seen[u])
+            if bad: return route.fulfill(status=bad[0], content_type="text/plain", body=bad[1], headers=hdr)
         if path == "/": self.calls.append("img"); return route.fulfill(status=200, content_type="image/png", body=PNG, headers=hdr)
         if path == "/log": self.calls.append("log:" + (req.post_data or "")[:200]); return route.fulfill(status=204, headers=hdr)
         self.calls.append(path)
@@ -264,6 +272,8 @@ def journey(browser, dev, opts, lang):
         check(fk.sent, "no story request seen")
         leak = [b for b in fk.sent if re.search(r"\bMia\b|ميا", b)]
         check(not leak, f"the child's name was sent to the AI in {len(leak)} of {len(fk.sent)} requests")
+        bare = [b for b in fk.sent if "HERO" in b or "${" in b or "undefined" in b]
+        check(not bare, f"a bare placeholder was sent instead of an everyday name: {bare[0][:120] if bare else ''}")
     S("the child's name is never sent to the AI", private)
 
     def example():
@@ -300,6 +310,7 @@ def journey(browser, dev, opts, lang):
         check("HERO" not in txt and NM in txt and BN in txt, f"both heroes not in the text: {txt[:80]}")
         src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
         check("second child" in src, "picture does not describe the second child")
+        if lang == "ar": check("وجدت " + NM in page.text_content("#pages .pg:nth-child(4) .tx"), "wrong verb for a girl")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("two heroes (siblings) in one story", siblings)
 
@@ -309,6 +320,33 @@ def journey(browser, dev, opts, lang):
         page.click("#libGrid [data-dl]"); page.wait_for_selector("#pdfSheet", timeout=60000)
         page.click("#pdfSheet [data-x=close]"); page.wait_for_timeout(300)
     S("library + PDF from library", library)
+
+    def pictures():
+        # new pictures for a story ("redraw"), while the server misbehaves in three ways
+        def open_story(rule):
+            fk.pic, fk.seen = rule, {}
+            go(page, lang, "library"); page.evaluate("sessionStorage.removeItem('sm_out')")
+            page.click("#libGrid [data-rd]"); page.wait_for_timeout(300); page.click("#libGrid [data-read]"); page.wait_for_timeout(300)
+        n_ok = "document.querySelectorAll('#pages img[data-src].ok').length"; n_all = "document.querySelectorAll('#pages img[data-src]').length"
+        paused = "+sessionStorage.getItem('sm_out')>Date.now()"
+        open_story(lambda u, n: (429, "busy: 3040: Capacity temporarily exceeded") if n <= 2 else None)
+        try: page.wait_for_function(f"{n_all}>3&&{n_ok}=={n_all}", timeout=20000)
+        except Exception: check(False, f"busy server: only {page.evaluate(n_ok)} of {page.evaluate(n_all)} pictures came")
+        check(not page.evaluate(paused), "busy server: all pictures were stopped")
+        src1 = page.evaluate("[...document.querySelectorAll('#pages img[data-src]')].map(i=>i.dataset.src).join()")
+        page.click("#rClose"); page.click("#libGrid [data-read]"); page.wait_for_timeout(400)
+        check(src1 == page.evaluate("[...document.querySelectorAll('#pages img[data-src]')].map(i=>i.dataset.src).join()"), "the address of a picture changed")
+        page.click("#rClose")
+        first = []
+        open_story(lambda u, n: (402, "ticket") if (first or first.append(u) or first) and u == first[0] else None)
+        try: page.wait_for_function(f"{n_ok}>={n_all}-2&&{n_all}>3", timeout=15000)
+        except Exception: check(False, "one picture without a ticket stopped the others")
+        check(not page.evaluate(paused) and not page.inner_text("#picNote").strip(), "one picture without a ticket: wrong message")
+        page.click("#rClose")
+        open_story(lambda u, n: (429, "limit"))
+        page.wait_for_timeout(1500); check(page.evaluate(paused) and page.inner_text("#picNote").strip() != "", "daily limit: no message")
+        page.click("#rClose"); fk.pic = None; page.evaluate("sessionStorage.removeItem('sm_out')")
+    S("pictures: busy server, one missing picture, daily limit", pictures)
 
     def pricing():
         go(page, lang, "pricing"); page.click("[data-buy=single]"); page.wait_for_timeout(300)
