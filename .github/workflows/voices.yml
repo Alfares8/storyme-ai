@@ -1,0 +1,27 @@
+# Records the example stories with a natural storyteller voice when their texts change (free).
+name: Record storyteller voice
+on:
+  workflow_dispatch:
+  push:
+    paths: [voices.json, tools/voices.py]
+permissions:
+  contents: write
+jobs:
+  record:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y -q ffmpeg && pip install -q supertonic==1.3.1 faster-whisper soundfile numpy
+      - run: python tools/voices.py
+      - run: |
+          git config user.name "storyme-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add voice
+          git commit -m "Storyteller recordings of the example stories" || echo "nothing new"
+          git pull --rebase
+          git push

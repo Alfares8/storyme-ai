@@ -9,7 +9,10 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem("sm_"+k)||"[]")}catc
 const cache={kids:[],stories:[]};
 // Older stories: replace a left-over hero placeholder (HERO / هERO / هيرو) with the child's name,
 // and hide a one-line description that is not in the story's language (shown only, not saved).
-function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const one=!(s.kids2||[]).length;const fx=v=>typeof v==="string"&&n?(one&&s.lang==="en"?v.replace(/\bthe child\b/gi,n):v).replace(/[\u0647\u062D]ERO\b/g,n).replace(/هيرو/g,n).replace(/\bHERO\b/g,n):v;
+function tidyStory(s){if(!s||!s.title)return s;const n=(s.kid&&s.kid.name)||"";const one=!(s.kids2||[]).length;const fx=v=>typeof v==="string"&&n?(one&&s.lang==="en"?v.replace(/\bthe child\b/gi,n):v).replace(/[\u0647\u062D]ERO/g,"HERO").replace(/هيرو/g,"HERO").replace(/HERO([23])/g,(m,i)=>((s.kids2||[])[i-2]||{}).name||n).replace(/HERO/g,n):v;
+  // stories made before 26.12.2026: a child called Anna, Finn, Elsa ... was renamed "Lumo" by mistake
+  const was=n&&new RegExp("^(?:"+IP_NAMES.source.replace(/^\\b|\\b$/g,"")+")$","i").test(n)&&!(s.pages||[]).some(p=>p&&String(p.text||"").includes(n));
+  if(was)s={...s,title:String(s.title).replace(/\bLumo\b/g,n),pages:(s.pages||[]).map(p=>p&&p.text?{...p,text:p.text.replace(/\bLumo\b/g,n)}:p)};
   const o={...s,title:fx(s.title),subtitle:fx(s.subtitle),description:fx(s.description)};
   if(o.pages)o.pages=o.pages.map(p=>p&&p.text?{...p,text:fx(p.text)}:p);
   const Q={ar:"هل تعرف ماذا حدث بعد ذلك؟",de:"Was glaubst du, was dann passiert?"}[o.lang],kk=(cache.kids||[]).find(x=>x.id===o.kidId),lat=o.lang!=="ar"||!n?"":((kk&&kk.nameLat)||"").replace(/[^A-Za-z]/g,"");
