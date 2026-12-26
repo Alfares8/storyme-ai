@@ -190,17 +190,21 @@ def main():
                 print("  not usable:", e, flush=True); SKIPPED.append(str(e)); SERVICES.remove(make); continue
             used += 1; n = len(results)
             run(box, verify, reset)
-            new = results[n:]; del results[n:]
-            if old:   # an e-mail counts as arrived when one of the services got it; everything else must be right every time
-                got = {r[1] for r in old + new if r[2]}
-                new = [r for r in old + new if r[2] or not (mail_check(r) and r[1] in got)]
-                new = [r for k, r in enumerate(new) if r[1] not in {x[1] for x in new[:k]}]
-            old = new
-            if used == 3 or not any(mail_check(r) and not r[2] for r in new):
+            old = merge(old or [], results[n:]); del results[n:]
+            if used == 3 or not any(mail_check(r) and not r[2] for r in old):
                 break
             print("An e-mail was missing at", make.name, "- the same test with another service.", flush=True)
         results.extend(old or [])
     report()
+
+
+def merge(old, new):
+    """Results of the same round at two services: an e-mail counts as arrived when one of them got it, everything else must be right every time."""
+    out = {}
+    for r in old + new:
+        p = out.get(r[1])
+        out[r[1]] = r if p is None or (not p[2] if mail_check(r) else not r[2]) else p
+    return list(out.values())
 
 
 def mail_check(r):
