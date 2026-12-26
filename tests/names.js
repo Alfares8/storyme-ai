@@ -57,7 +57,7 @@ eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.gender
 const old=(x)=>o.tidyStory({id:"1",title:x.title||"T",lang:x.lang,cat:x.cat,kid:{name:x.name,gender:x.gender},kids2:x.kids2,pages:[{text:x.text}]});
 eq(old({lang:"ar",name:"Mohammad Al fares",text:'كان Mohammad Al fares يلعب مع سعاد. قال: "هيا" و ركض.'}).pages[0].text,"كان محمد الفارس يلعب مع سعاد. قال: «هيا» وركض.","old Arabic story: name and quotes");
 eq(old({lang:"ar",name:"Mohammad Al fares",text:"x"}).kid.name,"محمد الفارس","old Arabic story: name on the cover");
-eq(old({lang:"ar",name:"Anna",gender:"girl",text:"وجد Anna كعكة. فكّر Anna."}).pages[0].text,"وجدت آنا كعكة. فكّرت آنا.","old Arabic story: girl");
+eq(old({lang:"ar",name:"Anna",gender:"girl",text:"وجد Anna أرنبًا. فكّر Anna."}).pages[0].text,"وجدت آنا أرنبًا. فكّرت آنا.","old Arabic story: girl");
 eq(old({lang:"ar",name:"am",text:"قال am: مرحبًا"}).pages[0].text,"قال am: مرحبًا","a name we do not know stays as the parent wrote it");
 eq(old({lang:"de",name:"Anna",title:"Lumo im Wald",text:"Lumo lachte."}).pages[0].text,"Anna lachte.","old story: Anna is not Lumo");
 eq(old({lang:"de",name:"Mia",text:"Lumo lachte mit Mia."}).pages[0].text,"Lumo lachte mit Mia.","a friend called Lumo stays");
