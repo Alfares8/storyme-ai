@@ -35,8 +35,9 @@
     <select id="lang" aria-label="Language" data-ia="aLang"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </div>
 </div></header>
-<div id="promoBar" hidden style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT"></span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo"></a></div></div>
-<div id="visOffer" hidden style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer"></span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn"></button></div></div>
+<div id="promoBar" style="background:#fde68a;color:#3b2a00"><div class="wrap" style="display:flex;gap:6px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-weight:700;font-size:14px;line-height:1.4;text-align:center"><span data-i="promoT"></span><button type="button" id="promoCode" dir="ltr" style="background:#fff;color:#3b2a00;border:2px dashed #b45309;border-radius:999px;min-height:32px;padding:2px 12px;font:inherit;letter-spacing:1px;cursor:pointer">STORY20 📋</button><a href="#pricing" id="promoGo" style="color:#3b2a00;font-size:13px" data-i="promoGo"></a></div></div>
+<div id="visOffer" style="background:linear-gradient(90deg,#7c6cf0,#a78bfa);color:#fff"><div class="wrap" style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;font-weight:700;text-align:center"><span data-i="visOffer"></span><button type="button" id="visOfferBtn" class="btn" style="background:#fff;color:#4c3fc2;min-height:40px;padding:8px 18px" data-i="visBtn"></button></div></div>
+<script>(function(){var g=function(k){try{return localStorage.getItem(k)}catch(e){}},h=function(i){document.getElementById(i).hidden=true};if(g("sm_pay")==="0"||Date.now()>Date.parse("2027-01-17T23:59:00+01:00"))h("promoBar");if(g("sm_pay")==="0"||g("sm_in")==="1")h("visOffer")})()</script>
 
 <main>
 <!-- HOME -->
@@ -47,7 +48,7 @@
       <p data-i="heroP">Illustrated stories starring your child, with their name, look and hobbies. AI writes the text and draws the pictures.</p>
       <div class="row"><a class="btn" href="#create" data-i="cta1">Create your first story</a><a class="btn alt" href="#explore" data-i="cta2">Explore stories</a></div>
       <p class="mlinks"><a href="about.html" data-i="aboutL">About us</a> · <a href="contact.html" data-i="contactL">Contact</a></p>
-      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer" hidden></p>
+      <p id="offerBadge" class="beta" style="margin-top:16px;display:inline-block" data-i="offer"></p>
     </div>
     <div id="heroArt"></div>
   </div></div>

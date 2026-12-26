@@ -205,3 +205,5 @@ footer .seo{opacity:.85;font-size:.9em;max-width:640px}
 .pg .tx{align-self:stretch}
 /* Wide screens (laptop, iPad turned sideways): picture on the left, text next to it, so the text is seen without scrolling. */
 @media (min-width:900px) and (orientation:landscape){.pg:not(.cover){flex-direction:row;align-items:center;justify-content:center;gap:clamp(20px,3vw,48px)}.pg:not(.cover)>.ai,.pg:not(.cover)>span{flex:0 0 auto;width:min(52%,calc(100dvh - 170px))}.pg:not(.cover)>.ai,.pg:not(.cover)>span>.ai{width:100%}.pg:not(.cover) .tx{flex:1 1 0;align-self:center;max-width:46ch}}
+/* Keep the place of pictures free until they are drawn, so the start page does not jump. */
+#heroArt:empty,#festArt:empty,.stepArt:empty{aspect-ratio:4/3}

@@ -55,7 +55,8 @@ function renderAccount(){if(!USER){if(AUTH_READY)location.hash="#home";return}$(
   $("#accPlan").hidden=!(PAY_ON&&ME);if(ME){$("#accPlanN").textContent=t("plans")[ME.plan]||ME.plan;$("#accCred").textContent=(ME.bonusPending?t("verifyBonus")+" · ":"")+ME.credits+(ME.bonus>0?` (${ME.bonus} ${t("bonusL")} ${new Date(ME.bonusUntil).toLocaleDateString(L)})`:"");$("#accPortal").hidden=!(ME.pay&&ME.plan!=="free"&&ME.stripe);if(ME.gift&&ME.giftUntil)$("#accPlanN").textContent+=` 🎁 (${new Date(ME.giftUntil).toLocaleDateString(L)})`;$("#accAdmin").hidden=!ME.admin}}
 // Offer banner for new visitors: shown until someone is signed in (and only once payments are on).
 function promoUI(){const b=$("#promoBar");if(!b)return;b.hidden=!PAY_ON||Date.now()>Date.parse("2027-01-17T23:59:00+01:00");const c=$("#promoCode");if(c&&!c.onclick)c.onclick=async()=>{try{await navigator.clipboard.writeText("STORY20")}catch(e){}toast(t("promoCopied"))}}
-function visOfferUI(){promoUI();const v=$("#visOffer");if(!v)return;v.hidden=!PAY_ON||!!USER;const b=$("#visOfferBtn");if(b&&!b.onclick)b.onclick=()=>openAuth("up")}
+const wasIn=()=>{try{return localStorage.getItem("sm_in")==="1"}catch(e){return false}}; // signed in last time: no offer bar that jumps away again
+function visOfferUI(){promoUI();const v=$("#visOffer");if(!v)return;v.hidden=!PAY_ON||!!USER||(!AUTH_READY&&wasIn());const b=$("#visOfferBtn");if(b&&!b.onclick)b.onclick=()=>openAuth("up")}
 function accBtnUI(){visOfferUI();const b=$("#accBtn");if(!FB_CONFIG){b.hidden=true;return}b.hidden=false;b.textContent=USER?t("acctT"):t("signIn")}
 async function mergeGuestData(){
   // move stories made as a guest into the new account, then clear this browser
@@ -68,5 +69,5 @@ async function initFirebase(){
   try{await loadScript(b+"firebase-app-compat.js");await Promise.all([loadScript(b+"firebase-auth-compat.js"),loadScript(b+"firebase-firestore-compat.js")])}catch(e){return}
   firebase.initializeApp(FB_CONFIG);AUTH=firebase.auth();FS=firebase.firestore();
   AUTH.getRedirectResult().catch(err=>{try{$("#auth").hidden=false;authMsg(errMsg(err)+" ("+(err.code||"")+")","bad")}catch(_){}});
-  AUTH.onAuthStateChanged(async u=>{USER=u;AUTH_READY=true;accBtnUI();if(u){await mergeGuestData()}else{ME=null;TK=null}await load("kids");await load("stories");render();refreshMe()});
+  AUTH.onAuthStateChanged(async u=>{USER=u;AUTH_READY=true;try{localStorage.setItem("sm_in",u?"1":"0")}catch(e){}accBtnUI();if(u){await mergeGuestData()}else{ME=null;TK=null}await load("kids");await load("stories");render();refreshMe()});
 }
