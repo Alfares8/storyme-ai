@@ -356,6 +356,12 @@ async function handleWebhook(req, env) {
 }
 
 // ---------- story text ----------
+// Compared on 26.12.2026 with the same story: Gemma 4 wrote the best Arabic (right verb forms, no foreign signs) and needs about
+// a fifth of the free daily allowance of the big Llama. If one is retired, busy or too slow, the next one writes.
+const WRITERS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast"];
+const PAGE_WRITERS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
+const PLAN_MS = 60000, PAGE_MS = 9000;   // the site waits 15 seconds for a page
+const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("slow")), ms); })]).finally(() => clearTimeout(t)); };
 const TRY_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b", "@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-120b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"];
 // One question to one model; returns the plain text. Models answer in three different shapes.
 async function askModel(env, model, sys, user, max) {
@@ -456,8 +462,6 @@ export default {
       try { body = await req.json(); } catch (e) { return json(req, { error: "bad" }, 400); }
       const sys = String(body.system || "").slice(0, 4000);
       const user = String(body.user || "").slice(0, 12000);
-      // Several current models in order: if one is retired or busy, the next one writes the story.
-      const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
       // The owner can try one other model with a real story before it is switched on for everybody.
       const one = tk && ADMIN_UIDS.includes(tk.u) && TRY_MODELS.includes(body.model) ? [body.model] : null;
       let lastErr = "", quota = 0;
@@ -470,9 +474,9 @@ export default {
         const ping = setInterval(() => w.write(te.encode(" ")).catch(() => {}), 4000);
         ctx.waitUntil((async () => {
           let out = null, last = "";
-          for (const model of one || MODELS) {
+          for (const model of one || WRITERS) {
             try {
-              const t = await askModel(env, model, sys, user, 3000);
+              const t = await within(askModel(env, model, sys, user, 3000), PLAN_MS);
               const c = t.replace(/^```(json)?/, "").replace(/```$/, "").trim(), i = c.indexOf("{"), j = c.lastIndexOf("}");
               const o = i >= 0 && j > i ? JSON.parse(c.slice(i, j + 1)) : null;
               if (o && (!Array.isArray(o.pages) || o.pages.length) ) { out = c.slice(i, j + 1); break; }
@@ -489,11 +493,10 @@ export default {
         })());
         return new Response(readable, { headers: { ...cors(req), "Content-Type": "application/json", "Cache-Control": "no-store" } });
       }
-      // One page written out in full (task "page"): the big model writes better language; the small one is the backup.
-      const list = one || (body.task === "page" ? ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct-fast"] : MODELS);
+      const page = body.task === "page", list = one || (page ? PAGE_WRITERS : WRITERS);
       for (const model of list) {
         try {
-          const text = await askModel(env, model, sys, user, body.task === "page" ? 900 : 3000);
+          const text = await within(askModel(env, model, sys, user, page ? 900 : 3000), page ? PAGE_MS : PLAN_MS);
           if (text.trim().length > 20) return json(req, { choices: [{ message: { content: text } }] });
           lastErr = model + ": empty";
         } catch (e) {

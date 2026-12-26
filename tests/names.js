@@ -51,7 +51,22 @@ eq(o.agreeAr("وجد آنا أرنبًا صغيرًا. فكّر آنا في ال
 eq(o.agreeAr("بحث الأرنب حتى وجد آنا.",["آنا"]),"بحث الأرنب حتى وجد آنا.","the girl as the object stays");
 eq(o.agreeAr("قال بن وفكّر بن.",["آنا"]),"قال بن وفكّر بن.","a boy stays a boy");
 eq(o.genderRule({gender:"girl"},"en"),"","no gender rule in English");
+eq(o.genderRule({gender:"girl"},"ar").includes("وجدت HERO"),true,"the example in the gender rule has the hero in it");
 eq(/feminine/.test(o.genderRule({gender:"girl"},"ar"))&&/sie, ihr/.test(o.genderRule({gender:"girl"},"de")),true,"gender rule in Arabic and German");
+
+{ // the child is saved as "Anna", the idea is typed in the other letters
+ const h=(k,v,wiz={},N="")=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return hideNames")(N,["Mia"],()=>[{name:"Mia",gender:"girl"}],{idea:"",extra:"",...wiz},[],[],"de",{kids:[]})(v,k);
+ eq(h({name:"Anna"},"آنا تخبز الكعك مع ميا"),"HERO تخبز الكعك مع HERO2","Latin name, idea in Arabic letters");
+ eq(h({name:"آنا"},"Anna backt mit Mia, Annas Oma hilft"),"HERO backt mit HERO2, HEROs Oma hilft","Arabic name, idea in Latin letters");
+ eq(h({name:"محمد"},"Mohammed und Mohammad rennen"),"HERO und HERO rennen","every Latin spelling of an Arabic name");
+ eq(h({name:"Zoey"},"زوي تطير",{storyName:"زوي"}),"HERO تطير","the name as chosen for this story");
+ eq(h({name:"Anna"},"قالت: أنا أحب الكعك"),"قالت: أنا أحب الكعك","the word for 'I' is not the name آنا")}
+
+{ // picture sentences: the hero is always "the child", other characters keep their look
+ const pic=(image,cast)=>mk("Lena",[],[]).validate({title:"T",cast:cast||[],cover_image:image,pages:[{text:"HERO lacht.",image}]},1),want=(v,w,c,m)=>{const r=pic(v,c);eq(r.pages[0].img.split(", original")[0]+"|"+r.cover_img.split(", original")[0],w+"|"+w,m)};
+ want("A young girl, a kind old woman and a cat in a kitchen.","the child, a kind old woman and a cat in a kitchen.",[{name:"Oma",look:"a kind old woman"}],"a young girl is the hero");
+ want("The child and a girl with red hair run.","The child and a girl with red hair run.",[],"the hero is already there");
+ want("A little girl with red hair waves.","A little girl with red hair waves.",[{name:"Ida",look:"a little girl with red hair"}],"another character is not the hero")}
 
 // older stories, as they are shown
 const old=(x)=>o.tidyStory({id:"1",title:x.title||"T",lang:x.lang,cat:x.cat,kid:{name:x.name,gender:x.gender},kids2:x.kids2,pages:[{text:x.text}]});

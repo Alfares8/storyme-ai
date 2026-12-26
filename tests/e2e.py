@@ -272,7 +272,7 @@ def journey(browser, dev, opts, lang):
         check(fk.sent, "no story request seen")
         leak = [b for b in fk.sent if re.search(r"\bMia\b|ميا", b)]
         check(not leak, f"the child's name was sent to the AI in {len(leak)} of {len(fk.sent)} requests")
-        bare = [b for b in fk.sent if "HERO" in b]
+        bare = [b for b in fk.sent if "HERO" in b or "${" in b or "undefined" in b]
         check(not bare, f"a bare placeholder was sent instead of an everyday name: {bare[0][:120] if bare else ''}")
     S("the child's name is never sent to the AI", private)
 

@@ -31,6 +31,7 @@ jobs:
       - run: tools/browsers.sh chromium webkit
         timeout-minutes: 14
       - run: node tests/names.js
+      - run: node tests/worker.mjs
       - run: python tests/e2e.py
       - if: always()
         uses: actions/upload-artifact@v4
