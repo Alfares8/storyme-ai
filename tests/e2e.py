@@ -48,14 +48,17 @@ def story_json(prompt):
     lang = "ar" if "Arab" in name or "عرب" in name else "de" if "German" in name or "Deutsch" in name else "en"
     n = int((re.search(r"Exactly (\d+) pages", prompt) or [0, 5])[1])
     letters = "teaches letters" in prompt
+    # like the real AI: it writes with the everyday names it was given
+    names = re.findall(r", called ([^\s.\"\\]+)\.", prompt) or re.findall(r"([^\s;(,]+) is a \d+-year-old", prompt) or ["HERO"]
+    use = lambda t: re.sub(r"HERO(\d?)", lambda m: names[int(m[1] or 1) - 1], t)
     pages = []
     for i in range(n):
-        two = "HERO2" in prompt
+        two = len(names) > 1
         p = {"text": TEXT[lang][i % 5] + (" HERO2!" if two else ""), "scene": "forest", "time": "day", "mood": "happy", "companion_present": True, "image": "HERO and HERO2 in a forest" if two else "the child in a forest"}
         if letters:
             p["focus"], p["focus_word"] = LETTERS[lang][i], "word"
-        pages.append(p)
-    return {"title": "HERO " + {"ar": "والقمر", "de": "und der Mond", "en": "and the Moon"}[lang], "subtitle": "s", "description": "d",
+        pages.append({k: use(v) if isinstance(v, str) else v for k, v in p.items()})
+    return {"title": names[0] + " " + {"ar": "والقمر", "de": "und der Mond", "en": "and the Moon"}[lang], "subtitle": "s", "description": "d",
             "moral": "m", "summary": "s", "companion_name": "Bo", "companion_look": "blue", "cover_image": "child and moon", "pages": pages}
 
 SPEECH = """(()=>{window.__said=[];window.__how=[];const V=[{name:'Microsoft Gisela Online (Natural)',lang:'de-DE',voiceURI:'k'},{name:'Microsoft Ana Online (Natural)',lang:'en-US',voiceURI:'k2'},{name:'Microsoft Conrad Online (Natural)',lang:'de-DE',voiceURI:'n'},{name:'Microsoft Hamed Online (Natural)',lang:'ar-SA',voiceURI:'n2'},{name:'Microsoft Andrew Online (Natural)',lang:'en-US',voiceURI:'n3'},{name:'Test Natural Voice',lang:'ar-SA',voiceURI:'a'},{name:'Test Natural Voice DE',lang:'de-DE',voiceURI:'d'},{name:'Test Natural Voice EN',lang:'en-US',voiceURI:'e'},{name:'Other EN',lang:'en-GB',voiceURI:'o'}];
@@ -269,6 +272,8 @@ def journey(browser, dev, opts, lang):
         check(fk.sent, "no story request seen")
         leak = [b for b in fk.sent if re.search(r"\bMia\b|ميا", b)]
         check(not leak, f"the child's name was sent to the AI in {len(leak)} of {len(fk.sent)} requests")
+        bare = [b for b in fk.sent if "HERO" in b]
+        check(not bare, f"a bare placeholder was sent instead of an everyday name: {bare[0][:120] if bare else ''}")
     S("the child's name is never sent to the AI", private)
 
     def example():
@@ -305,6 +310,7 @@ def journey(browser, dev, opts, lang):
         check("HERO" not in txt and NM in txt and BN in txt, f"both heroes not in the text: {txt[:80]}")
         src = page.evaluate("decodeURIComponent((document.querySelector('#pages .pg:nth-child(2) img')||{}).dataset?.src||'')")
         check("second child" in src, "picture does not describe the second child")
+        if lang == "ar": check("وجدت " + NM in page.text_content("#pages .pg:nth-child(4) .tx"), "wrong verb for a girl")
         page.click("#rClose"); page.wait_for_timeout(300)
     S("two heroes (siblings) in one story", siblings)
 
