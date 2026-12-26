@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """StoryMe live e-mail test: sign-up, verification e-mail, forgot password.
 
-Creates a throw-away mailbox (mail.tm, free) and a throw-away StoryMe account,
+Creates a throw-away mailbox (one of several free services) and a throw-away StoryMe account,
 checks that the real e-mails arrive and that their links work, then deletes both.
 Passwords are random and never printed. Writes a report to the GitHub step summary.
 """
-import json, os, re, secrets, string, sys, time, urllib.request, urllib.error
+import html, json, os, re, secrets, socket, string, sys, time, urllib.error, urllib.parse, urllib.request
+
+# GitHub's computers have no IPv6: without this the message is always "network is unreachable" instead of the real reason
+_all = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [x for x in _all(*a, **k) if x[0] == socket.AF_INET] or _all(*a, **k)
 
 SITE = "https://storyme.alfares-apps.de/"
 SRC = os.path.join(os.path.dirname(__file__), "..", "src", "js", "40-storage.js")
 KEY = re.search(r'apiKey:"([^"]+)"', open(SRC, encoding="utf-8").read()).group(1)
 FB = "https://identitytoolkit.googleapis.com/v1/accounts:"
-MT = "https://api.mail.tm"
 WAIT = 150  # seconds to wait for each e-mail
 
 results = []  # (area, name, ok, detail)
@@ -58,65 +61,118 @@ def mask(e):
     return u[:2] + "***@" + d
 
 
-# Free throw-away mailbox services with the same API. Sometimes one is down for a while:
-# then the next one is tried, each a few times.
-PROVIDERS = ["https://api.mail.tm", "https://api.mail.gw"]
+# Free throw-away mailbox services. One of them is often down or does not answer GitHub (mail.tm and mail.gw were silent
+# from 22. to 26.12.2026, and the test skipped itself for days), so several different ones are tried.
 SKIPPED = []
 
 
+def ask(url, data=None, headers=None, method=None):
+    """A request to a mailbox service: without the address of StoryMe, and with a browser-like name (many refuse "Python")."""
+    s, j = req(url, data, {"Referer": "", "Origin": "", "User-Agent": "Mozilla/5.0 (compatible; mailbox-test)", **(headers or {})}, method)
+    if s >= 400:
+        raise RuntimeError(f"answer {s} {str(j)[:60]}")
+    return j
+
+
+class MailTm:
+    """mail.tm and mail.gw have the same API."""
+    base = "https://api.mail.tm"; name = "mail.tm"; html = True
+    def open(self):
+        self.addr = "sm" + secrets.token_hex(6) + "@" + ask(self.base + "/domains")["hydra:member"][0]["domain"]
+        me = {"address": self.addr, "password": pw()}
+        self.id = ask(self.base + "/accounts", me)["id"]
+        self.head = {"Authorization": "Bearer " + ask(self.base + "/token", me)["token"]}
+    def new(self, seen):
+        for m in ask(self.base + "/messages", headers=self.head).get("hydra:member", []):
+            if m["id"] not in seen:
+                return m["id"], ask(self.base + "/messages/" + m["id"], headers=self.head)
+    def close(self):
+        ask(self.base + "/accounts/" + self.id, headers=self.head, method="DELETE")
+
+
+class MailGw(MailTm):
+    base = "https://api.mail.gw"; name = "mail.gw"
+
+
+class Guerrilla:
+    html = False   # shows only the text part of an e-mail, ours are HTML: here we only see that they arrive
+    name = "guerrillamail"; base = "https://api.guerrillamail.com/ajax.php?ip=127.0.0.1&agent=mailbox-test&f="
+    def open(self):
+        j = ask(self.base + "get_email_address&lang=en")
+        self.sid, self.addr = j["sid_token"], j["email_addr"]
+    def new(self, seen):
+        for m in ask(self.base + "check_email&seq=0&sid_token=" + self.sid).get("list", []):
+            i = str(m["mail_id"])
+            if i in seen or "guerrillamail.com" in m.get("mail_from", ""):   # their own welcome e-mail
+                continue
+            f = ask(self.base + "fetch_email&email_id=" + i + "&sid_token=" + self.sid)
+            return i, {"from": {"address": f.get("mail_from", "")}, "subject": f.get("mail_subject", ""), "html": [f.get("mail_body", "")]}
+    def close(self):
+        ask(self.base + "forget_me&email_addr=" + self.addr + "&sid_token=" + self.sid)
+
+
+class Maildrop:
+    name = "maildrop.cc"; html = True
+    def q(self, query):
+        j = ask("https://api.maildrop.cc/graphql", {"query": query})
+        if not j.get("data"):
+            raise RuntimeError(str(j)[:80])
+        return j["data"]
+    def open(self):
+        self.box = "sm" + secrets.token_hex(9); self.addr = self.box + "@maildrop.cc"
+        self.q('query { inbox(mailbox: "%s") { id } }' % self.box)
+    def new(self, seen):
+        for m in self.q('query { inbox(mailbox: "%s") { id } }' % self.box)["inbox"]:
+            if m["id"] not in seen:
+                f = self.q('query { message(mailbox: "%s", id: "%s") { headerfrom subject html data } }' % (self.box, m["id"]))["message"]
+                return m["id"], {"from": {"address": f.get("headerfrom") or ""}, "subject": f.get("subject") or "", "html": [f.get("html") or ""], "text": f.get("data") or ""}
+    def close(self):
+        pass   # the mailbox empties itself after a day
+
+
+SERVICES = [Maildrop, MailTm, MailGw, Guerrilla]
+
+
 class Box:
-    def __init__(self):
-        global MT
-        last = None
-        for base in PROVIDERS:
-            for attempt in range(3):
-                try:
-                    MT = base
-                    self._open()
-                    if self.tok:
-                        return
-                except Exception as e:
-                    last = e
-                time.sleep(15)
-        raise RuntimeError(f"no mailbox service reachable ({last})")
-
-    def _open(self):
-        self.id = None; self.tok = None
-        s, j = req(MT + "/domains")
-        dom = j["hydra:member"][0]["domain"]
-        self.addr = "sm" + secrets.token_hex(6) + "@" + dom
-        p = pw()
-        s, j = req(MT + "/accounts", {"address": self.addr, "password": p})
-        self.id = j.get("id")
-        s, j = req(MT + "/token", {"address": self.addr, "password": p})
-        self.tok = j.get("token")
-        self.seen = set()
-
-    def h(self):
-        return {"Authorization": "Bearer " + self.tok}
+    def __init__(self, make):
+        err = None
+        for attempt in range(2):
+            try:
+                self.m = make(); self.m.open(); self.addr, self.seen = self.m.addr, set()
+                print("mailbox service:", make.name, flush=True)
+                return
+            except Exception as e:
+                err = e; time.sleep(3)
+        raise RuntimeError(f"{make.name}: {str(err)[:80]}")
 
     def wait(self, timeout=WAIT):
         t0 = time.time()
         while time.time() - t0 < timeout:
-            s, j = req(MT + "/messages", headers=self.h())
-            for m in j.get("hydra:member", []):
-                if m["id"] not in self.seen:
-                    self.seen.add(m["id"])
-                    s, full = req(MT + "/messages/" + m["id"], headers=self.h())
-                    full["_secs"] = round(time.time() - t0)
-                    return full
+            try:
+                got = self.m.new(self.seen)
+            except Exception as e:
+                got = None; print("  asking again:", str(e)[:90], flush=True)
+            if got:
+                self.seen.add(got[0]); got[1]["_secs"] = round(time.time() - t0)
+                return got[1]
             time.sleep(5)
         return None
 
     def close(self):
-        if self.id:
-            req(MT + "/accounts/" + self.id, headers=self.h(), method="DELETE")
+        self.m.close()
 
 
 def oob(msg):
+    """The code and the address in the link of the e-mail. Mailbox services show it in different wrappings (&amp;, %3D, own redirects)."""
     txt = (msg.get("text") or "") + " " + " ".join(msg.get("html") or [])
-    m = re.search(r"https?://[^\s\"'<>]+oobCode=([A-Za-z0-9_\-]+)[^\s\"'<>]*", txt.replace("&amp;", "&"))
-    return (m.group(1), m.group(0).split("?")[0]) if m else (None, None)
+    for _ in range(4):
+        m = re.search(r"https?://[^\s\"'<>]+oobCode=([A-Za-z0-9_\-]+)[^\s\"'<>]*", txt)
+        if m:
+            return m.group(1), "https://" + m.group(0).split("?")[0].split("://")[-1]
+        txt = urllib.parse.unquote(html.unescape(txt.replace("=\r\n", "").replace("=\n", "")))
+    links = re.findall(r"https?://[^\s\"'<>]+", txt)
+    print("  links in the e-mail:", [re.sub(r"[A-Za-z0-9_\-]{16,}", "***", x)[:110] for x in links][:6], "length", len(txt), flush=True)
+    return None, None
 
 
 def arabic(s):
@@ -124,16 +180,41 @@ def arabic(s):
 
 
 def main():
-    box = None
+    # Two rounds with a new account each: a mailbox often takes only two e-mails in a row from the same sender.
+    for verify, reset in (("ar", "de"), ("de", "en")):
+        used, old = 0, None
+        for make in list(SERVICES):
+            try:
+                box = Box(make)
+            except Exception as e:
+                print("  not usable:", e, flush=True); SKIPPED.append(str(e)); SERVICES.remove(make); continue
+            used += 1; n = len(results)
+            run(box, verify, reset)
+            old = merge(old or [], results[n:]); del results[n:]
+            if used == 3 or not any(mail_check(r) and not r[2] for r in old):
+                break
+            print("An e-mail was missing at", make.name, "- the same test with another service.", flush=True)
+        results.extend(old or [])
+    report()
+
+
+def merge(old, new):
+    """Results of the same round at two services: an e-mail counts as arrived when one of them got it, everything else must be right every time."""
+    out = {}
+    for r in old + new:
+        p = out.get(r[1])
+        out[r[1]] = r if p is None or (not p[2] if mail_check(r) else not r[2]) else p
+    return list(out.values())
+
+
+def mail_check(r):
+    return "arrives" in r[1] or "link" in r[1]
+
+
+def run(box, verify, reset):
     id_token = None
     try:
-        try:
-            box = Box()
-            check("Mailbox", "temporary test mailbox created", box.tok, mask(box.addr))
-        except Exception as e:
-            # an outside test service being down is not a fault of StoryMe: the run is marked "not checked", not red
-            SKIPPED.append("test mailbox services (mail.tm, mail.gw) not reachable: " + str(e)[:80])
-            return
+        check("Mailbox", f"test mailbox for {verify}/{reset}", True, box.m.name + " " + mask(box.addr))
         password = pw()
 
         # 1. weak password must be refused
@@ -150,32 +231,32 @@ def main():
         s, j = fb("signUp", {"email": box.addr, "password": pw(), "returnSecureToken": True})
         check("Sign-up", "same e-mail twice is refused", s == 400 and "EMAIL_EXISTS" in fb_err(j), fb_err(j)[:40])
 
-        # 4. verification e-mail (Arabic, like an Arabic customer)
-        s, j = fb("sendOobCode", {"requestType": "VERIFY_EMAIL", "idToken": id_token}, "ar")
-        check("Verify e-mail", "verification e-mail is sent", s == 200, fb_err(j))
+        # 4. verification e-mail, in the language of the customer
+        s, j = fb("sendOobCode", {"requestType": "VERIFY_EMAIL", "idToken": id_token}, verify)
+        check("Verify e-mail", f"verification e-mail is sent ({verify})", s == 200, fb_err(j))
         m = box.wait()
-        if check("Verify e-mail", "verification e-mail arrives", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
+        if check("Verify e-mail", f"verification e-mail arrives ({verify})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
             sender = (m.get("from") or {}).get("address", "")
-            check("Verify e-mail", "sender address is set", "@" in sender, sender)
-            check("Verify e-mail", "subject is in Arabic", arabic(m.get("subject")), m.get("subject", "")[:60])
-            code, host = oob(m)
-            check("Verify e-mail", "e-mail contains a working link", code, host or "no link found")
-            if code:
-                s, j = fb("update", {"oobCode": code})
-                check("Verify e-mail", "clicking the link confirms the e-mail", s == 200 and j.get("emailVerified"), fb_err(j))
-
-        # 5. forgot password, in German and English
-        for lang in ("de", "en"):
-            s, j = fb("sendOobCode", {"requestType": "PASSWORD_RESET", "email": box.addr}, lang)
-            check("Forgot password", f"reset e-mail is sent ({lang})", s == 200, fb_err(j))
-            m = box.wait()
-            if check("Forgot password", f"reset e-mail arrives ({lang})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s"):
+            check("Verify e-mail", f"sender address is set ({verify})", "@" in sender, sender)
+            check("Verify e-mail", f"subject is in the right language ({verify})", arabic(m.get("subject")) == (verify == "ar"), m.get("subject", "")[:60])
+            if box.m.html:
                 code, host = oob(m)
-                check("Forgot password", f"reset link is valid ({lang})", code, host or "no link found")
+                check("Verify e-mail", f"e-mail contains a working link ({verify})", code, host or "no link found")
                 if code:
-                    s, j = fb("resetPassword", {"oobCode": code})  # only checks the code, changes nothing
-                    check("Forgot password", f"link opens the reset for the right account ({lang})",
-                          s == 200 and (j.get("email") or "").lower() == box.addr.lower(), fb_err(j))
+                    s, j = fb("update", {"oobCode": code})
+                    check("Verify e-mail", f"clicking the link confirms the e-mail ({verify})", s == 200 and j.get("emailVerified"), fb_err(j))
+
+        # 5. forgot password
+        s, j = fb("sendOobCode", {"requestType": "PASSWORD_RESET", "email": box.addr}, reset)
+        check("Forgot password", f"reset e-mail is sent ({reset})", s == 200, fb_err(j))
+        m = box.wait()
+        if check("Forgot password", f"reset e-mail arrives ({reset})", m, f"after {m['_secs']} s" if m else f"nothing after {WAIT} s") and box.m.html:
+            code, host = oob(m)
+            check("Forgot password", f"reset link is valid ({reset})", code, host or "no link found")
+            if code:
+                s, j = fb("resetPassword", {"oobCode": code})  # only checks the code, changes nothing
+                check("Forgot password", f"link opens the reset for the right account ({reset})",
+                      s == 200 and (j.get("email") or "").lower() == box.addr.lower(), fb_err(j))
 
         # 6. login safety
         s, j = fb("signInWithPassword", {"email": box.addr, "password": password, "returnSecureToken": True})
@@ -198,14 +279,29 @@ def main():
         if id_token:
             s, j = fb("delete", {"idToken": id_token})
             check("Clean-up", "test account deleted", s == 200, fb_err(j))
-        if box:
+        try:
             box.close()
-            check("Clean-up", "test mailbox deleted", True)
-        report()
+        except Exception as e:
+            print("  mailbox not deleted:", str(e)[:80], flush=True)
+
+
+def skipped_before():
+    """Were the last two daily runs without a mailbox as well? Then nobody has tested the e-mails for three days."""
+    tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not tok or not repo:
+        return False
+    try:
+        api = "https://api.github.com/repos/" + repo; h = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"}
+        runs = ask(api + "/actions/workflows/auth-email.yml/runs?event=schedule&status=completed&per_page=2", headers=h)["workflow_runs"]
+        notes = [ask(f"{api}/check-runs/{ask(x['jobs_url'], headers=h)['jobs'][0]['id']}/annotations", headers=h) for x in runs]
+        return len(notes) == 2 and all(any("mailbox" in (a.get("message") or "") for a in n) for n in notes)
+    except Exception as e:
+        print("  earlier runs not readable:", str(e)[:80]); return False
 
 
 def report():
     if SKIPPED and not results:
+        SKIPPED[:] = ["no test mailbox service usable: " + "; ".join(SKIPPED)]
         out = (f"## StoryMe e-mail test – {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\n"
                "### ⚠️ Not checked this time\n" + SKIPPED[0] + "\nThe site itself was not tested; the next run tries again.")
         os.makedirs("tests/out", exist_ok=True)
@@ -214,6 +310,8 @@ def report():
             open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(out + "\n")
         print("::warning::" + SKIPPED[0])
         print(out)
+        if skipped_before():   # a test that always skips itself must not stay green
+            print("::error::The sign-up and password e-mails have not been tested for three days."); sys.exit(1)
         return
     ok = all(r[2] for r in results)
     n = sum(r[2] for r in results)

@@ -11,19 +11,23 @@ on:
     paths: [tests/auth_email.py, .github/workflows/auth-email.yml]
 permissions:
   contents: read
+  actions: read   # to see whether the last runs could really test
+  checks: read
 concurrency:
   group: auth-email
   cancel-in-progress: false
 jobs:
   email:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python tests/auth_email.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
