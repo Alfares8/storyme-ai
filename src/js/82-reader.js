@@ -38,7 +38,8 @@ $("#rMark").onclick=async()=>{if(!RS)return;RS.mark=cur();if(!RS.example&&!RS.sh
 // Share: a private link (not listed anywhere, not indexed) to a read-only copy of this story.
 $("#rShare").onclick=async()=>{if(!RS)return;
   const give=async url=>{try{if(navigator.share){await navigator.share({title:RS.title,url});return}}catch(e){if(e&&e.name==="AbortError")return}
-    try{await navigator.clipboard.writeText(url);toast(t("linkCopied"))}catch(e){prompt(t("share"),url)}};
+    try{await navigator.clipboard.writeText(url);toast(t("linkCopied"))}catch(e){ // copying is not allowed here: the link is shown and marked, so that it can be copied by hand
+      ask(url,"OK");const r=document.createRange(),g=getSelection();r.selectNodeContents($("#dlgT"));g.removeAllRanges();g.addRange(r)}};
   if(RS.example||RS.shared)return give(location.href);
   if(!USER){openAuth("in");return}
   try{const r=await api("/share",{story:RS});if(!r.id)throw 0;await give(`${location.origin}/${L}/#s=${r.id}`)}catch(e){toast(t("shareFail"))}};

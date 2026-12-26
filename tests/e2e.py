@@ -71,6 +71,7 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
 class Fakes:
     def __init__(self):
         self.acc, self.calls, self.sent = {}, [], []
+        self.shared = []
         self.pic, self.seen = None, {}  # pic(url, how often asked) -> (status, text) to let a picture fail
     def install(self, ctx):
         ctx.add_init_script(SPEECH)
@@ -107,6 +108,7 @@ class Fakes:
             if a["credits"] < 1: return J({"error": "credits", "credits": 0}, 402)
             a["credits"] -= 1; a["stories"] += 1; return J({"credits": a["credits"], "ticket": "ST"})
         if path == "/checkout": return J({"url": "https://checkout.stripe.test/" + json.loads(req.post_data)["plan"]})
+        if path == "/share": self.shared.append(req.post_data or "{}"); return J({"id": "SHARED1"})
         if path == "/claim": return J({"ok": True})
         if path == "/admin/grant": return J({"ok": True})
         return J({"error": "nf"}, 404)
@@ -321,6 +323,19 @@ def journey(browser, dev, opts, lang):
         page.click("#libGrid [data-dl]"); page.wait_for_selector("#pdfSheet", timeout=60000)
         page.click("#pdfSheet [data-x=close]"); page.wait_for_timeout(300)
     S("library + PDF from library", library)
+
+    def share():
+        # a phone or browser that allows neither the share menu nor copying: the link is shown in a small window
+        go(page, lang, "library"); page.click("#libGrid [data-read]"); page.wait_for_timeout(400)
+        page.evaluate("Object.defineProperty(navigator,'share',{value:undefined,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('no'))},configurable:true})")
+        page.click("#rShare"); page.wait_for_timeout(900)
+        check(page.is_visible("#dlg") and "#s=SHARED1" in page.inner_text("#dlgT"), "share link not shown")
+        check(page.evaluate("getSelection().toString()").strip().endswith("#s=SHARED1"), "share link is not marked for copying")
+        page.click("#dlgOk"); check(not page.is_visible("#dlg"), "share window does not close")
+        body = json.loads(next(b for b in reversed(fk.shared)))["story"]
+        check(len(body.get("pp") or []) == len(body["pages"]) + 1, "the shared story has no picture words")
+        page.click("#rClose")
+    S("share a story", share)
 
     def pictures():
         # new pictures for a story ("redraw"), while the server misbehaves in three ways

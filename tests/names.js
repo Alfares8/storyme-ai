@@ -6,7 +6,7 @@
 const fs=require("fs"),rd=f=>fs.readFileSync("src/js/"+f,"utf8"),s=rd("75-generate.js"),st=rd("40-storage.js");let bad=0,good=0;
 const eq=(a,b,m)=>{const ok=a===b;if(ok)good++;else{bad++;console.log("❌",m,"\n   got  "+a+"\n   want "+b)}};
 const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error("not found: "+a);return src.slice(i,j)};
-const code=rd("58-names.js")+cut(s,"// The whole alphabet is always taught","function prompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
+const code=rd("58-names.js")+cut(s,"// The whole alphabet is always taught","function storyPrompt(")+cut(s,"const FOREIGN=","/* Step 2: every page")+cut(st,"function tidyStory(","async function load(");
 const mk=(N,N2,kids,cat)=>new Function("NAME","NAMES2","heroesExtra","wiz","SCENES","TIMES","L","cache",code+";return{castFix,heroName,hideNames,fixScript,fixQ,validate,tidyStory,spell,nameFor,forName,lesson,letterPairs,LETTER_WORDS,standIns,maskNames,unmaskNames,agreeAr,genderRule}")(N,N2,()=>kids,{idea:"",extra:"",cat},[],[],"de",{kids:[]});
 
 for(const [n,sib,lg,text,want] of [

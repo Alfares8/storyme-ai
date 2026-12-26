@@ -108,7 +108,7 @@ function castFix(js){const parent=[wiz.idea,wiz.extra].join(" "),map={};let n=0;
 /* Arabic and German change verbs, adjectives and pronouns with the gender: say it with examples. */
 function genderRule(k,lg){if(lg==="en")return"";const g=x=>x.gender==="girl";
   return " "+[k,...heroesExtra()].map((x,i)=>{const H="HERO"+(i?i+1:"");return lg==="ar"?`${H} is a ${g(x)?`girl, so every verb, adjective and pronoun about her is feminine, also when she speaks about herself («أنا سعيدة»، قالت ${H}؛ وجدت ${H})`:`boy, so every verb, adjective and pronoun about him is masculine, also when he speaks about himself («أنا سعيد»، قال ${H}؛ وجد ${H})`}.`:`${H} is a ${g(x)?"girl (sie, ihr)":"boy (er, sein)"}.`}).join(" ")}
-function prompt(k,lg,an){
+function storyPrompt(k,lg,an){
   const lname={ar:"Arabic (Modern Standard, simple, with no diacritics unless needed)",de:"German",en:"English"}[lg];
   // Only the plan of the book: every page is written out in full in step 2, so short pages mean less waiting.
   const ageG=`${k.age<=4?"ages 3-4, simple sentences and gentle words":k.age<=7?"ages 5-7, lively and fun, with a little problem to solve":"ages 8-10, richer vocabulary, a plot with surprises, character growth"}. This is the plan of the book: ${wiz.cat==="letters"||wiz.cat==="numbers"?"3-4 short, complete sentences per page":"2-3 short, complete sentences per page (about 25-35 words)"} that say what happens, with one line of dialogue. Every page is written out in full later`;
@@ -248,7 +248,7 @@ async function generate(){
     for(let a=0;a<4&&!js;a++){
       if(a&&!(lastErr&&lastErr.message==="wrong script"))await new Promise(z=>setTimeout(z,1500*a));   // short pause before trying again (not needed after a wrong-script answer)
       try{
-        const sn=standIns(k,lg),raw=deepStr(await aiJSON(maskNames(prompt(k,lg,an),sn),lg),v=>unmaskNames(v,sn,lg));
+        const sn=standIns(k,lg),raw=deepStr(await aiJSON(maskNames(storyPrompt(k,lg,an),sn),lg),v=>unmaskNames(v,sn,lg));
         stage=1;setGen(genUI(1));
         js=validate(raw,wiz.len);
         js.pages.forEach((p,i)=>{const l=(wiz.lesson||[])[i]||{};p.focus=l.focus||"";p.focusWord=l.focusWord||""});
